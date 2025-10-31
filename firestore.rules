@@ -1,0 +1,45 @@
+// Firestore Security Rules - Kavaid Uygulaması
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Kullanıcı verileri - sadece kendi verisine erişim
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Kullanıcının kaydettiği kelimeler
+      match /saved_words/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Kullanıcının premium durumu ve satın alma geçmişi
+      match /purchase_history/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Kitap mağazası verileri - herkes okuyabilir
+    match /books/{bookId} {
+      allow read: if true;
+      allow write: if false; // Sadece admin yazabilir
+    }
+
+    // Kitap satın alma işlemleri
+    match /book_purchases/{purchaseId} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow write: if false; // Güncelleme yok
+    }
+
+    // Topluluk/Discord verileri - herkes okuyabilir
+    match /community/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Genel ayarlar - herkes okuyabilir, sadece admin yazabilir
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

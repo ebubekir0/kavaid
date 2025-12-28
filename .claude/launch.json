@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kavaid-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "kavaid/site", "run", "dev", "--", "--port", "4321"],
+      "port": 4321
+    },
+    {
+      "name": "iftam-site",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["C:/Users/ASUS/Desktop/i/_kaynak/serve.py", "5188"],
+      "port": 5188
+    },
+    {
+      "name": "oyun-onizleme",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["kavaid/tool/oyun/onizleme.mjs", "serve"],
+      "port": 4599
+    }
+  ]
+}

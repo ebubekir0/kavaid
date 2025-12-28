@@ -1,0 +1,16 @@
+ulke;magaza;para;oneri_aylik;oneri_yillik;aylik_tl;yillik_tl;aylik_usd;yillik_usd;net_aylik_usd;net_yillik_usd;yillik_aylik_kat;kdv_yaklasik;oncelik;not
+Türkiye;Play+App Store;TRY;89,99;539,99;90;540;1,76;10,59;1,25;7,50;6,0;%20;-;Değişmez
+Endonezya;Google Play;IDR;29000;169000;80;468;1,57;9,18;1,21;7,03;5,8;%11;8 Aralık öncesi;Değişmez
+Endonezya;App Store;IDR;39000;199000;108;551;2,12;10,81;1,62;8,27;5,1;%11;8 Aralık öncesi;Artış; mevcut aboneler eski fiyatta
+Pakistan;Google Play;PKR;350;1800;65;332;1,27;6,52;1,08;5,54;5,1;?;8 Aralık öncesi;İndirim
+Pakistan;App Store;PKR;500;2500;92;462;1,81;9,05;1,54;7,70;5,0;?;8 Aralık öncesi;Yıllık indirim; en yakın Apple kademesi
+Mısır;Google Play;EGP;49,99;299,99;47;284;0,93;5,56;0,69;4,15;6,0;%14;8 Aralık öncesi;İndirim
+Mısır;App Store;EGP;79,99;399,99;76;378;1,48;7,42;1,11;5,53;5,0;%14;8 Aralık öncesi;İndirim
+Hindistan;Google Play;INR;149;899;82;492;1,60;9,66;1,15;6,96;6,0;%18;8 Aralık öncesi;İndirim
+Hindistan;App Store;INR;199;999;109;547;2,14;10,73;1,54;7,73;5,0;%18;-;Değişmez
+Malezya;Play+App Store;MYR;11,90;59,90;145;730;2,84;14,31;2,24;11,26;5,0;%8;4 Ocak öncesi;Artış; mevcut aboneler eski fiyatta
+Suudi Arabistan;Play+App Store;SAR;12,99;69,99;177;952;3,46;18,66;2,56;13,80;5,4;%15;25 Ocak öncesi;Artış
+BAE;Play+App Store;AED;12,99;69,99;180;972;3,54;19,06;2,86;15,43;5,4;%5;25 Ocak öncesi;Artış; diğer Körfez buna yakın
+ABD;Play+App Store;USD;3,99;19,99;203;1019;3,99;19,99;3,39;16,99;5,0;eyalete göre;4 Ocak öncesi;Artış; diğer ülkeleri elle sabitle
+İngiltere;Play+App Store;GBP;3,99;19,99;264;1322;5,18;25,94;3,67;18,37;5,0;%20;4 Ocak öncesi;Artış
+Avrupa;Play+App Store;EUR;3,99;19,99;220;1103;4,32;21,64;3,06;15,33;5,0;~%20;4 Ocak öncesi;Artış

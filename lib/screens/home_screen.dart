@@ -21,7 +21,6 @@ import '../utils/performance_utils.dart';
 import '../utils/quran_mode_notifier.dart';
 import '../services/admob_service.dart';
 import 'package:kavaid/services/connectivity_service.dart';
-import 'package:kavaid/services/review_service.dart';
 import 'package:kavaid/services/sync_service.dart';
 import 'package:kavaid/services/app_usage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,7 +28,7 @@ import 'log_screen.dart';
 import 'custom_words_screen.dart';
 import '../services/auth_service.dart';
 import '../widgets/emsile_view.dart';
-import '../widgets/arabic_letters_background.dart';
+import '../utils/app_theme.dart';
 import '../utils/dictionary_mode_notifier.dart';
 import 'subscription_screen.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -141,7 +140,6 @@ class _HomeScreenState extends State<HomeScreen>
   bool _isListening = false;
 
   final AdMobService _adMobService = AdMobService();
-  final ReviewService _reviewService = ReviewService();
   final ConnectivityService _connectivityService = ConnectivityService();
   final SyncService _syncService = SyncService();
   final AppUsageService _appUsageService = AppUsageService();
@@ -382,18 +380,6 @@ class _HomeScreenState extends State<HomeScreen>
     // HomeScreen'de ikinci bir listener başlatmak ConnectivityService'in
     // önceki subscription'ı iptal etmesine neden oluyordu (race condition).
     // Sadece başlangıçta tek seferlik kontrol yeterli.
-  }
-
-  /// Ana ekrandaki değerlendirme kartı: bir kez dokunulunca kalıcı kaybolur.
-  bool get _shouldShowReviewPrompt =>
-      _hasInternet && _appUsageService.shouldShowRating;
-
-  Future<void> _openReviewPrompt() async {
-    await _appUsageService.markRatingPromptClicked();
-    if (mounted) {
-      setState(() {});
-    }
-    await _reviewService.requestReview();
   }
 
   // Focus ile klavye açma - Doğal yöntem
@@ -1245,46 +1231,13 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                 ),
               ),
-            // Normal Sözlük Modu Arka Plan Degrade
+            // Normal Sözlük Modu arka planı: düz açık mavi (desensiz, yıldızsız)
             if (!_isQuranMode)
               Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: widget.isDarkMode
-                          ? [
-                              const Color(
-                                0xFF0A141F,
-                              ), // Üstte derin mavi/lacivert
-                              const Color(0xFF1C1C1E), // Altta ana koyu renk
-                            ]
-                          : [
-                              const Color(0xFFD6E9FF), // Üstte belirgin mavi
-                              const Color(
-                                0xFFEBF4FF,
-                              ), // Altta daha hafif bir mavi (beyaz değil)
-                            ],
-                    ),
-                  ),
+                child: ColoredBox(
+                  color: AppTheme.homeBackground(dark: widget.isDarkMode),
                 ),
               ),
-            // Boş Sözlük ekranında mavi zemin üzerinde çok hafif Arapça
-            // harfli yıldız deseni (sonuç listesi açıkken çizilmez). Katman
-            // ağaçta hep durur, yalnızca görünürlüğü değişir: koşullu
-            // eklenince içerik (arama kutusu dahil) yeniden kuruluyor,
-            // klavye kapanıyordu.
-            Positioned.fill(
-              child: Visibility(
-                visible:
-                    !_isQuranMode &&
-                    !_isEmsileMode &&
-                    !_isSearching &&
-                    _selectedWord == null,
-                child: ArabicLettersBackground(isDarkMode: widget.isDarkMode),
-              ),
-            ),
             // Ana içerik
             Positioned.fill(
               child: GestureDetector(
@@ -2314,80 +2267,6 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  /// Ana ekrandaki değerlendirme kartı. Üstündeki "Kavaid Arapça Sözlük"
-  /// kartıyla aynı yüzey, kenarlık ve satır diliyle; tek dokunuşla kaybolur.
-  Widget _buildReviewPromptCard() {
-    final isDarkMode = widget.isDarkMode;
-    const star = Color(0xFFFFB300);
-
-    return Material(
-      color: isDarkMode
-          ? Colors.white.withValues(alpha: 0.03)
-          : Colors.black.withValues(alpha: 0.02),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: isDarkMode
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.05),
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const Key('review-card'),
-        onTap: _openReviewPrompt,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(22, 14, 14, 14),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: star.withValues(alpha: isDarkMode ? 0.16 : 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.star_rounded, size: 20, color: star),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.kavaidIDegerlendir,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: isDarkMode
-                            ? Colors.white
-                            : const Color(0xFF1C1C1E),
-                      ),
-                    ),
-                    Text(
-                      l10n.gorusunBizimIcinCokDegerli,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDarkMode
-                            ? const Color(0xFF8E8E93)
-                            : const Color(0xFF6D6D70),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: isDarkMode
-                    ? const Color(0xFF8E8E93)
-                    : const Color(0xFFAEAEB2),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   List<Widget> _buildMainContentSlivers() {
     List<Widget> slivers = [];
 
@@ -2475,7 +2354,7 @@ class _HomeScreenState extends State<HomeScreen>
         if (_quranSearchResults.isNotEmpty) {
           slivers.add(
             SliverPadding(
-              padding: EdgeInsetsDirectional.fromSTEB(8, 8, 8, widget.bottomPadding + 8),
+              padding: EdgeInsetsDirectional.fromSTEB(5, 8, 5, widget.bottomPadding + 8),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
@@ -2569,7 +2448,7 @@ class _HomeScreenState extends State<HomeScreen>
         }
         slivers.add(
           SliverPadding(
-            padding: EdgeInsetsDirectional.fromSTEB(8, 8, 8, widget.bottomPadding + 8),
+            padding: EdgeInsetsDirectional.fromSTEB(5, 8, 5, widget.bottomPadding + 8),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
@@ -2682,7 +2561,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (_selectedWord != null) {
       slivers.add(
         SliverPadding(
-          padding: EdgeInsetsDirectional.fromSTEB(8, 12, 8, widget.bottomPadding),
+          padding: EdgeInsetsDirectional.fromSTEB(5, 12, 5, widget.bottomPadding),
           sliver: SliverToBoxAdapter(
             child: RepaintBoundary(
               child: WordCard(
@@ -2916,19 +2795,8 @@ class _HomeScreenState extends State<HomeScreen>
                     ],
                   ),
                 ),
-                // Değerlendirme: herkese bir kez gösterilir, dokununca kaybolur.
-                if (_shouldShowReviewPrompt) ...[
-                  const SizedBox(height: 14),
-                  _buildReviewPromptCard(),
-                ],
-                if (!(_creditsService.isPremium ||
-                        _creditsService.isLifetimeAdsFree))
-                  const SizedBox(height: 20),
-                if (!(_creditsService.isPremium ||
-                        _creditsService.isLifetimeAdsFree))
-                  _buildPremiumBanner(
-                    colors: const [Color(0xFF0D47A1), Color(0xFF1976D2)],
-                  ),
+                // Sözlükteki mavi premium bandı ve eski değerlendirme kartı kaldırıldı
+                // (değerlendirme artık 10 dk kullanımdan sonra açılan pencerede).
               ],
             ),
           ),

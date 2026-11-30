@@ -476,5 +476,8 @@
   "rootMatches": "Same root",
   "dictionaryLanguage": "Dictionary language",
   "dictionaryLanguageHint": "Language of word meanings",
-  "arabicArabicDictionary": "Arabic–Arabic dictionary"
+  "arabicArabicDictionary": "Arabic–Arabic dictionary",
+  "puanGonder": "Submit",
+  "simdiDegil": "Not now",
+  "kacYildizVerirsin": "How many stars would you give?"
 }

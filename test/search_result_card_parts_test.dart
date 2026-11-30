@@ -48,6 +48,27 @@ void main() {
 
       expect(find.byKey(const ValueKey('word-root')), findsNothing);
     });
+
+    testWidgets('renk kapsamı yoksa uygulamanın renkleri, varsa seçilen renkler', (tester) async {
+      await tester.pumpWidget(_wrap(const WordHeadline(word: _kitap, isDarkMode: true)));
+      expect(tester.widget<Text>(find.text('كِتَابٌ')).style!.color, WordCardColors.dark.primary);
+      expect(tester.widget<Text>(find.text('İsim')).style!.color, WordCardColors.dark.accentText);
+
+      final colors = WordCardColors.light.copyWith(
+        accent: const Color(0xFF047857),
+        accentText: const Color(0xFF047857),
+      );
+      await tester.pumpWidget(_wrap(WordCardColorScope(
+        colors: colors,
+        child: const Column(children: [
+          WordHeadline(word: _kitap, isDarkMode: true),
+          PluralBox(word: _kitap, isDarkMode: true),
+        ]),
+      )));
+      expect(tester.widget<Text>(find.text('كِتَابٌ')).style!.color, colors.primary);
+      expect(tester.widget<Text>(find.text('İsim')).style!.color, colors.accent);
+      expect(tester.widget<Text>(find.text('كُتُبٌ')).style!.color, colors.primary);
+    });
   });
 
   group('highlightSegments', () {

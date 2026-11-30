@@ -1588,4 +1588,13 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get arabicArabicDictionary => 'عربی–عربی لغت';
+
+  @override
+  String get puanGonder => 'بھیجیں';
+
+  @override
+  String get simdiDegil => 'ابھی نہیں';
+
+  @override
+  String get kacYildizVerirsin => 'آپ کتنے ستارے دیں گے؟';
 }

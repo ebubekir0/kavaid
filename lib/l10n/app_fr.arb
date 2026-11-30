@@ -476,5 +476,8 @@
   "rootMatches": "Même racine",
   "dictionaryLanguage": "Langue du dictionnaire",
   "dictionaryLanguageHint": "Langue des significations",
-  "arabicArabicDictionary": "Dictionnaire arabe–arabe"
+  "arabicArabicDictionary": "Dictionnaire arabe–arabe",
+  "puanGonder": "Envoyer",
+  "simdiDegil": "Pas maintenant",
+  "kacYildizVerirsin": "Combien d’étoiles donnez-vous ?"
 }

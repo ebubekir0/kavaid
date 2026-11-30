@@ -2979,6 +2979,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Arapça–Arapça sözlük'**
   String get arabicArabicDictionary;
+
+  /// No description provided for @puanGonder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get puanGonder;
+
+  /// No description provided for @simdiDegil.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi değil'**
+  String get simdiDegil;
+
+  /// No description provided for @kacYildizVerirsin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaç yıldız verirsin?'**
+  String get kacYildizVerirsin;
 }
 
 class _AppLocalizationsDelegate

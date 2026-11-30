@@ -1615,4 +1615,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get arabicArabicDictionary => 'Kamus Arab–Arab';
+
+  @override
+  String get puanGonder => 'Kirim';
+
+  @override
+  String get simdiDegil => 'Nanti saja';
+
+  @override
+  String get kacYildizVerirsin => 'Berapa bintang yang kamu berikan?';
 }

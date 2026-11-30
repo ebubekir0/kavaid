@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # App Store'da yayındaki sürüm "7" (29 Ekim 2026); Apple yeni sürüm adının
 # ondan büyük olmasını istiyor, bu yüzden iki mağaza da 7.x serisinde.
 # Play'deki son versionCode 5019; her yüklemede +1.
-version: 7.1.0+5020
+version: 7.2.0+5021
 
 environment:
   sdk: ^3.8.1

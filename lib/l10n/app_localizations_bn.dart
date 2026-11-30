@@ -1582,4 +1582,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get arabicArabicDictionary => 'আরবি–আরবি অভিধান';
+
+  @override
+  String get puanGonder => 'পাঠান';
+
+  @override
+  String get simdiDegil => 'এখন নয়';
+
+  @override
+  String get kacYildizVerirsin => 'কত তারা দেবেন?';
 }

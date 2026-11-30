@@ -1,9 +1,11 @@
+import 'package:kavaid/utils/app_theme.dart';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:kavaid/l10n/l10n.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,8 +15,8 @@ import '../widgets/word_share_card.dart';
 import 'arabic_definitions.dart';
 import 'turkce_analytics_service.dart';
 
-/// Kelime kartını paylaşır: önce önizleme (arka plan seçimi), sonra durum biçiminde bir görsel
-/// (WordShareCard, 1080x1920) ve altında kelime, anlam ve kelimenin kavaid.app'teki sayfası.
+/// Kelime kartını paylaşır: önce önizleme (zemin rengi ve açık/koyu kart seçimi), sonra kartın
+/// açık hâlinin görseli (WordShareCard) ve yanında yalnız https://kavaid.app.
 ///
 /// Görsel üretilemezse (eski cihaz, bellek) yalnız metin paylaşılır; paylaşım hiçbir
 /// durumda görsel yüzünden başarısız olmaz.
@@ -26,7 +28,7 @@ class WordShareService {
 
   // Sitedeki slugOf ile aynı kurallar (site/src/lib/arabic.js): harekeler ve uzatma
   // çizgisi silinir, Farsça ک/ی Arapçaya çevrilir, harf olmayanlar boşluk sayılır.
-  static final RegExp _marks = RegExp(r'[ً-ٰٟـ]');
+  static final RegExp _marks = RegExp(r'[ً-ٰٟـ]');
   static final RegExp _notArabicLetter =
       RegExp(r'[^ء-يٮ-ۓ\s]');
   static final RegExp _arabic = RegExp(r'[؀-ۿ]');
@@ -73,17 +75,20 @@ class WordShareService {
     return word.sadeAnlam?.trim() ?? '';
   }
 
-  static Future<ShareBackground> _savedBackground() async {
-    final name = (await SharedPreferences.getInstance()).getString(_backgroundPref);
-    return ShareBackground.values.firstWhere(
-      (b) => b.name == name,
-      orElse: () => ShareBackground.dusk,
-    );
-  }
+  /// Görselin yanında giden yazı: yalnız sitenin kısa adresi. Kelime ve anlam zaten görselde;
+  /// kelime sayfasının adresi Arapça harfler yüzünden "%D9%83…" diye uzun ve okunmaz
+  /// görünüyordu (kullanıcı geri bildirimi, 25 Kas 2026).
+  static const String shareText = siteOrigin;
 
-  /// Önizleme sayfasını açar; kullanıcı arka plan seçip "Paylaş"a basınca paylaşır.
+  /// Önizleme sayfasını açar; kullanıcı zemini (beyaz / mavi) seçip "Paylaş"a basınca paylaşır.
+  /// Son seçilen zemin hatırlanır.
   static Future<void> share(BuildContext context, WordModel word) async {
-    final background = await _savedBackground();
+    final prefs = await SharedPreferences.getInstance();
+    final savedBackground = prefs.getString(_backgroundPref);
+    final background = ShareBackground.values.firstWhere(
+      (b) => b.name == savedBackground,
+      orElse: () => ShareBackground.white,
+    );
     if (!context.mounted) return;
     await showModalBottomSheet<void>(
       context: context,
@@ -94,53 +99,30 @@ class WordShareService {
     );
   }
 
-  /// Görseli seçilen arka planla üretip sistem paylaşım penceresini açar. [context] paylaşım
-  /// düğmesinin bağlamı olmalı: iPad'de pencere o düğmeye bağlanır.
-  static Future<void> shareAsImage(
-    BuildContext context,
-    WordModel word,
-    ShareBackground background,
-  ) async {
-    final headword = headwordOf(word);
-    final meaning = meaningOf(word);
-    final url = urlOf(word);
-    final text =
-        meaning.isEmpty ? '$headword\n$url' : '$headword: $meaning\n$url';
-
-    final renderObject = context.findRenderObject();
+  /// [png] görselini geçici dosyaya yazıp sistem paylaşım penceresini açar; görsel yoksa yalnız
+  /// yazı paylaşılır. [buttonContext] paylaşım düğmesinin bağlamı olmalı: iPad'de pencere o
+  /// düğmeye bağlanır.
+  static Future<void> shareImage(BuildContext buttonContext, WordModel word, List<int>? png) async {
+    const text = shareText;
+    final renderObject = buttonContext.findRenderObject();
     final Rect? origin = renderObject is RenderBox && renderObject.hasSize
         ? renderObject.localToGlobal(Offset.zero) & renderObject.size
         : null;
 
     TurkceAnalyticsService.kelimePaylasildi(word.kelime);
-    (await SharedPreferences.getInstance()).setString(_backgroundPref, background.name);
 
     XFile? image;
-    try {
-      // Arka plan görseli yakalamadan önce çözülmüş olmalı; yoksa görsel boş çıkar.
-      if (context.mounted) await precacheImage(AssetImage(background.asset), context);
-      // 3x çözünürlük: 1080x1920. Boyut açıkça verilir: verilmezse ekran boyutuyla sınırlanır
-      // ve küçük ekranlı telefonlarda kart sıkışır.
-      final bytes = await ScreenshotController().captureFromWidget(
-        WordShareCard(
-          word: word,
-          meaning: meaning,
-          meaningLang: EmbeddedWords.currentLang,
-          background: background,
-        ),
-        context: context.mounted ? context : null,
-        pixelRatio: 3,
-        targetSize: const Size(WordShareCard.width, WordShareCard.height),
-        delay: const Duration(milliseconds: 150),
-      );
-      // Ad her seferinde değişir: bazı uygulamalar aynı adlı dosyanın eski önizlemesini gösterir.
-      final directory = await getTemporaryDirectory();
-      final stamp = DateTime.now().millisecondsSinceEpoch;
-      final file = File('${directory.path}/kavaid_$stamp.png');
-      await file.writeAsBytes(bytes, flush: true);
-      image = XFile(file.path, mimeType: 'image/png');
-    } catch (e) {
-      debugPrint('⚠️ [WordShare] Görsel üretilemedi, yalnız metin paylaşılıyor: $e');
+    if (png != null) {
+      try {
+        // Ad her seferinde değişir: bazı uygulamalar aynı adlı dosyanın eski önizlemesini gösterir.
+        final directory = await getTemporaryDirectory();
+        final stamp = DateTime.now().millisecondsSinceEpoch;
+        final file = File('${directory.path}/kavaid_$stamp.png');
+        await file.writeAsBytes(png, flush: true);
+        image = XFile(file.path, mimeType: 'image/png');
+      } catch (e) {
+        debugPrint('⚠️ [WordShare] Görsel kaydedilemedi, yalnız metin paylaşılıyor: $e');
+      }
     }
 
     if (image != null) {
@@ -149,9 +131,15 @@ class WordShareService {
       await Share.share(text, sharePositionOrigin: origin);
     }
   }
+
+  static Future<void> _remember(ShareBackground background) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_backgroundPref, background.name);
+  }
 }
 
-/// Paylaşmadan önce kartın önizlemesi ve arka plan seçimi.
+/// Paylaşmadan önce kartın önizlemesi: zemin (beyaz / mavi) seçilir. Önizleme paylaşılacak
+/// görselin kendisidir: "Paylaş"a basınca aynı çizim görüntüye çevrilir.
 class _SharePreviewSheet extends StatefulWidget {
   const _SharePreviewSheet({required this.word, required this.initialBackground});
 
@@ -163,14 +151,40 @@ class _SharePreviewSheet extends StatefulWidget {
 }
 
 class _SharePreviewSheetState extends State<_SharePreviewSheet> {
+  final _cardKey = GlobalKey();
   late ShareBackground _background = widget.initialBackground;
   bool _busy = false;
+
+  /// Önizlemedeki kartı PNG'ye çevirir (1080 piksel genişlik). Önizleme küçültülmüş olsa da
+  /// RepaintBoundary kendi boyutunda çizilir; görüntü tam çözünürlükte çıkar.
+  Future<List<int>?> _capture() async {
+    try {
+      // Simge çözülmüş olmalı; yoksa görselde boş çıkar.
+      await precacheImage(const AssetImage(WordShareCard.appIconAsset), context);
+      await WidgetsBinding.instance.endOfFrame;
+      final boundary = _cardKey.currentContext?.findRenderObject();
+      if (boundary is! RenderRepaintBoundary) return null;
+      final image = await boundary.toImage(pixelRatio: WordShareCard.pixelRatio);
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        return data?.buffer.asUint8List();
+      } finally {
+        image.dispose();
+      }
+    } catch (e) {
+      debugPrint('⚠️ [WordShare] Görsel üretilemedi, yalnız metin paylaşılıyor: $e');
+      return null;
+    }
+  }
 
   Future<void> _share(BuildContext buttonContext) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await WordShareService.shareAsImage(buttonContext, widget.word, _background);
+      WordShareService._remember(_background);
+      final png = await _capture();
+      if (!buttonContext.mounted) return;
+      await WordShareService.shareImage(buttonContext, widget.word, png);
       if (mounted) Navigator.pop(context);
     } catch (e) {
       debugPrint('❌ [WordShare] Paylaşım hatası: $e');
@@ -187,14 +201,16 @@ class _SharePreviewSheetState extends State<_SharePreviewSheet> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sheetColor = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final maxPreviewHeight = MediaQuery.sizeOf(context).height * 0.56;
+    final media = MediaQuery.of(context);
+    final maxPreviewHeight = media.size.height * 0.62;
+    final previewWidth = (media.size.width - 48).clamp(200.0, 320.0);
 
     return Container(
       decoration: BoxDecoration(
         color: sheetColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      padding: const EdgeInsets.fromLTRB(0, 10, 0, 20),
+      padding: EdgeInsets.fromLTRB(0, 10, 0, 16 + media.viewPadding.bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -216,83 +232,82 @@ class _SharePreviewSheetState extends State<_SharePreviewSheet> {
             ),
           ),
           const SizedBox(height: 12),
-          // Önizleme: paylaşılacak görselin aynısı, küçültülmüş
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxPreviewHeight),
-            child: AspectRatio(
-              aspectRatio: WordShareCard.width / WordShareCard.height,
+          // Önizleme: paylaşılacak görselin tamamı (altındaki imza da görünür), sığacak kadar küçültülmüş.
+          Flexible(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: previewWidth, maxHeight: maxPreviewHeight),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 14, offset: Offset(0, 3))],
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x26000000), blurRadius: 16, offset: Offset(0, 4)),
+                  ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(16),
                   child: FittedBox(
-                    child: WordShareCard(
-                      key: ValueKey(_background),
-                      word: widget.word,
-                      meaning: WordShareService.meaningOf(widget.word),
-                      meaningLang: EmbeddedWords.currentLang,
-                      background: _background,
+                    child: RepaintBoundary(
+                      key: _cardKey,
+                      child: WordShareCard(word: widget.word, background: _background),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          // Arka plan seçimi: küçük dikey resimler
-          SizedBox(
-            height: 84,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: ShareBackground.values.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (_, index) {
-                final background = ShareBackground.values[index];
-                return _BackgroundThumb(
-                  background: background,
-                  selected: background == _background,
-                  onTap: () => setState(() => _background = background),
-                );
-              },
             ),
           ),
           const SizedBox(height: 16),
+          // Zemin seçimi (beyaz / mavi) ve Paylaş düğmesi tek satırda
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Builder(
-              builder: (buttonContext) => SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  key: const ValueKey('share-confirm'),
-                  onPressed: _busy ? null : () => _share(buttonContext),
-                  icon: _busy
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Icon(Icons.share_rounded, size: 20),
-                  label: Text(l10n.paylas),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF007AFF),
-                    foregroundColor: Colors.white,
-                    // styleFrom'daki textStyle temanın fontunu devralmaz; açıkça verilir.
-                    textStyle: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontFamilyFallback: ['ScheherazadeNew'],
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+            child: Row(
+              children: [
+                for (final background in ShareBackground.values) ...[
+                  SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: _BackgroundThumb(
+                      background: background,
+                      selected: background == _background,
+                      onTap: () => setState(() => _background = background),
                     ),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    elevation: 0,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Builder(
+                    builder: (buttonContext) => SizedBox(
+                      height: 50,
+                      child: ElevatedButton.icon(
+                        key: const ValueKey('share-confirm'),
+                        onPressed: _busy ? null : () => _share(buttonContext),
+                        icon: _busy
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              )
+                            : const Icon(Icons.share_rounded, size: 20),
+                        label: Text(l10n.paylas),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.accent,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: AppTheme.accent.withValues(alpha: 0.6),
+                          disabledForegroundColor: Colors.white,
+                          // styleFrom'daki textStyle temanın fontunu devralmaz; temadan alınır. Yedek
+                          // font verilmez: Latin harfler Arapça fontun tırnaklı harfleriyle çiziliyordu.
+                          textStyle: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          elevation: 0,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -301,6 +316,7 @@ class _SharePreviewSheetState extends State<_SharePreviewSheet> {
   }
 }
 
+/// Zemin seçimindeki yuvarlak renk örneği.
 class _BackgroundThumb extends StatelessWidget {
   const _BackgroundThumb({required this.background, required this.selected, required this.onTap});
 
@@ -315,18 +331,21 @@ class _BackgroundThumb extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        width: 50,
         padding: const EdgeInsets.all(2.5),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          shape: BoxShape.circle,
           border: Border.all(
-            color: selected ? const Color(0xFF007AFF) : Colors.transparent,
+            color: selected ? AppTheme.accent : Colors.transparent,
             width: 2.5,
           ),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Image.asset(background.asset, fit: BoxFit.cover, cacheWidth: 150),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: background.color,
+            // İnce gri kenar: açık renkler beyaz panelde, siyah koyu panelde de seçilsin.
+            border: Border.all(color: const Color(0x4D8E8E93)),
+          ),
         ),
       ),
     );

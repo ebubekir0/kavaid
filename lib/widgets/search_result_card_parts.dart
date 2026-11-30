@@ -12,8 +12,10 @@ import '../services/language_service.dart';
 import '../services/search_ranking.dart' show containsArabic, foldTurkishChar;
 import 'package:kavaid/l10n/l10n.dart';
 import '../utils/word_type_label.dart';
+import 'word_card_colors.dart';
 
-const _blue = Color(0xFF007AFF);
+export 'word_card_colors.dart';
+
 const _arabicFeatures = [
   ui.FontFeature.enable('liga'),
   ui.FontFeature.enable('calt'),
@@ -59,22 +61,11 @@ class ArabicTextStyles {
   );
 }
 
-Color _primaryText(bool isDarkMode) =>
-    isDarkMode ? Colors.white : const Color(0xFF1C1C1E);
-
-Color _secondaryText(bool isDarkMode) =>
-    isDarkMode ? const Color(0xFF8E8E93) : const Color(0xFF6D6D70);
-
 /// Genişleyen alandaki bölümlerin ortak zemini.
-BoxDecoration _sectionDecoration(bool isDarkMode) => BoxDecoration(
-  color: isDarkMode ? const Color(0xFF2C2C2E) : const Color(0xFFF5F6F8),
+BoxDecoration _sectionDecoration(WordCardColors c) => BoxDecoration(
+  color: c.section,
   borderRadius: BorderRadius.circular(8),
-  border: Border.all(
-    color: isDarkMode
-        ? const Color(0xFF48484A).withValues(alpha: 0.6)
-        : const Color(0xFFDCDCE0),
-    width: 0.8,
-  ),
+  border: Border.all(color: c.sectionBorder, width: 0.8),
 );
 
 /// Bölüm başlığı etiketi ("Çoğul", "Mazi", "Örnek Cümleler"...).
@@ -85,6 +76,8 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Açık ve koyu temada aynı mavi; yalnız paylaşım görselinde seçilen renk.
+    final color = WordCardColorScope.maybeOf(context)?.accent ?? WordCardColors.light.accent;
     // Bazı dillerde etiket uzun olabilir: "…" ile kesilmek yerine sığacak kadar küçülür.
     return FittedBox(
       fit: BoxFit.scaleDown,
@@ -93,10 +86,10 @@ class _SectionLabel extends StatelessWidget {
         text,
         maxLines: 1,
         softWrap: false,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
-          color: _blue,
+          color: color,
           letterSpacing: 0.4,
         ),
       ),
@@ -135,12 +128,13 @@ class WordHeadline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wordColor = _primaryText(isDarkMode);
+    final c = WordCardColors.of(context, isDarkMode);
+    final wordColor = c.primary;
     final title = word.harekeliKelime?.isNotEmpty == true
         ? word.harekeliKelime!
         : word.kelime;
     final root = cleanRoot(word.koku);
-    final typeChip = _buildTypeChip();
+    final typeChip = _buildTypeChip(c);
 
     final titleWidget = Flexible(
       flex: 3,
@@ -173,9 +167,7 @@ class WordHeadline extends StatelessWidget {
                   style: ArabicTextStyles.root.copyWith(
                     // Opak renk: yarı saydam renkte fontun üst üste binen
                     // hatları koyu "nokta"lar gibi görünüyordu.
-                    color: isDarkMode
-                        ? const Color(0xFF8A8A8F)
-                        : const Color(0xFF9A9AA0),
+                    color: c.root,
                   ),
                   textDirection: TextDirection.rtl,
                   maxLines: 1,
@@ -216,7 +208,7 @@ class WordHeadline extends StatelessWidget {
   }
 
   /// Kelime türü etiketi; arayüz dilinde kısa ad (lib/utils/word_type_label.dart).
-  Widget? _buildTypeChip() {
+  Widget? _buildTypeChip(WordCardColors c) {
     String? rawType;
     if (word.dilbilgiselOzellikler?.containsKey('tur') == true) {
       rawType = word.dilbilgiselOzellikler!['tur']?.toString();
@@ -229,7 +221,7 @@ class WordHeadline extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: _blue.withValues(alpha: isDarkMode ? 0.2 : 0.1),
+        color: c.accentSoft(),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -239,7 +231,7 @@ class WordHeadline extends StatelessWidget {
         style: TextStyle(
           fontSize: LanguageService().isRtl ? 12 : 10,
           fontWeight: FontWeight.w600,
-          color: isDarkMode ? const Color(0xFF4DA3FF) : _blue,
+          color: c.accentText,
           letterSpacing: 0.2,
         ),
       ),
@@ -269,7 +261,8 @@ class MeaningText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = _secondaryText(isDarkMode);
+    final c = WordCardColors.of(context, isDarkMode);
+    final textColor = c.secondary;
     final text = word.sadeAnlam ?? '';
     // Arap yazılı anlam (Urduca): Latin boyunda küçük görünüyordu; Arapça şerh
     // satırı gibi büyük ve kapalı kartta tek satır (kart boyu değişmesin).
@@ -283,15 +276,13 @@ class MeaningText extends StatelessWidget {
       fontWeight: FontWeight.w400,
     );
     final highlightStyle = baseStyle.copyWith(
-      color: _primaryText(isDarkMode),
+      color: c.primary,
       fontWeight: FontWeight.w700,
-      backgroundColor: isDarkMode
-          ? const Color(0x40007AFF)
-          : const Color(0x1A007AFF),
+      backgroundColor: c.accentSoft(0.1, 0.25),
     );
     final harfStyle = TextStyle(
       fontSize: fontSize,
-      color: _blue,
+      color: c.accent,
       fontWeight: FontWeight.w700,
       fontFamily: 'ScheherazadeNew',
       height: lineHeight,
@@ -400,13 +391,14 @@ class PluralBox extends StatelessWidget {
     if (plural.isEmpty) return const SizedBox.shrink();
 
     final label = l10n.cogul;
+    final c = WordCardColors.of(context, isDarkMode);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 10, 8),
-        decoration: _sectionDecoration(isDarkMode),
+        decoration: _sectionDecoration(c),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -417,7 +409,7 @@ class PluralBox extends StatelessWidget {
                 plural,
                 style: ArabicTextStyles.form.copyWith(
                   fontSize: 18,
-                  color: _primaryText(isDarkMode),
+                  color: c.primary,
                 ),
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.center,
@@ -454,6 +446,7 @@ class ConjugationRow extends StatelessWidget {
           (label, cekimler[key].toString()),
     ];
     if (forms.isEmpty) return const SizedBox.shrink();
+    final c = WordCardColors.of(context, isDarkMode);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -463,7 +456,7 @@ class ConjugationRow extends StatelessWidget {
           children: [
             for (var i = 0; i < forms.length; i++) ...[
               if (i > 0) const SizedBox(width: 6),
-              Expanded(child: _buildForm(forms[i].$1, forms[i].$2)),
+              Expanded(child: _buildForm(c, forms[i].$1, forms[i].$2)),
             ],
           ],
         ),
@@ -471,11 +464,11 @@ class ConjugationRow extends StatelessWidget {
     );
   }
 
-  Widget _buildForm(String title, String form) {
+  Widget _buildForm(WordCardColors c, String title, String form) {
     return Container(
       height: 58,
       padding: const EdgeInsetsDirectional.fromSTEB(6, 5, 6, 4),
-      decoration: _sectionDecoration(isDarkMode),
+      decoration: _sectionDecoration(c),
       child: Column(
         children: [
           _SectionLabel(title),
@@ -486,9 +479,7 @@ class ConjugationRow extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   form,
-                  style: ArabicTextStyles.form.copyWith(
-                    color: _primaryText(isDarkMode),
-                  ),
+                  style: ArabicTextStyles.form.copyWith(color: c.primary),
                   textDirection: TextDirection.rtl,
                   maxLines: 1,
                   softWrap: false,
@@ -523,19 +514,18 @@ class ExampleSentences extends StatelessWidget {
   Widget build(BuildContext context) {
     final examples = word.ornekCumleler?.take(2).toList() ?? const [];
     if (examples.isEmpty) return const SizedBox.shrink();
+    final c = WordCardColors.of(context, isDarkMode);
 
     final divider = Container(
       height: 1,
       margin: const EdgeInsets.symmetric(vertical: 10),
-      color: isDarkMode
-          ? const Color(0xFF48484A).withValues(alpha: 0.5)
-          : const Color(0xFFE3E3E8),
+      color: c.hairline,
     );
 
     return Container(
       margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 12),
-      decoration: _sectionDecoration(isDarkMode),
+      decoration: _sectionDecoration(c),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -545,14 +535,14 @@ class ExampleSentences extends StatelessWidget {
           const SizedBox(height: 6),
           for (var i = 0; i < examples.length; i++) ...[
             if (i > 0) divider,
-            ..._buildExample(examples[i]),
+            ..._buildExample(c, examples[i]),
           ],
         ],
       ),
     );
   }
 
-  List<Widget> _buildExample(Map<String, dynamic> example) {
+  List<Widget> _buildExample(WordCardColors c, Map<String, dynamic> example) {
     final arabic =
         (example['arapcaCumle'] ?? example['arapcaCümle'] ?? example['arapca'])
             ?.toString();
@@ -569,11 +559,7 @@ class ExampleSentences extends StatelessWidget {
         if (hasArabic) ...[
           Text(
             arabic,
-            style: ArabicTextStyles.example.copyWith(
-              color: isDarkMode
-                  ? const Color(0xFFE5E5EA)
-                  : const Color(0xFF1C1C1E),
-            ),
+            style: ArabicTextStyles.example.copyWith(color: c.exampleText),
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
           ),
@@ -585,7 +571,7 @@ class ExampleSentences extends StatelessWidget {
           style: TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w500,
-            color: _secondaryText(isDarkMode),
+            color: c.secondary,
             height: 1.4,
             letterSpacing: 0.1,
           ),
@@ -610,13 +596,13 @@ class ExampleSentences extends StatelessWidget {
                 height: 32,
                 margin: const EdgeInsetsDirectional.only(end: 8, top: 4),
                 decoration: BoxDecoration(
-                  color: _blue.withValues(alpha: isDarkMode ? 0.2 : 0.1),
+                  color: c.accentSoft(),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.volume_up_rounded,
                   size: 18,
-                  color: _blue,
+                  color: c.accent,
                 ),
               ),
             ),
@@ -648,19 +634,20 @@ class AiAssistPills extends StatelessWidget {
   Widget build(BuildContext context) {
     final ask = l10n.aiAsistanASor2;
     final more = l10n.dahaFazlaOrnek;
+    final c = WordCardColors.of(context, isDarkMode);
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
-        _pill(ask, onAsk),
-        if (showMoreExamples) _pill(more, onMoreExamples),
+        _pill(c, ask, onAsk),
+        if (showMoreExamples) _pill(c, more, onMoreExamples),
       ],
     );
   }
 
-  Widget _pill(String label, VoidCallback onTap) {
+  Widget _pill(WordCardColors c, String label, VoidCallback onTap) {
     return Material(
-      color: _blue.withValues(alpha: isDarkMode ? 0.16 : 0.08),
+      color: c.accentSoft(0.08, 0.16),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -670,14 +657,14 @@ class AiAssistPills extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.auto_awesome_rounded, size: 14, color: _blue),
+              Icon(Icons.auto_awesome_rounded, size: 14, color: c.accent),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: isDarkMode ? const Color(0xFF4DA3FF) : _blue,
+                  color: c.accentText,
                 ),
               ),
             ],
@@ -708,10 +695,10 @@ class ArabicQuickLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
         valueListenable: ArabicDefinitions.instance.showTashkeel,
-        builder: (context, _, _) => _build(),
+        builder: (context, _, _) => _build(WordCardColors.of(context, isDarkMode)),
       );
 
-  Widget _build() {
+  Widget _build(WordCardColors c) {
     final senses = entry['senses'] as List? ?? const [];
     if (senses.isEmpty) return const SizedBox.shrink();
     final first = Map<String, dynamic>.from(senses.first as Map);
@@ -731,10 +718,10 @@ class ArabicQuickLine extends StatelessWidget {
               maxLines: expanded ? null : 1,
               overflow: expanded ? null : TextOverflow.ellipsis,
               // Açılınca renk değişmesin; satır yerinde ve aynı kalır
-              style: arabicDefinitionStyle(isDarkMode),
+              style: arabicDefinitionStyle(c),
             ),
           ),
-          if (example != null) arabicExampleQuote(example, isDarkMode),
+          if (example != null) arabicExampleQuote(example, c),
         ],
       ),
     );
@@ -748,8 +735,8 @@ String arabicDisplay(String text) =>
     ArabicDefinitions.instance.showTashkeel.value ? text : text.replaceAll(_tashkeel, '');
 
 /// Tanım yazısı: yazı tipi verilmez, Arap harfleri telefonun Arapça fontuyla çizilir.
-TextStyle arabicDefinitionStyle(bool isDarkMode) =>
-    TextStyle(fontSize: 18, height: 1.5, color: _primaryText(isDarkMode));
+TextStyle arabicDefinitionStyle(WordCardColors c) =>
+    TextStyle(fontSize: 18, height: 1.5, color: c.primary);
 
 /// Anlamın örnek cümlesi: kelimenin kendi örneklerinden biri (model sırasını seçer);
 /// hiçbiri uymuyorsa modelin yazdığı kısa örnek (`ext`).
@@ -767,12 +754,12 @@ String? arabicExampleOf(WordModel word, Map<String, dynamic> sense) {
 
 /// Örnek cümle: tanımdan ayrılsın diye açık zeminli, yuvarlak köşeli bir balonda,
 /// ScheherazadeNew ile (tanımlar telefonun düz Arapça fontuyla).
-Widget arabicExampleQuote(String text, bool isDarkMode) => Container(
+Widget arabicExampleQuote(String text, WordCardColors c) => Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 3),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
       decoration: BoxDecoration(
-        color: isDarkMode ? const Color(0xFF2C2C2E) : const Color(0xFFF2F5FA),
+        color: c.quote,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
@@ -780,7 +767,7 @@ Widget arabicExampleQuote(String text, bool isDarkMode) => Container(
         style: ArabicTextStyles.example.copyWith(
           fontSize: 18,
           fontWeight: FontWeight.w500,
-          color: isDarkMode ? const Color(0xFFAEAEB2) : const Color(0xFF5A6478),
+          color: c.quoteText,
         ),
       ),
     );
@@ -803,10 +790,10 @@ class ArabicDefinitionView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
         valueListenable: ArabicDefinitions.instance.showTashkeel,
-        builder: (context, _, _) => _build(),
+        builder: (context, _, _) => _build(WordCardColors.of(context, isDarkMode)),
       );
 
-  Widget _build() {
+  Widget _build(WordCardColors c) {
     final senses = [
       for (final m in entry['senses'] as List? ?? const []) Map<String, dynamic>.from(m as Map),
     ];
@@ -816,7 +803,7 @@ class ArabicDefinitionView extends StatelessWidget {
     final examples = word.ornekCumleler ?? const <Map<String, dynamic>>[];
     // Anlamların altında gösterilen örnekler metinle eşlenir: tam sözlükte örnek numara (ex) yerine metin (ext) gelir
     final shown = {for (final s in senses) arabicExampleOf(word, s)?.trim()};
-    final definition = arabicDefinitionStyle(isDarkMode);
+    final definition = arabicDefinitionStyle(c);
 
     final children = <Widget>[
       for (var i = 1; i < senses.length; i++)
@@ -830,14 +817,14 @@ class ArabicDefinitionView extends StatelessWidget {
                 width: double.infinity,
                 child: Text(arabicDisplay(senses[i]['d'].toString()), style: definition),
               ),
-              if (arabicExampleOf(word, senses[i]) case final ex?) arabicExampleQuote(ex, isDarkMode),
+              if (arabicExampleOf(word, senses[i]) case final ex?) arabicExampleQuote(ex, c),
             ],
           ),
         ),
       // Hiçbir anlama bağlanmamış örnekler
       for (var i = 0; i < examples.length; i++)
         if (arabicExampleOf(word, {'ex': i, 'ext': ''}) case final ex? when !shown.contains(ex.trim()))
-          Padding(padding: const EdgeInsets.only(top: 4), child: arabicExampleQuote(ex, isDarkMode)),
+          Padding(padding: const EdgeInsets.only(top: 4), child: arabicExampleQuote(ex, c)),
       if (preps.isNotEmpty) ...[
         // Bölüm başlığı ve ince çizgi: «مع حروف الجر ────»
         Padding(
@@ -846,19 +833,16 @@ class ArabicDefinitionView extends StatelessWidget {
             children: [
               Text(
                 l10n.prepositionsLabel,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _secondaryText(isDarkMode)),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.secondary),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Container(
-                  height: 0.8,
-                  color: isDarkMode ? const Color(0xFF48484A) : const Color(0xFFE5E5EA),
-                ),
+                child: Container(height: 0.8, color: c.hairline),
               ),
             ],
           ),
         ),
-        for (final p in preps) _prepRow(p, definition),
+        for (final p in preps) _prepRow(c, p, definition),
       ],
     ];
     if (children.isEmpty) return const SizedBox.shrink();
@@ -870,7 +854,7 @@ class ArabicDefinitionView extends StatelessWidget {
   }
 
   /// Harf-i cerli anlam (anlamlardan bir boy küçük), kelimeyle birlikte: «قَامَ بِـ  تَوَلَّاهُ وَأَنْجَزَهُ».
-  Widget _prepRow(Map<String, dynamic> p, TextStyle definition) {
+  Widget _prepRow(WordCardColors c, Map<String, dynamic> p, TextStyle definition) {
     var head = p['h'].toString().trim();
     var meaning = p['m'].toString().trim();
     // Model bazen anlamı «رَجَعَ إِلَيْهِ: …» diye başlığıyla yazıyor
@@ -894,10 +878,10 @@ class ArabicDefinitionView extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
               decoration: BoxDecoration(
-                color: _blue.withValues(alpha: isDarkMode ? 0.22 : 0.09),
+                color: c.accentSoft(0.09, 0.22),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text(head, style: ArabicTextStyles.form.copyWith(fontSize: 19, color: _blue)),
+              child: Text(head, style: ArabicTextStyles.form.copyWith(fontSize: 19, color: c.accent)),
             ),
           ),
           const SizedBox(width: 10),

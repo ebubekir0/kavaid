@@ -476,5 +476,8 @@
   "rootMatches": "Bir xil o‘zak",
   "dictionaryLanguage": "Lug‘at tili",
   "dictionaryLanguageHint": "So‘z ma’nolari tili",
-  "arabicArabicDictionary": "Arabcha–arabcha lug‘at"
+  "arabicArabicDictionary": "Arabcha–arabcha lug‘at",
+  "puanGonder": "Yuborish",
+  "simdiDegil": "Hozir emas",
+  "kacYildizVerirsin": "Necha yulduz berasiz?"
 }

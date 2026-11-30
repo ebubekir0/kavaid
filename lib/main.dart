@@ -18,6 +18,9 @@ import 'screens/admin_console_screen.dart';
 import 'services/admin_service.dart';
 import 'services/admob_service.dart';
 import 'widgets/app_intro_screen.dart';
+import 'widgets/rating_prompt_dialog.dart';
+import 'services/rating_prompt_service.dart';
+import 'services/review_service.dart';
 import 'widgets/banner_ad_widget.dart';
 import 'utils/performance_utils.dart';
 import 'utils/perf_log.dart';
@@ -914,6 +917,8 @@ class _MainScreenState extends State<MainScreen> {
     super.initState();
     _checkTranslationBadgeStatus();
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowAppIntro());
+    // 10 dk toplam kullanımdan sonra "Bizi değerlendirin" penceresi
+    unawaited(_ratingPrompt.start(_showRatingPrompt));
     Future.delayed(const Duration(seconds: 3), () {
       if (!mounted) return;
       _prebuildTimer = Timer.periodic(
@@ -969,9 +974,38 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void dispose() {
     _prebuildTimer?.cancel();
+    _ratingPrompt.stop();
     _authSubscription?.cancel();
     _connectivityService.stopListening();
     super.dispose();
+  }
+
+  final RatingPromptService _ratingPrompt = RatingPromptService();
+
+  /// Değerlendirme penceresini yalnızca kullanıcıyı bölmeyecek bir anda açar
+  /// (başka pencere/tanıtım üstte değilken, klavye kapalıyken). Açılamazsa
+  /// false döner; sayaç bir sonraki adımda yeniden dener.
+  Future<bool> _showRatingPrompt() async {
+    if (!mounted) return false;
+    final route = ModalRoute.of(context);
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    if ((route != null && !route.isCurrent) ||
+        keyboardOpen ||
+        _showArabicKeyboard ||
+        _isNoInternetDialogOpen) {
+      return false;
+    }
+    unawaited(_runRatingPrompt());
+    return true;
+  }
+
+  Future<void> _runRatingPrompt() async {
+    final stars =
+        await RatingPromptDialog.show(context, isDarkMode: widget.isDarkMode);
+    if (stars == null) return; // "Şimdi değil": sayaç 20 dk sonra yine sorar
+    await _ratingPrompt.markDone();
+    // Android'de Google Play, iOS'ta App Store değerlendirme penceresi
+    await ReviewService().requestReview();
   }
 
   void _onHomeKeyboardOpened() {

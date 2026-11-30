@@ -476,5 +476,8 @@
   "rootMatches": "Gleiche Wurzel",
   "dictionaryLanguage": "Wörterbuchsprache",
   "dictionaryLanguageHint": "Sprache der Wortbedeutungen",
-  "arabicArabicDictionary": "Arabisch–arabisches Wörterbuch"
+  "arabicArabicDictionary": "Arabisch–arabisches Wörterbuch",
+  "puanGonder": "Senden",
+  "simdiDegil": "Nicht jetzt",
+  "kacYildizVerirsin": "Wie viele Sterne gibst du?"
 }

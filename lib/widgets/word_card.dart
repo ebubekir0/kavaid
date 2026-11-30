@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 import '../models/word_model.dart';
@@ -243,7 +244,7 @@ class _WordCardState extends State<WordCard> {
           icon: Icon(
             isSaved ? Icons.bookmark : Icons.bookmark_border,
             color: isSaved
-                ? const Color(0xFF007AFF)
+                ? AppTheme.accent
                 : (isDarkMode ? const Color(0xFF8E8E93) : const Color(0xFF6D6D70)),
           ),
           iconSize: 20,
@@ -263,7 +264,7 @@ class _WordCardState extends State<WordCard> {
     final textColor = isDarkMode
         ? const Color(0xFF8E8E93)
         : const Color(0xFF6D6D70);
-    const harfColor = Color(0xFF007AFF); // Mavi
+    final harfColor = AppTheme.accent; // Mavi
     const fontSize = 16.5;
 
     // Arapça modda sadece localizedAnlam göster, harfi cer gösterme
@@ -304,7 +305,7 @@ class _WordCardState extends State<WordCard> {
           if (harfsStr.isNotEmpty) {
             spans.add(TextSpan(
               text: sadeAnlam.isEmpty ? harfsStr : ' $harfsStr',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: fontSize,
                 color: harfColor,
                 fontWeight: FontWeight.w700,
@@ -326,7 +327,7 @@ class _WordCardState extends State<WordCard> {
             if (harf.isNotEmpty) {
                spans.add(TextSpan(
                  text: '$prefixText$harf ',
-                 style: const TextStyle(fontSize: fontSize, color: harfColor, fontWeight: FontWeight.w700, fontFamily: 'ScheherazadeNew', height: 1.5),
+                 style: TextStyle(fontSize: fontSize, color: harfColor, fontWeight: FontWeight.w700, fontFamily: 'ScheherazadeNew', height: 1.5),
                ));
             }
             if (hcAnlam.isNotEmpty) {

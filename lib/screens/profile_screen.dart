@@ -15,6 +15,7 @@ import '../services/app_usage_service.dart';
 import '../services/global_config_service.dart';
 import '../services/admob_service.dart';
 import '../services/review_service.dart';
+import '../services/rating_prompt_service.dart';
 import '../services/book_store_service.dart';
 import '../services/book_purchase_service.dart';
 import '../services/profile_sync_service.dart';

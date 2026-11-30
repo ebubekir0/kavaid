@@ -476,5 +476,8 @@
   "rootMatches": "Тот же корень",
   "dictionaryLanguage": "Язык словаря",
   "dictionaryLanguageHint": "Язык значений слов",
-  "arabicArabicDictionary": "Арабско-арабский словарь"
+  "arabicArabicDictionary": "Арабско-арабский словарь",
+  "puanGonder": "Отправить",
+  "simdiDegil": "Не сейчас",
+  "kacYildizVerirsin": "Сколько звёзд поставите?"
 }

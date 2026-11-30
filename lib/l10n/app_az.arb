@@ -476,5 +476,8 @@
   "rootMatches": "Eyni kök",
   "dictionaryLanguage": "Lüğət dili",
   "dictionaryLanguageHint": "Söz mənalarının dili",
-  "arabicArabicDictionary": "Ərəbcə–ərəbcə lüğət"
+  "arabicArabicDictionary": "Ərəbcə–ərəbcə lüğət",
+  "puanGonder": "Göndər",
+  "simdiDegil": "İndi yox",
+  "kacYildizVerirsin": "Neçə ulduz verərdin?"
 }

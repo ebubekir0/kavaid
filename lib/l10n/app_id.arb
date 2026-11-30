@@ -476,5 +476,8 @@
   "rootMatches": "Akar yang sama",
   "dictionaryLanguage": "Bahasa kamus",
   "dictionaryLanguageHint": "Bahasa arti kata",
-  "arabicArabicDictionary": "Kamus Arab–Arab"
+  "arabicArabicDictionary": "Kamus Arab–Arab",
+  "puanGonder": "Kirim",
+  "simdiDegil": "Nanti saja",
+  "kacYildizVerirsin": "Berapa bintang yang kamu berikan?"
 }

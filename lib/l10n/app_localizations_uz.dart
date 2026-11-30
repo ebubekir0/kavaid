@@ -1592,4 +1592,13 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get arabicArabicDictionary => 'Arabcha–arabcha lug‘at';
+
+  @override
+  String get puanGonder => 'Yuborish';
+
+  @override
+  String get simdiDegil => 'Hozir emas';
+
+  @override
+  String get kacYildizVerirsin => 'Necha yulduz berasiz?';
 }

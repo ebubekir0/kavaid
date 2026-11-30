@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_theme.dart';
 import 'package:flutter/material.dart';
 import '../utils/dictionary_mode_notifier.dart';
 import '../models/word_model.dart';
@@ -8,7 +9,6 @@ import '../services/tts_service.dart';
 import '../services/turkce_analytics_service.dart';
 import '../services/language_service.dart';
 import '../services/auth_service.dart';
-import 'package:screenshot/screenshot.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import '../models/custom_word.dart';
@@ -62,8 +62,6 @@ class _SearchResultCardState extends State<SearchResultCard>
   final CreditsService _creditsService = CreditsService();
   final TTSService _ttsService = TTSService();
   final AdMobService _adMobService = AdMobService();
-  // PERFORMANCE: ScreenshotController lazy oluşturulacak — sadece paylaşım yapıldığında
-  ScreenshotController? _screenshotController;
   bool _isExpanded = false;
   // Kapanma animasyonu sürüyor: üst satır kapalı hâline baştan geçer ve
   // detayla aynı anda küçülür (eskiden fazla yazı animasyonun sonunda
@@ -243,12 +241,6 @@ class _SearchResultCardState extends State<SearchResultCard>
     await _ttsService.speak(textToSpeak);
   }
 
-  Widget _maybeWrapForScreenshot(Widget child) {
-    final controller = _screenshotController;
-    if (controller == null) return child;
-    return Screenshot(controller: controller, child: child);
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
@@ -257,44 +249,42 @@ class _SearchResultCardState extends State<SearchResultCard>
     return RepaintBoundary(
       key: ValueKey('search_card_${widget.word.kelime}'),
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 3),
-        child: _maybeWrapForScreenshot(
-          Container(
-            decoration: BoxDecoration(
-              color: isDarkMode ? const Color(0xFF1C1C1E) : Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: isDarkMode
-                    ? const Color(0xFF48484A)
-                    : const Color(0xFFD0D0D0),
-                width: 0.8,
-              ),
-              // PERFORMANCE: Shadow optimizasyonu
-              boxShadow: (isDarkMode || !PerformanceUtils.enableShadows)
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: const Color(0x0D000000), // Colors.black @ 0.05
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Container(
+          decoration: BoxDecoration(
+            color: isDarkMode ? const Color(0xFF1C1C1E) : Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isDarkMode
+                  ? const Color(0xFF48484A)
+                  : const Color(0xFFD0D0D0),
+              width: 0.8,
             ),
-            child: Column(
-              mainAxisSize:
-                  MainAxisSize.min, // PERFORMANCE: Column boyutunu minimize et
-              children: [
-                // Ana kart içeriği
-                _buildMainContent(isDarkMode),
+            // PERFORMANCE: Shadow optimizasyonu
+            boxShadow: (isDarkMode || !PerformanceUtils.enableShadows)
+                ? null
+                : [
+                    BoxShadow(
+                      color: const Color(0x0D000000), // Colors.black @ 0.05
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+          ),
+          child: Column(
+            mainAxisSize:
+                MainAxisSize.min, // PERFORMANCE: Column boyutunu minimize et
+            children: [
+              // Ana kart içeriği
+              _buildMainContent(isDarkMode),
 
-                // PERFORMANCE: Genişleyebilir detay alanını optimize et
-                if (_isExpanded && _expandAnimation != null)
-                  SizeTransition(
-                    sizeFactor: _expandAnimation!,
-                    child: _buildExpandedContent(isDarkMode),
-                  ),
-              ],
-            ),
+              // PERFORMANCE: Genişleyebilir detay alanını optimize et
+              if (_isExpanded && _expandAnimation != null)
+                SizeTransition(
+                  sizeFactor: _expandAnimation!,
+                  child: _buildExpandedContent(isDarkMode),
+                ),
+            ],
           ),
         ),
       ),
@@ -382,11 +372,22 @@ class _SearchResultCardState extends State<SearchResultCard>
     );
   }
 
-  /// AI asistanı (en solda), genişlet, seslendir ve kaydet butonları.
+  /// Paylaş (kart açıkken, en solda), AI asistanı, genişlet, seslendir ve kaydet butonları.
   Widget _buildActionButtons(bool isDarkMode) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        // Paylaş yalnız açık kartta: paylaşılan görsel kartın açık hâlidir.
+        AnimatedSize(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutCubic,
+          child: _headerExpanded
+              ? Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 4),
+                  child: _buildShareButton(isDarkMode),
+                )
+              : const SizedBox.shrink(),
+        ),
         if (_shouldShowAiTeacherButton) ...[
           _buildAiTeacherButton(isDarkMode),
           const SizedBox(width: 4),
@@ -462,18 +463,18 @@ class _SearchResultCardState extends State<SearchResultCard>
     return Tooltip(
       message: l10n.aiAsistan,
       child: Material(
-        color: const Color(0xFF007AFF).withValues(alpha: isDarkMode ? 0.18 : 0.09),
+        color: AppTheme.accent.withValues(alpha: isDarkMode ? 0.18 : 0.09),
         borderRadius: BorderRadius.circular(9),
         child: InkWell(
           key: const ValueKey('ai-button'),
           onTap: _showAiChatSheet,
           borderRadius: BorderRadius.circular(9),
-          child: const SizedBox(
+          child: SizedBox(
             width: 32,
             height: 28,
             child: Icon(
               Icons.auto_awesome_rounded,
-              color: Color(0xFF007AFF),
+              color: AppTheme.accent,
               size: 16,
             ),
           ),
@@ -558,73 +559,50 @@ class _SearchResultCardState extends State<SearchResultCard>
               onSpeak: _ttsService.speak,
             ),
 
-          // Alt satır: AI asistanı hapları (varsa) ve en sonda paylaş düğmesi
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: _shouldShowAiTeacherButton
-                      ? AiAssistPills(
-                          isDarkMode: isDarkMode,
-                          showMoreExamples:
-                              !LanguageService().isArabic &&
-                              _arabicEntry == null &&
-                              widget.word.ornekCumleler?.isNotEmpty == true,
-                          onAsk: () => _showAiChatSheet(),
-                          onMoreExamples: () => _showAiChatSheet(
-                            openingMessage:
-                                l10n.buKelimeyleSeviyemeUygun5,
-                          ),
-                        )
-                      : const SizedBox.shrink(),
+          // Alt satır: AI asistanı hapları (paylaş düğmesi başlıkta, AI'ın solunda)
+          if (_shouldShowAiTeacherButton)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: AiAssistPills(
+                isDarkMode: isDarkMode,
+                showMoreExamples:
+                    !LanguageService().isArabic &&
+                    _arabicEntry == null &&
+                    widget.word.ornekCumleler?.isNotEmpty == true,
+                onAsk: () => _showAiChatSheet(),
+                onMoreExamples: () => _showAiChatSheet(
+                  openingMessage: l10n.buKelimeyleSeviyemeUygun5,
                 ),
-                const SizedBox(width: 8),
-                _buildShareButton(isDarkMode),
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  /// Kelimeyi görsel ve kavaid.app bağlantısıyla paylaşır (WordShareService).
-  /// Builder, paylaşım penceresinin iPad'de bu düğmeye bağlanması için.
+  /// Başlıktaki paylaş düğmesi: AI düğmesinin solunda, zeminsiz sade simge.
+  /// Kartın açık hâlini görsel olarak paylaşır (WordShareService). Builder,
+  /// paylaşım penceresinin iPad'de bu düğmeye bağlanması için.
   Widget _buildShareButton(bool isDarkMode) {
     return Builder(
-      builder: (buttonContext) => Material(
-        color: const Color(0xFF007AFF).withValues(alpha: isDarkMode ? 0.16 : 0.08),
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          key: const ValueKey('share-button'),
-          onTap: () => _shareWord(buttonContext),
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.share_rounded,
-                  size: 14,
-                  color: isDarkMode
-                      ? const Color(0xFF4DA3FF)
-                      : const Color(0xFF007AFF),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  l10n.paylas,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: isDarkMode
-                        ? const Color(0xFF4DA3FF)
-                        : const Color(0xFF007AFF),
-                  ),
-                ),
-              ],
+      builder: (buttonContext) => Tooltip(
+        message: l10n.paylas,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: const ValueKey('share-button'),
+            onTap: () => _shareWord(buttonContext),
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              width: 30,
+              height: 28,
+              child: Icon(
+                Icons.share_rounded,
+                size: 19,
+                color: isDarkMode
+                    ? AppTheme.accentLight
+                    : AppTheme.accent,
+              ),
             ),
           ),
         ),

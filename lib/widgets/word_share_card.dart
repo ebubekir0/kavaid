@@ -1,363 +1,325 @@
-import 'dart:math' as math;
-import 'dart:ui' as ui;
-
+import 'package:kavaid/utils/app_theme.dart';
 import 'package:flutter/material.dart';
+
 import 'package:kavaid/l10n/l10n.dart';
 
 import '../models/word_model.dart';
-import '../utils/word_type_label.dart';
-import 'search_result_card_parts.dart' show cleanRoot;
+import '../services/arabic_definitions.dart';
+import '../services/language_service.dart';
+import '../services/search_ranking.dart' show containsArabic;
+import 'search_result_card_parts.dart';
 
-const _arabicFeatures = [
-  ui.FontFeature.enable('liga'),
-  ui.FontFeature.enable('calt'),
-];
-
-/// Paylaşım kartının arka planları (assets/share_backgrounds). Görseller Cloudflare Workers AI
-/// (FLUX.2 klein, 768x1344) ile üretildi; üretim istemleri store_listing/PAYLASIM_KARTI.md'de.
-///
-/// [lightText]: arka plan koyu, yazı beyaz. [textY]: yazı bloğunun dikey yeri (-1 üst, 1 alt);
-/// sahnenin boş kısmına (gökyüzü, kâğıdın ortası) denk gelecek şekilde ayarlandı.
-/// [brandBottom]: kavaid.app imzasının alttan uzaklığı; sahnede altta bir şey varsa (cami) yukarıda.
+/// Paylaşım görselinin düz zemini: beyaz ya da uygulamanın mavisi (kullanıcı yalnız bu ikisini
+/// istedi, 25 Kas 2026). [lightText]: zemin koyu, alttaki imza beyaz yazılır.
 enum ShareBackground {
-  dusk('dusk', lightText: true, accent: Color(0xFFF4CF96), textY: -0.16, brandBottom: 104),
-  night('night', lightText: true, accent: Color(0xFFE9C46A), textY: -0.02),
-  emerald('emerald', lightText: true, accent: Color(0xFFE9C46A), textY: 0.0),
-  desert('desert', lightText: false, accent: Color(0xFF9A5B34), textY: -0.18),
-  sea('sea', lightText: false, accent: Color(0xFF6E5FA8), textY: -0.2),
-  flowers('flowers', lightText: false, accent: Color(0xFFB4626F), textY: 0.0),
-  parchment('parchment', lightText: false, accent: Color(0xFF8C6A2E), textY: 0.0),
-  olive('olive', lightText: false, accent: Color(0xFF5F6F3A), textY: 0.05);
+  white,
 
-  const ShareBackground(
-    this.file, {
-    required this.lightText,
-    required this.accent,
-    required this.textY,
-    this.brandBottom = 26,
-  });
+  /// Adı "mavi" ama uygulamanın seçilen ana rengini alır.
+  blue;
 
-  final String file;
-  final bool lightText;
-  final Color accent;
-  final double textY;
-  final double brandBottom;
+  Color get color => this == blue ? AppTheme.accent : Colors.white;
+  bool get lightText => this == blue;
 
-  String get asset => 'assets/share_backgrounds/$file.jpg';
+  /// Kart her zaman sözlükteki açık kart; bölüm kutuları sadeleşir (kenarsız, çok hafif zemin).
+  static WordCardColors get cardColors => WordCardColors.light.copyWith(
+        section: const Color(0xFFF6F7F9),
+        sectionBorder: Colors.transparent,
+      );
 }
 
-/// Paylaşılan kelime görseli: WhatsApp durumu ve Instagram hikâyesi biçiminde (9:16, 360x640
-/// mantıksal piksel; 3x çözünürlükte 1080x1920). Bilgi kartı değil, paylaşmak istenecek bir
-/// görsel olarak tasarlandı: tam ekran sahne, ortada hat ile kelime, altında anlam ve bir örnek
-/// cümle; en altta küçük bir kavaid.app imzası.
+/// Paylaşılan kelime görseli: sözlükteki kartın açık hâli (aynı düzen, aynı yazılar; düğmeler
+/// yok), düz renkli zeminde; altta solda uygulama simgesi ve adı, sağda Google Play ve App Store
+/// rozetleri.
 ///
-/// WordShareService görüntüye çevirir; önizleme ekranı küçültüp gösterir.
+/// Yazı tipi ya da yedek font VERİLMEZ: temadaki "Inter" telefonda yüklenmiyor (dosyalardan biri
+/// WOFF2), yedek font verilince Latin harfler Arapça fontun tırnaklı harfleriyle çiziliyor ve
+/// görsel uygulamadan farklı görünüyordu.
+///
+/// Genişlik sabit (360 mantıksal piksel, 3x'te 1080), boy karta göre uzar; kısa kartta kare.
+/// Önizleme ekranı küçültüp gösterir ve aynı çizimi görüntüye çevirir (WordShareService).
 class WordShareCard extends StatelessWidget {
   const WordShareCard({
     super.key,
     required this.word,
-    required this.meaning,
-    required this.meaningLang,
-    this.background = ShareBackground.dusk,
+    this.background = ShareBackground.white,
   });
 
   final WordModel word;
-
-  /// Gösterilecek anlam (sözlük dilinde; Arapça sözlükte ilk tanım).
-  final String meaning;
-
-  /// Sözlük dili: tr, en, ar, id, ms, ur. Anlamın yazı yönünü ve fontunu belirler.
-  final String meaningLang;
-
   final ShareBackground background;
 
   static const double width = 360;
-  static const double height = 640;
+  static const double minHeight = 360;
 
-  String get _headword => word.harekeliKelime?.trim().isNotEmpty == true
-      ? word.harekeliKelime!.trim()
-      : word.kelime.trim();
+  /// Görüntüye çevirirken çözünürlük: 360 x 3 = 1080 piksel genişlik.
+  static const double pixelRatio = 3;
 
-  bool get _rtlMeaning => meaningLang == 'ar' || meaningLang == 'ur';
-
-  // Fontlar: başlık kelime rika hattıyla (ArefRuqaa); örnek cümle, kök ve Arap harfli anlamlar
-  // okunaklı nesih ile (ScheherazadeNew, Urduca harfleri de var). Amiri denendi: Flutter'da
-  // harekeleri harfin üstüne yerleştirmiyor, havada bırakıyor.
-  static const _naskh = 'ScheherazadeNew';
-
-  String? get _typeLabel {
-    String? rawType;
-    if (word.dilbilgiselOzellikler?.containsKey('tur') == true) {
-      rawType = word.dilbilgiselOzellikler!['tur']?.toString();
-    } else if (word.tip?.isNotEmpty == true) {
-      rawType = word.tip;
-    }
-    return rawType == null ? null : wordTypeLabel(rawType);
-  }
-
-  /// Kök harfleri aralıklı ("ك ت ب"); çok uzun ya da tek harfse boş.
-  String get _rootText {
-    final letters = cleanRoot(word.koku).replaceAll(' ', '').characters.toList();
-    return letters.length >= 2 && letters.length <= 5 ? letters.join('  ') : '';
-  }
-
-  /// İlk örnek cümle ve çevirisi. Arapça sözlükte çeviri gösterilmez (o dilde değil).
-  (String, String)? get _example {
-    for (final example in word.ornekCumleler ?? const <Map<String, dynamic>>[]) {
-      final arabic = (example['arapcaCumle'] ?? example['arapcaCümle'] ?? example['arapca'] ?? '')
-          .toString()
-          .trim();
-      if (arabic.isEmpty) continue;
-      final translation = meaningLang == 'ar'
-          ? ''
-          : (example['turkceCeviri'] ?? example['turkceAnlam'] ?? example['turkce'] ?? '')
-              .toString()
-              .trim();
-      return (arabic, translation);
-    }
-    return null;
-  }
+  static const String appIconAsset = 'assets/images/app_icon.png';
 
   @override
   Widget build(BuildContext context) {
-    final bg = background;
-    final ink = bg.lightText ? Colors.white : const Color(0xFF2A1D0E);
-    final muted = bg.lightText ? const Color(0xD9FFFFFF) : const Color(0xFF6B5A44);
-    final shadows = [
-      Shadow(
-        color: bg.lightText ? const Color(0x80000000) : const Color(0x99FFFFFF),
-        blurRadius: 16,
-        offset: bg.lightText ? const Offset(0, 2) : Offset.zero,
-      ),
-    ];
-    final typeLabel = _typeLabel;
-    final root = _rootText;
-    final example = _example;
+    final colors = ShareBackground.cardColors;
+    final base = Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
 
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: DefaultTextStyle(
-        // Inter'de Arap harfi yok: Urduca/Arapça arayüz metinleri yedek fonttan çizilir.
-        style: TextStyle(
-          fontFamily: 'Inter',
-          fontFamilyFallback: const ['ScheherazadeNew'],
-          color: ink,
-          decoration: TextDecoration.none,
+    Widget card = DefaultTextStyle(
+      style: base.copyWith(color: colors.primary, decoration: TextDecoration.none),
+      child: Container(
+        width: width,
+        constraints: const BoxConstraints(minHeight: minHeight),
+        color: background.color,
+        padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox.shrink(),
+            // Beyaz zeminde beyaz kart ince kenarla ayrılır.
+            _DictionaryCard(word: word, colors: colors, outlined: !background.lightText),
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: _Footer(onDark: background.lightText),
+            ),
+          ],
         ),
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(bg.asset, fit: BoxFit.cover, filterQuality: FilterQuality.high, gaplessPlayback: true),
-              // Yazının okunması için arkasında yumuşak bir ışık/gölge (sahneyi kapatmadan)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0, bg.textY),
-                    radius: 0.85,
-                    colors: bg.lightText
-                        ? const [Color(0x66000000), Color(0x00000000)]
-                        : const [Color(0xB3FFFFFF), Color(0x00FFFFFF)],
-                  ),
-                ),
-              ),
-              if (typeLabel != null)
-                Positioned(
-                  top: 46,
-                  left: 24,
-                  right: 24,
-                  child: Text(
-                    typeLabel,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 2.2, color: muted, shadows: shadows),
-                  ),
-                ),
-              Align(
-                alignment: Alignment(0, bg.textY),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          _headword,
-                          textDirection: TextDirection.rtl,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            fontFamily: 'ArefRuqaa',
-                            fontFamilyFallback: const [_naskh],
-                            fontSize: 80,
-                            fontWeight: FontWeight.w700,
-                            height: 1.55,
-                            color: ink,
-                            fontFeatures: _arabicFeatures,
-                            shadows: shadows,
-                          ),
-                        ),
-                      ),
-                      if (root.isNotEmpty)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              l10n.kok,
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1.6, color: muted, shadows: shadows),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              root,
-                              textDirection: TextDirection.rtl,
-                              style: TextStyle(
-                                fontFamily: _naskh,
-                                fontSize: 19,
-                                fontWeight: FontWeight.w700,
-                                height: 1.2,
-                                color: bg.accent,
-                                shadows: shadows,
-                              ),
-                            ),
-                          ],
-                        ),
-                      const SizedBox(height: 16),
-                      _Ornament(color: bg.accent),
-                      if (meaning.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        Text(
-                          meaning,
-                          textAlign: TextAlign.center,
-                          textDirection: _rtlMeaning ? TextDirection.rtl : TextDirection.ltr,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: _rtlMeaning ? _naskh : 'PlayfairDisplay',
-                            fontFamilyFallback: const [_naskh],
-                            fontStyle: _rtlMeaning ? FontStyle.normal : FontStyle.italic,
-                            fontSize: _rtlMeaning ? 25 : 24,
-                            fontWeight: FontWeight.w600,
-                            height: 1.35,
-                            color: ink,
-                            shadows: shadows,
-                          ),
-                        ),
-                      ],
-                      if (example != null) ...[
-                        const SizedBox(height: 26),
-                        Text(
-                          example.$1,
-                          textAlign: TextAlign.center,
-                          textDirection: TextDirection.rtl,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: _naskh,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w600,
-                            height: 1.65,
-                            color: ink,
-                            fontFeatures: _arabicFeatures,
-                            shadows: shadows,
-                          ),
-                        ),
-                        if (example.$2.isNotEmpty)
-                          Text(
-                            example.$2,
-                            textAlign: TextAlign.center,
-                            textDirection: _rtlMeaning ? TextDirection.rtl : TextDirection.ltr,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: _rtlMeaning ? _naskh : 'PlayfairDisplay',
-                              fontFamilyFallback: const [_naskh],
-                              fontStyle: _rtlMeaning ? FontStyle.normal : FontStyle.italic,
-                              fontSize: _rtlMeaning ? 16 : 14.5,
-                              height: 1.4,
-                              color: muted,
-                              shadows: shadows,
-                            ),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              // İmza: yarı saydam hap içinde, her zeminde okunur
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: bg.brandBottom,
-                child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
-                    decoration: BoxDecoration(
-                      color: bg.lightText ? const Color(0x33000000) : const Color(0xB3FFFFFF),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(color: bg.accent, borderRadius: BorderRadius.circular(6)),
-                          child: Icon(
-                            Icons.menu_book_rounded,
-                            size: 12,
-                            color: bg.lightText ? const Color(0xFF1B1B2F) : Colors.white,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'kavaid.app',
-                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, letterSpacing: 1.2, color: ink),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+      ),
+    );
+
+    // Görsel her telefonda aynı çıksın: yazı boyutu ayarı uygulanmaz.
+    final media = MediaQuery.maybeOf(context);
+    if (media != null) {
+      card = MediaQuery(data: media.copyWith(textScaler: TextScaler.noScaling), child: card);
+    }
+    return card;
+  }
+}
+
+/// Sözlükteki kartın açık hâli: uygulamadaki parçaların aynısı (search_result_card_parts.dart),
+/// yalnız düğmeler (paylaş, AI, seslendir, kaydet, emsile) yok.
+class _DictionaryCard extends StatelessWidget {
+  const _DictionaryCard({required this.word, required this.colors, required this.outlined});
+
+  final WordModel word;
+  final WordCardColors colors;
+
+  /// İnce gri kenar (beyaz zeminde).
+  final bool outlined;
+
+  bool get _hasPlural => word.dilbilgiselOzellikler?['cogulForm']?.toString().trim().isNotEmpty == true;
+
+  bool get _hasConjugation => const ['maziForm', 'muzariForm', 'mastarForm', 'emirForm']
+      .any((key) => word.fiilCekimler?[key]?.toString().trim().isNotEmpty == true);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = colors;
+    final dark = c.isDark;
+    final arabicUi = LanguageService().isArabic;
+    final entry = ArabicDefinitions.instance.of(word);
+    final showExamples = !arabicUi && entry == null && word.ornekCumleler?.isNotEmpty == true;
+    final hasMeaning = word.sadeAnlam?.isNotEmpty == true || word.harfiCerler.isNotEmpty;
+    final hasForms = _hasPlural || _hasConjugation;
+
+    return WordCardColorScope(
+      colors: c,
+      child: Container(
+        // Çoğul/çekim kutularının kendi alt boşluğu var: kart onlarla bitiyorsa alt dolgu az.
+        padding: EdgeInsets.fromLTRB(14, 12, 14, hasForms && !showExamples ? 4 : 14),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: outlined ? Border.all(color: const Color(0xFFE3E3E8), width: 0.8) : null,
+          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 3))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            WordHeadline(word: word, isDarkMode: dark, rightToLeft: arabicUi),
+            if (entry != null) ...[
+              const SizedBox(height: 6),
+              ArabicQuickLine(word: word, entry: entry, isDarkMode: dark, expanded: true),
+              ArabicDefinitionView(word: word, entry: entry, isDarkMode: dark),
+              if (hasForms) const SizedBox(height: 12),
+            ] else ...[
+              if (hasMeaning) ...[
+                const SizedBox(height: 6),
+                MeaningText(word: word, isDarkMode: dark, expanded: true),
+              ],
+              if (hasForms || showExamples) ...[
+                const SizedBox(height: 12),
+                Container(height: 0.8, color: c.hairline),
+                const SizedBox(height: 10),
+              ],
             ],
-          ),
+            PluralBox(word: word, isDarkMode: dark),
+            ConjugationRow(word: word, isDarkMode: dark),
+            if (showExamples) ExampleSentences(word: word, isDarkMode: dark),
+          ],
         ),
       ),
     );
   }
 }
 
-/// İnce süs çizgisi: iki yanda incelen çizgi, ortada küçük bir baklava.
-class _Ornament extends StatelessWidget {
-  const _Ornament({required this.color});
+/// Alt satır: solda uygulama simgesi, adı ve sitesi; sağda mağaza rozetleri.
+class _Footer extends StatelessWidget {
+  const _Footer({required this.onDark});
 
-  final Color color;
+  /// Zemin koyu: yazılar beyaz.
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
-    Widget line(bool leftSide) => Container(
-          width: 46,
-          height: 1.2,
+    final ink = onDark ? Colors.white : const Color(0xFF1C1C1E);
+    final muted = onDark ? const Color(0xCCFFFFFF) : const Color(0xFF6D6D70);
+    // Arapça/Urduca arayüzde ad "قواعد" ve satır sağdan sola (simge sağda, rozetler solda).
+    final name = l10n.markaAdi;
+    final arabicName = containsArabic(name);
+    return Row(
+      children: [
+        Container(
+          width: 30,
+          height: 30,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: leftSide ? [color.withValues(alpha: 0), color] : [color, color.withValues(alpha: 0)],
+            borderRadius: BorderRadius.circular(7),
+            border: onDark ? Border.all(color: const Color(0x99FFFFFF), width: 1) : null,
+            image: const DecorationImage(
+              image: AssetImage(WordShareCard.appIconAsset),
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.high,
             ),
           ),
-        );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        line(true),
-        const SizedBox(width: 8),
-        Transform.rotate(
-          angle: math.pi / 4,
-          child: Container(width: 6, height: 6, color: color),
         ),
         const SizedBox(width: 8),
-        line(false),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              name,
+              key: const ValueKey('share-brand'),
+              style: arabicName
+                  ? ArabicTextStyles.word.copyWith(fontSize: 17, height: 1.25, color: ink)
+                  : TextStyle(fontSize: 14, fontWeight: FontWeight.w700, height: 1.15, color: ink),
+            ),
+            Text(
+              'kavaid.app',
+              textDirection: TextDirection.ltr,
+              style: TextStyle(fontSize: 10.5, height: 1.3, color: muted),
+            ),
+          ],
+        ),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                textDirection: TextDirection.ltr,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  StoreBadge.googlePlay(),
+                  SizedBox(width: 6),
+                  StoreBadge.appStore(),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
+}
+
+/// Mağaza rozeti: siyah zemin, ince gri kenar, logo ve iki satır yazı (mağazaların kendi
+/// rozetlerinin düzeni). Logolar çizilir: Google Play üçgeni [_PlayLogoPainter], Apple simgesi
+/// Material Icons'tan.
+class StoreBadge extends StatelessWidget {
+  const StoreBadge.googlePlay({super.key}) : _apple = false;
+  const StoreBadge.appStore({super.key}) : _apple = true;
+
+  final bool _apple;
+
+  @override
+  Widget build(BuildContext context) {
+    final logo = _apple
+        ? const Icon(Icons.apple, size: 18, color: Colors.white)
+        : const CustomPaint(size: Size(13, 14.5), painter: _PlayLogoPainter());
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Container(
+        height: 28,
+        padding: EdgeInsets.fromLTRB(_apple ? 6 : 8, 0, 8, 0),
+        decoration: BoxDecoration(
+          color: Colors.black,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0xFFA6A6A6), width: 0.6),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            logo,
+            SizedBox(width: _apple ? 4 : 6),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _apple ? 'Download on the' : 'GET IT ON',
+                  style: TextStyle(
+                    fontSize: 6,
+                    fontWeight: FontWeight.w500,
+                    height: 1.1,
+                    letterSpacing: _apple ? 0.1 : 0.6,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  _apple ? 'App Store' : 'Google Play',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    height: 1.15,
+                    letterSpacing: -0.1,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Google Play üçgeni: sol köşelerden geçen iki çizgiyle dört parça (mavi, yeşil, kırmızı, sarı).
+class _PlayLogoPainter extends CustomPainter {
+  const _PlayLogoPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final a = Offset.zero; // sol üst
+    final b = Offset(0, h); // sol alt
+    final tip = Offset(w, h / 2);
+    final o = Offset(w * 0.467, h / 2); // çizgilerin kesiştiği nokta
+    final p = Offset(w * 0.637, h * 0.318); // üst kenarda
+    final q = Offset(w * 0.637, h * 0.682); // alt kenarda
+
+    void fill(List<Offset> points, Color color) {
+      final path = Path()..addPolygon(points, true);
+      canvas.drawPath(path, Paint()..color = color..isAntiAlias = true);
+    }
+
+    fill([a, b, o], const Color(0xFF4285F4));
+    fill([a, o, p], const Color(0xFF34A853));
+    fill([b, q, o], const Color(0xFFEA4335));
+    fill([p, tip, q, o], const Color(0xFFFBBC04));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

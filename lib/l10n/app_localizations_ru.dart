@@ -1616,4 +1616,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get arabicArabicDictionary => 'Арабско-арабский словарь';
+
+  @override
+  String get puanGonder => 'Отправить';
+
+  @override
+  String get simdiDegil => 'Не сейчас';
+
+  @override
+  String get kacYildizVerirsin => 'Сколько звёзд поставите?';
 }

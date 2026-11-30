@@ -82,6 +82,7 @@ extension _ProfileDebugTools on _ProfileScreenState {
                     onPressed: () async {
                       await _appUsageService.resetUsageStats();
                       await _reviewService.resetRatingStatus();
+                      await RatingPromptService().reset();
 
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(

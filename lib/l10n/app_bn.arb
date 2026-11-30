@@ -476,5 +476,8 @@
   "rootMatches": "একই মূল",
   "dictionaryLanguage": "অভিধানের ভাষা",
   "dictionaryLanguageHint": "শব্দের অর্থের ভাষা",
-  "arabicArabicDictionary": "আরবি–আরবি অভিধান"
+  "arabicArabicDictionary": "আরবি–আরবি অভিধান",
+  "puanGonder": "পাঠান",
+  "simdiDegil": "এখন নয়",
+  "kacYildizVerirsin": "কত তারা দেবেন?"
 }

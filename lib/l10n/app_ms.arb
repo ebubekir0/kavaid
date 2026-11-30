@@ -476,5 +476,8 @@
   "rootMatches": "Akar yang sama",
   "dictionaryLanguage": "Bahasa kamus",
   "dictionaryLanguageHint": "Bahasa makna perkataan",
-  "arabicArabicDictionary": "Kamus Arab–Arab"
+  "arabicArabicDictionary": "Kamus Arab–Arab",
+  "puanGonder": "Hantar",
+  "simdiDegil": "Bukan sekarang",
+  "kacYildizVerirsin": "Berapa bintang anda beri?"
 }

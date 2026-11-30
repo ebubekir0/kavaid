@@ -476,5 +476,8 @@
   "rootMatches": "من الجذر نفسه",
   "dictionaryLanguage": "لغة القاموس",
   "dictionaryLanguageHint": "لغة شرح الكلمات",
-  "arabicArabicDictionary": "معجم عربي–عربي"
+  "arabicArabicDictionary": "معجم عربي–عربي",
+  "puanGonder": "إرسال",
+  "simdiDegil": "ليس الآن",
+  "kacYildizVerirsin": "كم نجمة تعطي؟"
 }

@@ -1997,5 +1997,8 @@
   "arabicArabicDictionary": "Arapça–Arapça sözlük",
   "@arabicArabicDictionary": {
     "description": "Sözlük dili listesinde Arapça seçeneğinin altındaki açıklama."
-  }
+  },
+  "puanGonder": "Gönder",
+  "simdiDegil": "Şimdi değil",
+  "kacYildizVerirsin": "Kaç yıldız verirsin?"
 }

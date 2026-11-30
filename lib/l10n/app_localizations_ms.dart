@@ -1597,4 +1597,13 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get arabicArabicDictionary => 'Kamus Arab–Arab';
+
+  @override
+  String get puanGonder => 'Hantar';
+
+  @override
+  String get simdiDegil => 'Bukan sekarang';
+
+  @override
+  String get kacYildizVerirsin => 'Berapa bintang anda beri?';
 }

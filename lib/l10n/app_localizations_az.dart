@@ -1579,4 +1579,13 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get arabicArabicDictionary => 'Ərəbcə–ərəbcə lüğət';
+
+  @override
+  String get puanGonder => 'Göndər';
+
+  @override
+  String get simdiDegil => 'İndi yox';
+
+  @override
+  String get kacYildizVerirsin => 'Neçə ulduz verərdin?';
 }

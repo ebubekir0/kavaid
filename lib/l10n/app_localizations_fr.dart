@@ -1615,4 +1615,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get arabicArabicDictionary => 'Dictionnaire arabe–arabe';
+
+  @override
+  String get puanGonder => 'Envoyer';
+
+  @override
+  String get simdiDegil => 'Pas maintenant';
+
+  @override
+  String get kacYildizVerirsin => 'Combien d’étoiles donnez-vous ?';
 }

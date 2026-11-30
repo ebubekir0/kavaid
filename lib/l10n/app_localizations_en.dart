@@ -1608,4 +1608,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arabicArabicDictionary => 'Arabic–Arabic dictionary';
+
+  @override
+  String get puanGonder => 'Submit';
+
+  @override
+  String get simdiDegil => 'Not now';
+
+  @override
+  String get kacYildizVerirsin => 'How many stars would you give?';
 }

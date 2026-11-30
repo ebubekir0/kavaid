@@ -5,7 +5,8 @@ workflows:
     max_build_duration: 60
     environment:
       flutter: stable
-      xcode: latest
+      # Xcode 27 RevenueCat (purchases-ios 9.16) paketini derleyemiyor; 26.6 ile çalışıyor
+      xcode: 26.6
       cocoapods: default
     scripts:
       - name: Get Flutter packages
@@ -57,7 +58,8 @@ workflows:
     environment:
       # Yereldeki sürümle aynı (farklı Flutter sürümü derleme hatası verebilir)
       flutter: 3.47.7
-      xcode: latest
+      # Xcode 27 RevenueCat (purchases-ios 9.16) paketini derleyemiyor; 26.6 ile çalışıyor
+      xcode: 26.6
       cocoapods: default
       # GEMINI_API_KEY (Secure) bu grupta olmalı; yoksa AI asistan çalışmaz
       groups:
@@ -214,7 +216,8 @@ workflows:
     max_build_duration: 60
     environment:
       flutter: stable
-      xcode: latest
+      # Xcode 27 RevenueCat (purchases-ios 9.16) paketini derleyemiyor; 26.6 ile çalışıyor
+      xcode: 26.6
       cocoapods: default
       vars:
         BUNDLE_ID: com.onbir.kavaid
@@ -305,7 +308,8 @@ workflows:
     max_build_duration: 60
     environment:
       flutter: 3.47.7
-      xcode: latest
+      # Xcode 27 RevenueCat (purchases-ios 9.16) paketini derleyemiyor; 26.6 ile çalışıyor
+      xcode: 26.6
       cocoapods: default
       groups:
         - kavaid_secrets

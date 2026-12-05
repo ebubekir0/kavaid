@@ -72,8 +72,14 @@ class EmbeddedWords {
     return _current = lang;
   }
 
-  /// Kullanıcı sözlük dilini kendisi seçtiyse true; seçmediyse arayüz dili değişince
-  /// sözlük dili de onu izler.
+  /// Anlam dili ayarlara kaydedilmiş mi (ilk açılışta [DictionaryLanguage.load] kaydeder).
+  static Future<bool> hasSavedLang() async {
+    final saved = (await SharedPreferences.getInstance()).getString(meaningLangKey);
+    return saved != null && availableLangs.contains(saved);
+  }
+
+  /// Kullanıcı sözlük dilini kendisi seçtiyse true. Yalnız tanıtım ekranında önemlidir:
+  /// orada seçmediyse sözlük dili, seçilen arayüz dilini izler.
   static Future<bool> isExplicit() async =>
       (await SharedPreferences.getInstance()).getBool(_explicitKey) ?? false;
 

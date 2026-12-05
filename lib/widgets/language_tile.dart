@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
-import '../services/dictionary_language.dart';
 import '../services/language_service.dart';
 
-/// Profildeki "Uygulama dili" satırı; dokununca dil listesi açılır.
+/// Profildeki "Uygulama dili" satırı; dokununca dil listesi açılır. Yalnız arayüz dilini
+/// değiştirir; sözlük (anlam) dili ayrıdır ve kendiliğinden değişmez.
 class LanguageTile extends StatelessWidget {
-  const LanguageTile({super.key, required this.isDarkMode});
+  const LanguageTile({super.key, required this.isDarkMode, this.onChanged});
 
   final bool isDarkMode;
+
+  /// Dil seçildikten sonra çağrılır (tanıtım ekranı kullanır).
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -93,8 +96,7 @@ class LanguageTile extends StatelessWidget {
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     LanguageService().changeLanguage(lang['code']!);
-                    // Sözlük dilini kullanıcı seçmediyse o da arayüz dilini izler
-                    DictionaryLanguage.followUiLanguage(lang['code']!);
+                    onChanged?.call(lang['code']!);
                   },
                 ),
             ],

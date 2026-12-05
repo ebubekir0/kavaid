@@ -44,6 +44,7 @@ import 'screens/translation_screen.dart';
 import 'package:provider/provider.dart';
 import 'services/purchase_manager.dart';
 import 'package:kavaid/l10n/l10n.dart';
+import 'package:kavaid/services/learn_language.dart';
 import 'services/arabic_definitions.dart';
 import 'services/dictionary_language.dart';
 
@@ -91,6 +92,17 @@ class _StartupScreenState extends State<StartupScreen> {
     return AnimatedBuilder(
       animation: _startup,
       builder: (context, _) {
+        // Yeni kurulumda ana sayfa yerine doğrudan tanıtım; sözlük arkada hazırlanır.
+        // GlobalKey: dil değişince bu ekran yeniden kurulsa da tanıtım kaldığı sayfada kalır.
+        if (LanguageService().introPending) {
+          return AppIntroScreen(
+            key: AppIntroScreen.inlineKey,
+            isDarkMode: widget.isDarkMode,
+            onDone: () {
+              if (mounted) setState(() {});
+            },
+          );
+        }
         if (_startup.isReady) {
           return MainScreen(
             key: MainScreen.globalKey,
@@ -394,6 +406,8 @@ Future<void> main() async {
       await LanguageService().initialize();
       // 22 MB'lık Arapça sözlük açılışı bekletmesin; yüklenince kartlar yenilenir
       await DictionaryLanguage.load();
+      // Öğren sekmesi hangi anlam dillerinde açık (küçük JSON, alt menü ilk karede doğru çıksın)
+      await LearnLanguage.loadMeta();
       unawaited(ArabicDefinitions.instance.initialize());
 
       // 🚀 ÖNCELİK 3: Uygulamayı çalıştır! (Fontlar ve tema hazır, UI anında görünür)
@@ -1118,7 +1132,7 @@ class _MainScreenState extends State<MainScreen> {
     return [
       0, // Sözlük
       2, // Ceviri
-      if (LanguageService().isTurkishUi) 1, // Öğren (Türkçeye özel)
+      if (LearnLanguage.isEnabled) 1, // Öğren (anlam dili tr/en/id/ms/ur)
       if (_gameTabEnabled) 5, // Oyun
       3, // Profil
       if (_adminService.isAdmin()) 4, // Admin Console
@@ -1322,16 +1336,22 @@ class _MainScreenState extends State<MainScreen> {
                             padding: EdgeInsets.only(
                               bottom: totalBottomPadding,
                             ),
-                            child: Navigator(
-                              key: _learningTabNavKey,
-                              onGenerateRoute: (settings) {
-                                return MaterialPageRoute(
-                                  builder: (_) => LearningScreen(
-                                    // bottomPadding parametresini KALDIRDIM (LearningScreen constuctor'ında yok)
-                                  ),
-                                  settings: settings,
-                                );
-                              },
+                            // Alt boşluk (sistem çubuğu dahil) yukarıdaki dolguyla zaten bırakıldı;
+                            // içerdeki ekranlar (okuyucu alt çubuğu, SafeArea) onu ikinci kez eklemesin.
+                            child: MediaQuery.removePadding(
+                              context: context,
+                              removeBottom: true,
+                              child: Navigator(
+                                key: _learningTabNavKey,
+                                onGenerateRoute: (settings) {
+                                  return MaterialPageRoute(
+                                    builder: (_) => LearningScreen(
+                                      // bottomPadding parametresini KALDIRDIM (LearningScreen constuctor'ında yok)
+                                    ),
+                                    settings: settings,
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),
@@ -1571,7 +1591,7 @@ class _MainScreenState extends State<MainScreen> {
                               activeIcon: const Icon(Icons.translate),
                               label: l10n.ceviri,
                             ),
-                            if (LanguageService().isTurkishUi)
+                            if (LearnLanguage.isEnabled)
                               BottomNavigationBarItem(
                                 icon: Icon(Icons.school_outlined),
                                 activeIcon: Icon(Icons.school),

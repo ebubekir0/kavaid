@@ -9,6 +9,20 @@ class AppLocalizationsMs extends AppLocalizations {
   AppLocalizationsMs([String locale = 'ms']) : super(locale);
 
   @override
+  String get introAccountTitle => 'Cipta akaun';
+
+  @override
+  String get introAccountText =>
+      'Tidak wajib. Perkataan yang anda simpan kekal dalam akaun anda dan tidak hilang jika anda menukar telefon. Boleh juga dibuat kemudian di Profil.';
+
+  @override
+  String get introLanguageTitle => 'Pilih bahasa anda';
+
+  @override
+  String get introLanguageText =>
+      'Menu dipaparkan dalam bahasa aplikasi, makna perkataan dalam bahasa kamus. Kedua-duanya boleh ditukar kemudian di Profil.';
+
+  @override
   String get kavaidSozluk => 'Kamus Kavaid';
 
   @override
@@ -1606,4 +1620,118 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get kacYildizVerirsin => 'Berapa bintang anda beri?';
+
+  @override
+  String get kodunVarMi => 'Masukkan kod';
+
+  @override
+  String get kodGirBaslik => 'Masukkan kod';
+
+  @override
+  String get kodGirAciklama =>
+      'Masukkan kod daripada pencipta kandungan untuk mendapat 1 bulan percuma bagi pelan bulanan.';
+
+  @override
+  String get kodUygula => 'Guna';
+
+  @override
+  String kodAktifP1(String code) {
+    return 'Kod $code aktif';
+  }
+
+  @override
+  String get birAyUcretsiz => '1 bulan percuma';
+
+  @override
+  String birAyUcretsizSonraP1(String price) {
+    return '1 bulan percuma, kemudian $price/bulan';
+  }
+
+  @override
+  String get birAyUcretsizBasla => 'Mula 1 bulan percuma';
+
+  @override
+  String ucretsizAyYenilemeP1(String price) {
+    return '1 bulan percuma, kemudian $price/bulan. Langganan diperbaharui secara automatik melainkan anda membatalkannya dalam akaun kedai sebelum bulan percuma tamat.';
+  }
+
+  @override
+  String kodUygulandiP1(String code) {
+    return 'Kod $code digunakan: 1 bulan percuma bagi pelan bulanan.';
+  }
+
+  @override
+  String get kodGecersiz => 'Kod ini tidak sah.';
+
+  @override
+  String kodZatenVarP1(String code) {
+    return 'Akaun anda sudah mempunyai kod: $code';
+  }
+
+  @override
+  String get kodYeniAbonelere => 'Kod ini hanya untuk pelanggan kali pertama.';
+
+  @override
+  String get kodAgHatasi =>
+      'Tidak dapat bersambung. Semak internet dan cuba lagi.';
+
+  @override
+  String get kodAppleSayfasi =>
+      'Membuka halaman kod Apple. Kod sudah diisi, ketik “Tebus”.';
+
+  @override
+  String get kodGirAltBaslik => 'Masukkan kod, bulan pertama percuma';
+
+  @override
+  String get kodUygulandiBaslik => 'Kod anda telah digunakan!';
+
+  @override
+  String get learnPurchased => 'Pembelian Saya';
+
+  @override
+  String get learnGoPremiumBadge => 'LANGGAN PREMIUM';
+
+  @override
+  String get learnContent => 'Tentang';
+
+  @override
+  String learnWordCount(int count) {
+    return '$count perkataan';
+  }
+
+  @override
+  String get learnStartReading => 'Mula Membaca';
+
+  @override
+  String get learnLoginFirst => 'Sila daftar dan log masuk terlebih dahulu.';
+
+  @override
+  String get learnPremiumContent => 'Kandungan Premium';
+
+  @override
+  String get learnPremiumContentDesc =>
+      'Langgan Premium untuk mengakses kandungan ini.';
+
+  @override
+  String get learnBackToFree => 'Kembali ke Kandungan Percuma';
+
+  @override
+  String get learnLoadError => 'Berlaku masalah semasa memuatkan kandungan.';
+
+  @override
+  String get learnViewSettings => 'Tetapan Paparan';
+
+  @override
+  String get learnFontSize => 'Saiz Fon';
+
+  @override
+  String get learnShowHarakat => 'Tunjukkan Baris';
+
+  @override
+  String learnReadingSpeed(String speed) {
+    return 'Kelajuan Membaca: ${speed}x';
+  }
+
+  @override
+  String get learnPreparing => 'Menyediakan buku...';
 }

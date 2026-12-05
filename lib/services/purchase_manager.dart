@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'creator_code_service.dart';
 import 'promo_code_service.dart';
 import 'connectivity_service.dart';
 import 'legacy_entitlements.dart';
@@ -387,6 +388,8 @@ class PurchaseManager extends ChangeNotifier {
       } catch (e) {
         debugPrint('[RevenueCat] login/sync error: $e');
       }
+      // Üretici kodu varsa RevenueCat özelliği bu hesabın kimliğine yazılsın.
+      unawaited(CreatorCodeService().load());
     }
 
     await _refreshEntitlementsFromStores(includePromo: includePromo);
@@ -1215,6 +1218,61 @@ class PurchaseManager extends ChangeNotifier {
 
     _lastError = l10n.abonelikPaketiYuklenemediLutfenInternet;
     notifyListeners();
+  }
+
+  /// Android: aylık abonelikteki üretici teklifi (Play Console'da `creator`
+  /// etiketli, "geliştirici belirler" uygunluklu, 1 ay ücretsiz). Yoksa null.
+  /// iOS'ta ücretsiz ay Apple teklif koduyla verilir (CreatorCodeService.appleRedeemUri).
+  SubscriptionOption? creatorMonthlyOption() {
+    final product = _findStoreProduct(yearly: false);
+    final options = product?.subscriptionOptions;
+    if (options == null) return null;
+    for (final o in options) {
+      if (o.tags.contains('creator')) return o;
+    }
+    return null;
+  }
+
+  /// Üretici kodu olan kullanıcı için aylık abonelik: Android'de 1 ay ücretsiz
+  /// teklifiyle satın alır. Teklif bulunamazsa normal aylık satın almaya düşer.
+  Future<void> buyMonthlyWithCreatorOffer() async {
+    if (_blockIfSignedOut()) return;
+    await fetchProducts();
+    final option = creatorMonthlyOption();
+    if (option == null) {
+      debugPrint('[RevenueCat] Üretici teklifi bulunamadı; normal aylık satın alma.');
+      await buyPremiumMonthly();
+      return;
+    }
+    await initialize(fetchOfferings: false);
+    await _syncRevenueCatIdentity();
+    try {
+      _lastError = '';
+      final customerInfo =
+          (await Purchases.purchase(PurchaseParams.subscriptionOption(option))).customerInfo;
+      await _updateCustomerStatus(customerInfo, checkIdentity: false);
+    } on PlatformException catch (e) {
+      final errorCode = PurchasesErrorHelper.getErrorCode(e);
+      if (errorCode != PurchasesErrorCode.purchaseCancelledError) {
+        _lastError = l10n.satinAlmaHatasiP1(e.message ?? e.toString());
+        debugPrint('[RevenueCat] Creator offer purchase error: $e');
+        notifyListeners();
+      }
+    } catch (e) {
+      _lastError = l10n.beklenmedikHataE(e);
+      notifyListeners();
+    }
+  }
+
+  /// Uygulama dışında (Apple kod sayfası) yapılan satın almayı hemen algıla.
+  Future<void> refreshAfterExternalPurchase() async {
+    if (!_isRevenueCatConfigured) return;
+    try {
+      final customerInfo = await Purchases.getCustomerInfo();
+      await _updateCustomerStatus(customerInfo, checkIdentity: false);
+    } catch (e) {
+      debugPrint('[RevenueCat] Dış satın alma tazeleme hatası: $e');
+    }
   }
 
   Future<void> buyPremiumYearly() async {

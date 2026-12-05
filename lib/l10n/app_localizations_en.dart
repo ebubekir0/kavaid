@@ -9,6 +9,20 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get introAccountTitle => 'Create an account';
+
+  @override
+  String get introAccountText =>
+      'Optional. Your saved words are kept in your account, so you won\'t lose them if you change phones. You can also do this later in Profile.';
+
+  @override
+  String get introLanguageTitle => 'Choose your languages';
+
+  @override
+  String get introLanguageText =>
+      'Menus appear in the app language, word meanings in the dictionary language. You can change both later in Profile.';
+
+  @override
   String get kavaidSozluk => 'Kavaid Dictionary';
 
   @override
@@ -1617,4 +1631,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kacYildizVerirsin => 'How many stars would you give?';
+
+  @override
+  String get kodunVarMi => 'Enter code';
+
+  @override
+  String get kodGirBaslik => 'Enter your code';
+
+  @override
+  String get kodGirAciklama =>
+      'Enter the code you got from a creator to get 1 month free on the monthly plan.';
+
+  @override
+  String get kodUygula => 'Apply';
+
+  @override
+  String kodAktifP1(String code) {
+    return 'Code $code is active';
+  }
+
+  @override
+  String get birAyUcretsiz => '1 month free';
+
+  @override
+  String birAyUcretsizSonraP1(String price) {
+    return '1 month free, then $price/month';
+  }
+
+  @override
+  String get birAyUcretsizBasla => 'Start 1 month free';
+
+  @override
+  String ucretsizAyYenilemeP1(String price) {
+    return '1 month free, then $price/month. The subscription renews automatically unless you cancel in your store account before the free month ends.';
+  }
+
+  @override
+  String kodUygulandiP1(String code) {
+    return 'Code $code applied: 1 month free on the monthly plan.';
+  }
+
+  @override
+  String get kodGecersiz => 'This code isn’t valid.';
+
+  @override
+  String kodZatenVarP1(String code) {
+    return 'Your account already has a code: $code';
+  }
+
+  @override
+  String get kodYeniAbonelere =>
+      'This code is only for first-time subscribers.';
+
+  @override
+  String get kodAgHatasi =>
+      'Couldn’t connect. Check your internet and try again.';
+
+  @override
+  String get kodAppleSayfasi =>
+      'Opening Apple’s code page. Your code is filled in, tap “Redeem”.';
+
+  @override
+  String get kodGirAltBaslik => 'Enter your code, get the first month free';
+
+  @override
+  String get kodUygulandiBaslik => 'Your code is applied!';
+
+  @override
+  String get learnPurchased => 'My Purchases';
+
+  @override
+  String get learnGoPremiumBadge => 'GO PREMIUM';
+
+  @override
+  String get learnContent => 'About';
+
+  @override
+  String learnWordCount(int count) {
+    return '$count words';
+  }
+
+  @override
+  String get learnStartReading => 'Start Reading';
+
+  @override
+  String get learnLoginFirst => 'Please sign up and log in first.';
+
+  @override
+  String get learnPremiumContent => 'Premium Content';
+
+  @override
+  String get learnPremiumContentDesc =>
+      'Upgrade to Premium to access this content.';
+
+  @override
+  String get learnBackToFree => 'Back to Free Content';
+
+  @override
+  String get learnLoadError =>
+      'Something went wrong while loading the content.';
+
+  @override
+  String get learnViewSettings => 'Display Settings';
+
+  @override
+  String get learnFontSize => 'Font Size';
+
+  @override
+  String get learnShowHarakat => 'Show Harakat';
+
+  @override
+  String learnReadingSpeed(String speed) {
+    return 'Reading Speed: ${speed}x';
+  }
+
+  @override
+  String get learnPreparing => 'Preparing the book...';
 }

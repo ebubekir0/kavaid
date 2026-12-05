@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # App Store'da yayındaki sürüm "7" (29 Ekim 2026); Apple yeni sürüm adının
 # ondan büyük olmasını istiyor, bu yüzden iki mağaza da 7.x serisinde.
 # Play'deki son versionCode 5019; her yüklemede +1.
-version: 7.2.0+5021
+version: 7.3.0+5022
 
 environment:
   sdk: ^3.8.1
@@ -159,6 +159,7 @@ flutter:
     - assets/images/
     - assets/intro/
     - assets/fonts/
+    - assets/books/books_meta.json
     - assets/books/kitab_kiraah_1/
     - assets/books/kitab_kiraah_2/
     - assets/books/hz_yusuf/

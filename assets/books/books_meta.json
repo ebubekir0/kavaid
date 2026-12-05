@@ -1,0 +1,866 @@
+{
+ "shelves": [
+  {
+   "id": "free",
+   "title": {
+    "tr": "Ücretsiz İçerikler",
+    "en": "Free Content",
+    "id": "Konten Gratis",
+    "ms": "Kandungan Percuma",
+    "ur": "مفت مواد"
+   }
+  },
+  {
+   "id": "beginner",
+   "title": {
+    "tr": "Giriş Seviyesi",
+    "en": "Beginner Level",
+    "id": "Tingkat Pemula",
+    "ms": "Tahap Permulaan",
+    "ur": "ابتدائی سطح"
+   }
+  },
+  {
+   "id": "intermediate",
+   "title": {
+    "tr": "Orta Seviye",
+    "en": "Intermediate Level",
+    "id": "Tingkat Menengah",
+    "ms": "Tahap Pertengahan",
+    "ur": "درمیانی سطح"
+   }
+  },
+  {
+   "id": "advanced",
+   "title": {
+    "tr": "İleri Seviye",
+    "en": "Advanced Level",
+    "id": "Tingkat Lanjut",
+    "ms": "Tahap Lanjutan",
+    "ur": "اعلیٰ سطح"
+   }
+  }
+ ],
+ "books": {
+  "hz_yusuf": {
+   "title": {
+    "tr": "Hz. Yusuf ve Kardeşleri",
+    "en": "Prophet Yusuf and His Brothers",
+    "id": "Nabi Yusuf dan Saudara-saudaranya",
+    "ms": "Nabi Yusuf dan Saudara-saudaranya",
+    "ur": "حضرت یوسف اور ان کے بھائی"
+   },
+   "description": {
+    "tr": "Kardeşlerinin kuyuya attığı Hz. Yusuf'un Mısır'da yönetici olması.",
+    "en": "The story of Prophet Yusuf being thrown into a well and becoming a ruler in Egypt.",
+    "id": "Kisah Nabi Yusuf yang dibuang ke sumur dan menjadi penguasa di Mesir.",
+    "ms": "Kisah Nabi Yusuf yang dicampakkan ke dalam perigi dan menjadi pemerintah di Mesir.",
+    "ur": "حضرت یوسف کے کنویں میں پھینکے جانے اور مصر کے حکمران بننے کی کہانی۔"
+   },
+   "author": {
+    "tr": "Kıssalar",
+    "en": "Parables",
+    "id": "Kisah-kisah",
+    "ms": "Kisah-kisah",
+    "ur": "قصص"
+   }
+  },
+  "don_kisot": {
+   "title": {
+    "tr": "Don Kişot",
+    "en": "Don Quixote",
+    "id": "Don Kisot",
+    "ms": "Don Quixote",
+    "ur": "ڈان کوئیکزوٹ"
+   },
+   "description": {
+    "tr": "Don Kişot ve Sancho Panza'nın yeldeğirmenlerine karşı savaşı.",
+    "en": "The battle of Don Quixote and Sancho Panza against windmills.",
+    "id": "Pertempuran Don Kisot dan Sancho Panza melawan kincir angin.",
+    "ms": "Pertempuran Don Quixote dan Sancho Panza menentang kincir angin.",
+    "ur": "ڈان کوئیکزوٹ اور سانچو پانزا کی پون چکیوں کے خلاف جنگ۔"
+   },
+   "author": {
+    "tr": "Cervantes",
+    "en": "Cervantes",
+    "id": "Cervantes",
+    "ms": "Cervantes",
+    "ur": "سروانٹس"
+   }
+  },
+  "babil_asma_bahceleri": {
+   "title": {
+    "tr": "Babil'in Asma Bahçeleri",
+    "en": "Hanging Gardens of Babylon",
+    "id": "Taman Gantung Babilonia",
+    "ms": "Taman Tergantung Babylon",
+    "ur": "بابل کے معلق باغات"
+   },
+   "description": {
+    "tr": "Kral Nebukadnezar'ın memleket hasreti çeken eşi için yaptırdığı, mühendislik harikası sulama sistemiyle ünlü efsanevi bahçeler.",
+    "en": "Legendary gardens built by King Nebuchadnezzar for his homesick wife, famous for their irrigation system.",
+    "id": "Taman legendaris yang dibangun Raja Nebukadnezar untuk istrinya, terkenal dengan sistem irigasinya.",
+    "ms": "Taman legenda yang dibina oleh Raja Nebuchadnezzar untuk isterinya, terkenal dengan sistem pengairan yang hebat.",
+    "ur": "شاہ بخت نصر کے اپنی اہلیہ کے لیے بنائے گئے افسانوی باغات جو اپنے آبپاشی کے نظام کے لیے مشہور ہیں۔"
+   },
+   "author": {
+    "tr": "Tarih & Efsane",
+    "en": "History & Legend",
+    "id": "Sejarah & Legenda",
+    "ms": "Sejarah & Legenda",
+    "ur": "تاریخ اور افسانہ"
+   }
+  },
+  "bilal_habesi": {
+   "title": {
+    "tr": "İlk Müezzin: Bilal-i Habeşi",
+    "en": "The First Muezzin: Bilal al-Habashi",
+    "id": "Muezzin Pertama: Bilal bin Rabah",
+    "ms": "Muezzin Pertama: Bilal bin Rabah",
+    "ur": "پہلے مؤذن: بلال حبشی"
+   },
+   "description": {
+    "tr": "Bilal-i Habeşi'nin kölelikten kurtulup ilk müezzin olması.",
+    "en": "The story of Bilal al-Habashi's journey from slavery to becoming the first muezzin.",
+    "id": "Kisah Bilal bin Rabah dari perbudakan hingga menjadi muezzin pertama.",
+    "ms": "Kisah Bilal bin Rabah daripada perhambaan sehingga menjadi muezzin pertama.",
+    "ur": "بلال حبشی کی غلامی سے آزادی اور پہلے مؤذن بننے کی کہانی۔"
+   },
+   "author": {
+    "tr": "Sahabe",
+    "en": "Companions",
+    "id": "Sahabat Nabi",
+    "ms": "Sahabat Nabi",
+    "ur": "صحابہ"
+   }
+  },
+  "hz_musa_ve_hizirin_yolculugu": {
+   "title": {
+    "tr": "Hz. Musa ve Hızır",
+    "en": "Prophet Musa and Khidr",
+    "id": "Nabi Musa dan Khidir",
+    "ms": "Nabi Musa dan Khidir",
+    "ur": "حضرت موسیٰ اور خضر"
+   },
+   "description": {
+    "tr": "Hz. Musa ve Hz. Hızır'ın gizemli ve hikmet dolu yolculuğu.",
+    "en": "The mysterious and wisdom-filled journey of Prophet Musa and Prophet Khidr.",
+    "id": "Perjalanan misterius و penuh hikmah antara Nabi Musa dan Nabi Khidir.",
+    "ms": "Perjalanan misteri dan penuh hikmah antara Nabi Musa dan Nabi Khidir.",
+    "ur": "حضرت موسیٰ اور حضرت خضر کا پراسرار اور حکمت سے بھرپور سفر۔"
+   },
+   "author": {
+    "tr": "Kuran Kıssası",
+    "en": "Quranic Parables",
+    "id": "Kisah Al-Qur'an",
+    "ms": "Kisah Al-Quran",
+    "ur": "قرآنی قصص"
+   }
+  },
+  "frankenstein": {
+   "title": {
+    "tr": "Frankenstein",
+    "en": "Frankenstein",
+    "id": "Frankenstein",
+    "ms": "Frankenstein",
+    "ur": "فرینکنسٹائن"
+   },
+   "description": {
+    "tr": "Bilim insanı Victor Frankenstein'ın yarattığı yaratığın, toplum tarafından dışlanması sonucu iyi kalpli bir varlıktan intikamcı bir canavara dönüşmesi.",
+    "en": "A creature created by Victor Frankenstein turns into a vengeful monster after being rejected by society.",
+    "id": "Makhluk ciptaan Victor Frankenstein berubah menjadi monster pendendam setelah dikucilkan masyarakat.",
+    "ms": "Makhluk ciptaan Victor Frankenstein berubah menjadi raksasa pendendam selepas dipinggirkan masyarakat.",
+    "ur": "وکٹر فرینکنسٹائن کی تخلیق کردہ مخلوق معاشرے کی طرف سے مسترد ہونے پر ایک انتقامی عفریت بن جاتی ہے۔"
+   },
+   "author": {
+    "tr": "Mary Shelley",
+    "en": "Mary Shelley",
+    "id": "Mary Shelley",
+    "ms": "Mary Shelley",
+    "ur": "میری شیلی"
+   }
+  },
+  "aglayan_kutuk": {
+   "title": {
+    "tr": "Peygamber ve Ağlayan Kütük",
+    "en": "The Prophet and the Weeping Trunk",
+    "id": "Nabi dan Batang Kurma yang Menangis",
+    "ms": "Nabi dan Batang Kurma yang Menangis",
+    "ur": "نبی کریم اور روتا ہوا ستون"
+   },
+   "description": {
+    "tr": "Hz. Muhammed hutbe okurken terk ettiği hurma kütüğünün ağlaması ve Peygamberin onu kucaklayarak teselli etmesi.",
+    "en": "The date palm trunk wept when Prophet Muhammad left it, and he comforted it by embracing it.",
+    "id": "Batang kurma menangis saat ditinggalkan Nabi Muhammad berkhutbah, lalu Nabi memeluknya.",
+    "ms": "Batang kurma menangis apabila ditinggalkan Nabi Muhammad berkhutbah, lalu Nabi memeluknya.",
+    "ur": "نبی کریم کے منبر چھوڑنے پر کھجور کے تنے کا رونا اور آپ کا اسے گلے لگا کر تسلی دینا۔"
+   },
+   "author": {
+    "tr": "Siyer",
+    "en": "Prophetic Biography",
+    "id": "Sirah Nabawiyah",
+    "ms": "Sirah Nabawiyah",
+    "ur": "سیرت"
+   }
+  },
+  "sadaka_tasi": {
+   "title": {
+    "tr": "Osmanlı'da Sadaka Taşı",
+    "en": "Charity Stones in the Ottoman Empire",
+    "id": "Batu Sedekah di Kesultanan Utsmaniyah",
+    "ms": "Batu Sedekah di Empayar Uthmaniyyah",
+    "ur": "عثمانی دور میں صدقہ پتھر"
+   },
+   "description": {
+    "tr": "Osmanlı'da zenginlerin gizlice para bıraktığı, fakirlerin ise sadece ihtiyacı kadar aldığı yardımlaşma taşı anlatılıyor.",
+    "en": "Stones where the wealthy left money secretly and the poor took only what they needed.",
+    "id": "Batu tempat orang kaya meninggalkan uang secara rahasia dan orang miskin mengambil seperlunya.",
+    "ms": "Batu tempat orang kaya meninggalkan wang secara rahsia dan orang miskin mengambil sekadar keperluan.",
+    "ur": "ایسے پتھر جہاں امیر لوگ خفیہ طور پر رقم چھوڑتے تھے اور غریب صرف ضرورت کے مطابق لیتے تھے۔"
+   },
+   "author": {
+    "tr": "Tarih",
+    "en": "History",
+    "id": "Sejarah",
+    "ms": "Sejarah",
+    "ur": "تاریخ"
+   }
+  },
+  "mevlana_sevgi": {
+   "title": {
+    "tr": "Mevlana ve Sevgi",
+    "en": "Rumi and Love",
+    "id": "Rumi dan Kasih Sayang",
+    "ms": "Rumi dan Kasih Sayang",
+    "ur": "مولانا رومی اور محبت"
+   },
+   "description": {
+    "tr": "Mevlana Celaleddin Rumi'nin insan sevgisi ve hoşgörüsü.",
+    "en": "The human love and tolerance of Mevlana Jalaluddin Rumi.",
+    "id": "Cinta kemanusiaan dan toleransi dari Mevlana Jalaluddin Rumi.",
+    "ms": "Cinta kemanusiaan dan toleransi daripada Mevlana Jalaluddin Rumi.",
+    "ur": "مولانا جلال الدین رومی کی انسانی محبت اور رواداری۔"
+   },
+   "author": {
+    "tr": "Tasavvuf",
+    "en": "Sufism",
+    "id": "Tasawuf",
+    "ms": "Tasawuf",
+    "ur": "تصوف"
+   }
+  },
+  "durust_tuccarlar": {
+   "title": {
+    "tr": "Dürüst Tüccarlar",
+    "en": "The Honest Merchants",
+    "id": "Pedagang yang Jujur",
+    "ms": "Pedagang yang Jujur",
+    "ur": "دیانتدار تاجر"
+   },
+   "description": {
+    "tr": "Arazi satışında bulunan altını birbirine vermek isteyen dürüst insanlar.",
+    "en": "Honest people who tried to return gold found during a land sale to each other.",
+    "id": "Orang-orang jujur yang saling mengembalikan emas yang ditemukan saat transaksi tanah.",
+    "ms": "Orang-orang jujur yang saling memulangkan emas yang dijumpai semasa urusan jual beli tanah.",
+    "ur": "دیانتدار لوگ جو زمین کی فروخت کے دوران ملنے والا سونا ایک دوسرے کو دینا چاہتے تھے۔"
+   },
+   "author": {
+    "tr": "Ahlak",
+    "en": "Ethics",
+    "id": "Etika",
+    "ms": "Etika",
+    "ur": "اخلاقیات"
+   }
+  },
+  "magaradaki_orumcek": {
+   "title": {
+    "tr": "Mağaradaki Örümcek",
+    "en": "The Spider in the Cave",
+    "id": "Laba-laba di Gua",
+    "ms": "Laba-laba di Gua",
+    "ur": "غار میں مکڑی"
+   },
+   "description": {
+    "tr": "Hicret sırasında Sevr mağarasına saklanan Hz. Muhammed'i koruyan örümcek.",
+    "en": "The spider that protected Prophet Muhammad while he hid in the Cave of Thawr during the Hijra.",
+    "id": "Laba-laba yang melindungi Nabi Muhammad saat bersembunyi di Gua Tsur selama Hijrah.",
+    "ms": "Laba-laba yang melindungi Nabi Muhammad semasa bersembunyi di Gua Thaur ketika Hijrah.",
+    "ur": "ہجرت کے دوران غار ثور میں چھپے ہوئے نبی کریم کی حفاظت کرنے والی مکڑی۔"
+   },
+   "author": {
+    "tr": "Siyer",
+    "en": "Prophetic Biography",
+    "id": "Sirah Nabawiyah",
+    "ms": "Sirah Nabawiyah",
+    "ur": "سیرت"
+   }
+  },
+  "ibni_sina": {
+   "title": {
+    "tr": "İbn-i Sina ve Tıp",
+    "en": "Avicenna and Medicine",
+    "id": "Ibnu Sina dan Kedokteran",
+    "ms": "Ibnu Sina dan Perubatan",
+    "ur": "ابن سینا اور طب"
+   },
+   "description": {
+    "tr": "İbn-i Sina'nın sultanı iyileştirmesi ve kütüphane sevgisi.",
+    "en": "Avicenna's healing of the Sultan and his love for libraries.",
+    "id": "Kisah Ibnu Sina menyembuhkan Sultan dan kecintaannya pada perpustakaan.",
+    "ms": "Kisah Ibnu Sina menyembuhkan Sultan dan kecintaannya pada perpustakaan.",
+    "ur": "ابن سینا کا سلطان کا علاج کرنا اور کتب خانوں سے ان کی محبت۔"
+   },
+   "author": {
+    "tr": "Bilim",
+    "en": "Science",
+    "id": "Sains",
+    "ms": "Sains",
+    "ur": "سائنس"
+   }
+  },
+  "susuz_kopek": {
+   "title": {
+    "tr": "Susuz Köpek ve Adam",
+    "en": "The Thirsty Dog and the Man",
+    "id": "Pria dan Anjing yang Kehausan",
+    "ms": "Lelaki dan Anjing yang Kehausan",
+    "ur": "پیاسا کتا اور آدمی"
+   },
+   "description": {
+    "tr": "Çölde susuz bir köpeğe su içiren adamın hikayesi.",
+    "en": "The story of a man who gave water to a thirsty dog in the desert.",
+    "id": "Kisah seorang pria yang memberi minum anjing yang kehausan di padang pasir.",
+    "ms": "Kisah seorang lelaki yang memberi minum kepada anjing yang kehausan di padang pasir.",
+    "ur": "صحرا میں ایک پیاسے کتے کو پانی پلانے والے آدمی کی کہانی۔"
+   },
+   "author": {
+    "tr": "Hadis",
+    "en": "Hadith",
+    "id": "Hadis",
+    "ms": "Hadis",
+    "ur": "حدیث"
+   }
+  },
+  "mimar_sinan": {
+   "title": {
+    "tr": "Mimar Sinan'ın Zekası",
+    "en": "The Intelligence of Mimar Sinan",
+    "id": "Kecerdasan Mimar Sinan",
+    "ms": "Kebijaksanaan Mimar Sinan",
+    "ur": "معمار سنان کی ذہانت"
+   },
+   "description": {
+    "tr": "Mimar Sinan'ın Süleymaniye Camii'nin akustiğini test etmesi.",
+    "en": "Mimar Sinan testing the acoustics of the Suleymaniye Mosque.",
+    "id": "Mimar Sinan menguji akustik Masjid Suleymaniye.",
+    "ms": "Mimar Sinan menguji akustik Masjid Suleymaniye.",
+    "ur": "معمار سنان کا مسجد سلیمانیہ کی آواز کی گونج کا امتحان لینا۔"
+   },
+   "author": {
+    "tr": "Tarih",
+    "en": "History",
+    "id": "Sejarah",
+    "ms": "Sejarah",
+    "ur": "تاریخ"
+   }
+  },
+  "alice_harikalar_diyarinda": {
+   "title": {
+    "tr": "Alice Harikalar Diyarında",
+    "en": "Alice's Adventures in Wonderland",
+    "id": "Alice di Negeri Ajaib",
+    "ms": "Alice di Negeri Ajaib",
+    "ur": "ایلس ان ونڈر لینڈ"
+   },
+   "description": {
+    "tr": "Tavşanı takip ederek deliğe düşen Alice'in fantastik dünyadaki maceraları.",
+    "en": "Alice's adventures in a fantastic world after falling down a rabbit hole.",
+    "id": "Petualangan Alice di dunia fantasi setelah jatuh ke lubang kelinci.",
+    "ms": "Pengembaraan Alice di dunia fantasi selepas jatuh ke dalam lubang arnab.",
+    "ur": "خرگوش کا پیچھا کرتے ہوئے سوراخ میں گرنے والی ایلس کی خیالی دنیا میں مہم جوئی۔"
+   },
+   "author": {
+    "tr": "Lewis Carroll",
+    "en": "Lewis Carroll",
+    "id": "Lewis Carroll",
+    "ms": "Lewis Carroll",
+    "ur": "لوئس کیرول"
+   }
+  },
+  "seksen_gunde_devrialem": {
+   "title": {
+    "tr": "Seksen Günde Devrialem",
+    "en": "Around the World in Eighty Days",
+    "id": "Mengelilingi Dunia dalam 80 Hari",
+    "ms": "Mengelilingi Dunia dalam 80 Hari",
+    "ur": "اسی دن میں دنیا کا سفر"
+   },
+   "description": {
+    "tr": "Phileas Fogg'un dünyayı 80 günde dolaşma iddiası ve maceraları.",
+    "en": "Phileas Fogg's wager and adventures to travel the world in 80 days.",
+    "id": "Taruhan dan petualangan Phileas Fogg untuk mengelilingi dunia dalam 80 hari.",
+    "ms": "Pertaruhan dan pengembaraan Phileas Fogg untuk mengelilingi dunia dalam 80 hari.",
+    "ur": "فیلیاس فوگ کا 80 دنوں میں دنیا کا چکر لگانے کا دعویٰ اور مہم جوئی۔"
+   },
+   "author": {
+    "tr": "Jules Verne",
+    "en": "Jules Verne",
+    "id": "Jules Verne",
+    "ms": "Jules Verne",
+    "ur": "جولس ورن"
+   }
+  },
+  "sherlock_holmesun_zekasi": {
+   "title": {
+    "tr": "Sherlock Holmes'un Zekası",
+    "en": "The Intelligence of Sherlock Holmes",
+    "id": "Kecerdasan Sherlock Holmes",
+    "ms": "Kebijaksanaan Sherlock Holmes",
+    "ur": "شرلاک ہومز کی ذہانت"
+   },
+   "description": {
+    "tr": "Dedektif Holmes'un müthiş gözlem yeteneğiyle bir sırrı açığa çıkarması.",
+    "en": "Detective Holmes uncovering a secret with his amazing observation skills.",
+    "id": "Detektif Holmes mengungkap rahasia dengan kemampuan observasi yang luar biasa.",
+    "ms": "Detektif Holmes mendedahkan rahsia dengan kemahiran pemerhatian yang luar biasa.",
+    "ur": "جاسوس ہومز کا اپنی زبردست مشاہداتی صلاحیت سے ایک راز فاش کرنا۔"
+   },
+   "author": {
+    "tr": "Arthur Doyle",
+    "en": "Arthur Conan Doyle",
+    "id": "Arthur Conan Doyle",
+    "ms": "Arthur Conan Doyle",
+    "ur": "آرتھر کونن ڈائل"
+   }
+  },
+  "robinson_crusoe": {
+   "title": {
+    "tr": "Robinson Crusoe",
+    "en": "Robinson Crusoe",
+    "id": "Robinson Crusoe",
+    "ms": "Robinson Crusoe",
+    "ur": "رابنسن کروسو"
+   },
+   "description": {
+    "tr": "Issız adaya düşen Robinson'un hayatta kalma mücadelesi ve Cuma ile tanışması.",
+    "en": "Robinson's struggle for survival on a deserted island and meeting Friday.",
+    "id": "Perjuangan Robinson untuk bertahan hidup di pulau terpencil dan pertemuannya dengan Friday.",
+    "ms": "Perjuangan Robinson untuk terus hidup di pulau terpencil dan pertemuannya dengan Friday.",
+    "ur": "ویران جزیرے پر پھنسے رابنسن کی بقا کی جدوجہد اور فرائیڈے سے ملاقات۔"
+   },
+   "author": {
+    "tr": "Daniel Defoe",
+    "en": "Daniel Defoe",
+    "id": "Daniel Defoe",
+    "ms": "Daniel Defoe",
+    "ur": "ڈینیئل ڈیفو"
+   }
+  },
+  "kucuk_prens": {
+   "title": {
+    "tr": "Küçük Prens",
+    "en": "The Little Prince",
+    "id": "Pangeran Kecil",
+    "ms": "Putera Kecil",
+    "ur": "چھوٹا شہزادہ"
+   },
+   "description": {
+    "tr": "Küçük Prens'in gezegeninden ayrılıp dünyaya gelmesi ve tilkiyle dostluğu.",
+    "en": "The Little Prince leaving his planet to come to Earth and his friendship with a fox.",
+    "id": "Pangeran Kecil meninggalkan planetnya ke Bumi dan persahabatannya dengan seekor rubah.",
+    "ms": "Putera Kecil meninggalkan planetnya ke Bumi dan persahabatannya dengan seekor musang.",
+    "ur": "چھوٹے شہزادے کا اپنے سیارے سے نکل کر زمین پر آنا اور لومڑی سے دوستی۔"
+   },
+   "author": {
+    "tr": "Exupery",
+    "en": "Antoine de Saint-Exupéry",
+    "id": "Antoine de Saint-Exupéry",
+    "ms": "Antoine de Saint-Exupéry",
+    "ur": "انتونی ڈی سینٹ ایکسیوپری"
+   }
+  },
+  "monte_kristo_kontu": {
+   "title": {
+    "tr": "Monte Kristo Kontu",
+    "en": "The Count of Monte Cristo",
+    "id": "Count of Monte Cristo",
+    "ms": "Count of Monte Cristo",
+    "ur": "کاؤنٹ آف مونٹی کرسٹو"
+   },
+   "description": {
+    "tr": "İftiraya uğrayan Edmond Dantes'in hapisten kaçışı ve intikam planı.",
+    "en": "Edmond Dantes' escape from prison and revenge plan after being falsely accused.",
+    "id": "Pelarian Edmond Dantes dari penjara dan rencana balas dendam setelah difitnah.",
+    "ms": "Pelarian Edmond Dantes dari penjara dan rancangan balas dendam selepas difitnah.",
+    "ur": "جھوٹے الزام میں پھنسے ایڈمنڈ ڈانٹیس کا جیل سے فرار اور انتقام کا منصوبہ۔"
+   },
+   "author": {
+    "tr": "Alexandre Dumas",
+    "en": "Alexandre Dumas",
+    "id": "Alexandre Dumas",
+    "ms": "Alexandre Dumas",
+    "ur": "الیگزینڈر ڈوماس"
+   }
+  },
+  "yasli_adam_ve_deniz": {
+   "title": {
+    "tr": "Yaşlı Adam ve Deniz",
+    "en": "The Old Man and the Sea",
+    "id": "Lelaki Tua dan Laut",
+    "ms": "Lelaki Tua dengan Laut",
+    "ur": "بوڑھا آدمی اور سمندر"
+   },
+   "description": {
+    "tr": "Yaşlı balıkçı Santiago'nun dev bir balıkla amansız mücadelesi.",
+    "en": "The relentless struggle of old fisherman Santiago against a giant fish.",
+    "id": "Perjuangan tanpa henti nelayan tua Santiago melawan seekor ikan raksasa.",
+    "ms": "Perjuangan gigih nelayan tua Santiago menentang seekor ikan gergasi.",
+    "ur": "بوڑھے مچھیرے سینٹیاگو کی ایک دیو ہیکل مچھلی کے ساتھ انتھک جدوجہد۔"
+   },
+   "author": {
+    "tr": "Hemingway",
+    "en": "Ernest Hemingway",
+    "id": "Ernest Hemingway",
+    "ms": "Ernest Hemingway",
+    "ur": "ارنسٹ ہیمنگوے"
+   }
+  },
+  "oliver_twist": {
+   "title": {
+    "tr": "Oliver Twist",
+    "en": "Oliver Twist",
+    "id": "Oliver Twist",
+    "ms": "Oliver Twist",
+    "ur": "اولیور ٹوئسٹ"
+   },
+   "description": {
+    "tr": "Yetim Oliver'ın Londra sokaklarındaki zorlu yaşamı ve kurtuluşu.",
+    "en": "The difficult life and salvation of orphan Oliver on the streets of London.",
+    "id": "Kehidupan sulit dan penyelamatan yatim piatu Oliver di jalanan London.",
+    "ms": "Kehidupan sukar dan penyelamatan anak yatim Oliver di jalanan London.",
+    "ur": "یتیم اولیور کی لندن کی گلیوں میں مشکل زندگی اور نجات۔"
+   },
+   "author": {
+    "tr": "Charles Dickens",
+    "en": "Charles Dickens",
+    "id": "Charles Dickens",
+    "ms": "Charles Dickens",
+    "ur": "چارلس ڈکنز"
+   }
+  },
+  "savas_ve_baris": {
+   "title": {
+    "tr": "Savaş ve Barış",
+    "en": "War and Peace",
+    "id": "Perang dan Damai",
+    "ms": "Perang dan Damai",
+    "ur": "جنگ اور امن"
+   },
+   "description": {
+    "tr": "Napolyon'un Rusya'yı işgali sırasında beş aristokrat ailenin değişen hayatları, savaşın anlamsızlığı ve karakterlerin içsel yolculukları.",
+    "en": "The lives of five aristocratic families during Napoleon's invasion of Russia.",
+    "id": "Kehidupan lima keluarga bangsawan selama invasi Napoleon ke Rusia.",
+    "ms": "Kehidupan lima keluarga bangsawan semasa pencerobohan Napoleon ke Rusia.",
+    "ur": "روس پر نیپولین کے حملے کے دوران پانچ اشرافیہ خاندانوں کی بدلتی ہوئی زندگیاں۔"
+   },
+   "author": {
+    "tr": "Leo Tolstoy",
+    "en": "Leo Tolstoy",
+    "id": "Leo Tolstoy",
+    "ms": "Leo Tolstoy",
+    "ur": "لیو ٹالسٹائی"
+   }
+  },
+  "romeo_ve_juliet": {
+   "title": {
+    "tr": "Romeo ve Juliet",
+    "en": "Romeo and Juliet",
+    "id": "Romeo dan Juliet",
+    "ms": "Romeo dan Juliet",
+    "ur": "رومیو اور جولیٹ"
+   },
+   "description": {
+    "tr": "İti düşman ailenin çocukları olan Romeo ve Juliet'in trajik aşkı, gizli evlilikleri ve yanlış anlaşılmalar sonucu intiharları.",
+    "en": "The tragic love and secret marriage of Romeo and Juliet from rival families.",
+    "id": "Cinta tragis dan pernikahan rahasia Romeo dan Juliet dari keluarga yang bermusuhan.",
+    "ms": "Cinta tragis dan perkahwinan rahsia Romeo dan Juliet daripada keluarga yang bermusuhan.",
+    "ur": "دو دشمن خاندانوں کے بچوں رومیو اور جولیٹ کی المناک محبت اور خفیہ شادی۔"
+   },
+   "author": {
+    "tr": "William Shakespeare",
+    "en": "William Shakespeare",
+    "id": "William Shakespeare",
+    "ms": "William Shakespeare",
+    "ur": "ولیم شیکسپیئر"
+   }
+  },
+  "imam_gazali": {
+   "title": {
+    "tr": "İmam Gazali",
+    "en": "Imam Ghazali",
+    "id": "Imam Ghazali",
+    "ms": "Imam Ghazali",
+    "ur": "امام غزالی"
+   },
+   "description": {
+    "tr": "Ünlü alim Gazali'nin şöhretin zirvesindeyken geçirdiği manevi kriz, her şeyi bırakıp inzivaya çekilmesi ve 'İhya' eserini yazması.",
+    "en": "The spiritual crisis of Imam Ghazali and his seclusion to write the 'Ihya'.",
+    "id": "Krisis spiritual Imam Ghazali dan pengasingan dirinya untuk menulis kitab 'Ihya'.",
+    "ms": "Krisis kerohanian Imam Ghazali dan pengasingan dirinya untuk menulis kitab 'Ihya'.",
+    "ur": "مشہور عالم غزالی کا روحانی بحران، گوشہ نشینی اور 'احیاء العلوم' کی تصنیف۔"
+   },
+   "author": {
+    "tr": "İslam Alimleri",
+    "en": "Islamic Scholars",
+    "id": "Ulama Islam",
+    "ms": "Ulama Islam",
+    "ur": "علمائے اسلام"
+   }
+  },
+  "barbaros_hayrettin": {
+   "title": {
+    "tr": "Barbaros Hayrettin",
+    "en": "Barbaros Hayreddin Pasha",
+    "id": "Barbaros Hayreddin Pasha",
+    "ms": "Barbaros Hayreddin Pasha",
+    "ur": "باربروس خیر الدین پاشا"
+   },
+   "description": {
+    "tr": "Osmanlı'nın büyük denizcisi Barbaros Hayrettin'in Endülüs'ten insanları kurtarması ve Preveze Deniz Savaşı'ndaki efsanevi zaferi.",
+    "en": "The rescue of people from Andalusia and the legendary victory at the Battle of Preveza by the great Ottoman admiral Barbaros Hayrettin.",
+    "id": "Penyelamatan orang-orang dari Andalusia dan kemenangan legendaris dalam Pertempuran Preveza oleh laksamana besar Utsmaniyah Barbaros Hayrettin.",
+    "ms": "Penyelamatan orang-orang dari Andalusia dan kemenangan legenda dalam Pertempuran Preveza oleh laksamana besar Uthmaniyyah Barbaros Hayrettin.",
+    "ur": "عظیم عثمانی امیر البحر باربروس خیر الدین کی اندلس سے لوگوں کی نجات اور جنگ پریویزا میں ان کی افسانوی فتح۔"
+   },
+   "author": {
+    "tr": "Tarihi Şahsiyetler",
+    "en": "Historical Figures",
+    "id": "Tokoh Sejarah",
+    "ms": "Tokoh Sejarah",
+    "ur": "تاریخی شخصیات"
+   }
+  },
+  "donusum_kafka": {
+   "title": {
+    "tr": "Dönüşüm",
+    "en": "The Metamorphosis",
+    "id": "Metamorfosis",
+    "ms": "Metamorfosis",
+    "ur": "کایا پلٹ"
+   },
+   "description": {
+    "tr": "Gregor Samsa'nın bir sabah böceğe dönüşmesi, ailesinin ona karşı değişen tavrı, yaşadığı yabancılaşma ve trajik ölümü.",
+    "en": "Gregor Samsa's transformation into an insect, his family's changing attitude, his alienation, and his tragic death.",
+    "id": "Transformasi Gregor Samsa menjadi serangga, perubahan sikap keluarganya, keterasingan yang dialaminya, dan kematiannya yang tragis.",
+    "ms": "Transformasi Gregor Samsa menjadi serangga, perubahan sikap keluarganya, pengasingan diri yang dialaminya, dan kematiannya yang tragis.",
+    "ur": "گریگور سامسا کا ایک صبح کیڑے میں تبدیل ہونا، اس کے خاندان کا بدلتا ہوا رویہ، اس کی بیگانگی اور المناک موت۔"
+   },
+   "author": {
+    "tr": "Franz Kafka",
+    "en": "Franz Kafka",
+    "id": "Franz Kafka",
+    "ms": "Franz Kafka",
+    "ur": "فرانس کافکا"
+   }
+  },
+  "titanik": {
+   "title": {
+    "tr": "Titanik'in Batışı",
+    "en": "The Sinking of the Titanic",
+    "id": "Tenggelamnya Titanic",
+    "ms": "Tenggelamnya Titanic",
+    "ur": "ٹائٹینک کا ڈوبنا"
+   },
+   "description": {
+    "tr": "Batmaz denilen Titanik'in ilk seferinde buzdağına çarpıp batması, yetersiz filikalar ve yaşanan büyük insanlık trajedisi.",
+    "en": "The sinking of the 'unsinkable' Titanic after hitting an iceberg on its maiden voyage, the lack of lifeboats, and the great human tragedy.",
+    "id": "Tenggelamnya Titanic yang dianggap mustahil tenggelam setelah menabrak gunung es, kurangnya sekoci, dan tragedi kemanusiaan yang besar.",
+    "ms": "Tenggelamnya Titanic yang dianggap mustahil tenggelam selepas melanggar gunung ais, kekurangan bot penyelamat, dan tragedi kemanusiaan yang besar.",
+    "ur": "ناقابل تسخیر کہلانے والے ٹائٹینک کا اپنے پہلے سفر میں برفانی تودے سے ٹکرا کر ڈوبنا، لائف بوٹس کی کمی اور عظیم انسانی المیہ۔"
+   },
+   "author": {
+    "tr": "Tarih",
+    "en": "History",
+    "id": "Sejarah",
+    "ms": "Sejarah",
+    "ur": "تاریخ"
+   }
+  },
+  "ibni_battuta": {
+   "title": {
+    "tr": "İbn-i Battuta",
+    "en": "Ibn Battuta",
+    "id": "Ibnu Batutah",
+    "ms": "Ibnu Battuta",
+    "ur": "ابن بطوطہ"
+   },
+   "description": {
+    "tr": "Faslı gezgin İbn-i Battuta'nın Hac niyetiyle başlayıp Çin'e kadar uzanan 29 yıllık efsanevi yolculuğu.",
+    "en": "The legendary 29-year journey of Moroccan traveler Ibn Battuta, starting with the Hajj and extending to China.",
+    "id": "Perjalanan legendaris pengelana Maroko Ibnu Batutah selama 29 tahun yang dimulai dengan niat Haji hingga mencapai Tiongkok.",
+    "ms": "Perjalanan legenda pengembara Maghribi Ibnu Battuta selama 29 tahun yang bermula dengan niat Haji sehingga sampai ke China.",
+    "ur": "مراکشی سیاح ابن بطوطہ کا 29 سالہ افسانوی سفر جو حج کی نیت سے شروع ہوا اور چین تک پہنچا۔"
+   },
+   "author": {
+    "tr": "Tarih",
+    "en": "History",
+    "id": "Sejarah",
+    "ms": "Sejarah",
+    "ur": "تاریخ"
+   }
+  },
+  "ashabi_kehf": {
+   "title": {
+    "tr": "Ashab-ı Kehf",
+    "en": "People of the Cave",
+    "id": "Ashabul Kahfi",
+    "ms": "Ashabul Kahfi",
+    "ur": "اصحابِ کہف"
+   },
+   "description": {
+    "tr": "İnançları uğruna mağaraya sığınan gençlerin 309 yıl uyutulup tekrar uyandırılmaları.",
+    "en": "The story of youths who took refuge in a cave for their faith and were put to sleep for 309 years before being awakened.",
+    "id": "Kisah para pemuda yang berlindung di gua demi iman mereka dan ditidurkan selama 309 tahun sebelum dibangunkan kembali.",
+    "ms": "Kisah para pemuda yang berlindung di gua demi iman mereka dan ditidurkan selama 309 tahun sebelum dikejutkan semula.",
+    "ur": "اپنے ایمان کی خاطر غار میں پناہ لینے والے نوجوانوں کی کہانی جنہیں 309 سال تک سلایا گیا اور پھر دوبارہ بیدار کیا گیا۔"
+   },
+   "author": {
+    "tr": "Kuran Kıssası",
+    "en": "Quranic Story",
+    "id": "Kisah Al-Qur'an",
+    "ms": "Kisah Al-Quran",
+    "ur": "قرآنی قصہ"
+   }
+  }
+ },
+ "available": {
+  "en": [
+   "aglayan_kutuk",
+   "alice_harikalar_diyarinda",
+   "ashabi_kehf",
+   "babil_asma_bahceleri",
+   "barbaros_hayrettin",
+   "bilal_habesi",
+   "don_kisot",
+   "donusum_kafka",
+   "durust_tuccarlar",
+   "frankenstein",
+   "hz_musa_ve_hizirin_yolculugu",
+   "hz_yusuf",
+   "ibni_battuta",
+   "ibni_sina",
+   "imam_gazali",
+   "kucuk_prens",
+   "magaradaki_orumcek",
+   "mevlana_sevgi",
+   "mimar_sinan",
+   "monte_kristo_kontu",
+   "oliver_twist",
+   "robinson_crusoe",
+   "romeo_ve_juliet",
+   "sadaka_tasi",
+   "savas_ve_baris",
+   "seksen_gunde_devrialem",
+   "sherlock_holmesun_zekasi",
+   "susuz_kopek",
+   "titanik",
+   "yasli_adam_ve_deniz"
+  ],
+  "id": [
+   "aglayan_kutuk",
+   "alice_harikalar_diyarinda",
+   "ashabi_kehf",
+   "babil_asma_bahceleri",
+   "barbaros_hayrettin",
+   "bilal_habesi",
+   "don_kisot",
+   "donusum_kafka",
+   "durust_tuccarlar",
+   "frankenstein",
+   "hz_musa_ve_hizirin_yolculugu",
+   "hz_yusuf",
+   "ibni_battuta",
+   "ibni_sina",
+   "imam_gazali",
+   "kucuk_prens",
+   "magaradaki_orumcek",
+   "mevlana_sevgi",
+   "mimar_sinan",
+   "monte_kristo_kontu",
+   "oliver_twist",
+   "robinson_crusoe",
+   "romeo_ve_juliet",
+   "sadaka_tasi",
+   "savas_ve_baris",
+   "seksen_gunde_devrialem",
+   "sherlock_holmesun_zekasi",
+   "susuz_kopek",
+   "titanik",
+   "yasli_adam_ve_deniz"
+  ],
+  "ms": [
+   "aglayan_kutuk",
+   "alice_harikalar_diyarinda",
+   "ashabi_kehf",
+   "babil_asma_bahceleri",
+   "barbaros_hayrettin",
+   "bilal_habesi",
+   "don_kisot",
+   "donusum_kafka",
+   "durust_tuccarlar",
+   "frankenstein",
+   "hz_musa_ve_hizirin_yolculugu",
+   "hz_yusuf",
+   "ibni_battuta",
+   "ibni_sina",
+   "imam_gazali",
+   "kucuk_prens",
+   "magaradaki_orumcek",
+   "mevlana_sevgi",
+   "mimar_sinan",
+   "monte_kristo_kontu",
+   "oliver_twist",
+   "robinson_crusoe",
+   "romeo_ve_juliet",
+   "sadaka_tasi",
+   "savas_ve_baris",
+   "seksen_gunde_devrialem",
+   "sherlock_holmesun_zekasi",
+   "susuz_kopek",
+   "titanik",
+   "yasli_adam_ve_deniz"
+  ],
+  "ur": [
+   "aglayan_kutuk",
+   "alice_harikalar_diyarinda",
+   "ashabi_kehf",
+   "babil_asma_bahceleri",
+   "barbaros_hayrettin",
+   "bilal_habesi",
+   "don_kisot",
+   "donusum_kafka",
+   "durust_tuccarlar",
+   "frankenstein",
+   "hz_musa_ve_hizirin_yolculugu",
+   "hz_yusuf",
+   "ibni_battuta",
+   "ibni_sina",
+   "imam_gazali",
+   "kucuk_prens",
+   "magaradaki_orumcek",
+   "mevlana_sevgi",
+   "mimar_sinan",
+   "monte_kristo_kontu",
+   "oliver_twist",
+   "robinson_crusoe",
+   "romeo_ve_juliet",
+   "sadaka_tasi",
+   "savas_ve_baris",
+   "seksen_gunde_devrialem",
+   "sherlock_holmesun_zekasi",
+   "susuz_kopek",
+   "titanik",
+   "yasli_adam_ve_deniz"
+  ]
+ }
+}

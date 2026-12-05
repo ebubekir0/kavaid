@@ -9,6 +9,20 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get introAccountTitle => 'অ্যাকাউন্ট খোলো';
+
+  @override
+  String get introAccountText =>
+      'বাধ্যতামূলক নয়। সংরক্ষিত শব্দগুলো তোমার অ্যাকাউন্টে থাকবে, ফোন বদলালেও হারাবে না। চাইলে পরে প্রোফাইল থেকেও করতে পারো।';
+
+  @override
+  String get introLanguageTitle => 'তোমার ভাষা বেছে নাও';
+
+  @override
+  String get introLanguageText =>
+      'মেনু অ্যাপের ভাষায় এবং শব্দের অর্থ অভিধানের ভাষায় দেখা যাবে। পরে প্রোফাইল থেকে দুটোই বদলাতে পারবে।';
+
+  @override
   String get kavaidSozluk => 'Kavaid অভিধান';
 
   @override
@@ -1591,4 +1605,118 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get kacYildizVerirsin => 'কত তারা দেবেন?';
+
+  @override
+  String get kodunVarMi => 'কোড লিখুন';
+
+  @override
+  String get kodGirBaslik => 'কোড লিখুন';
+
+  @override
+  String get kodGirAciklama =>
+      'কোনো কনটেন্ট ক্রিয়েটরের কাছ থেকে পাওয়া কোড লিখুন, মাসিক প্ল্যানে ১ মাস ফ্রি পাবেন।';
+
+  @override
+  String get kodUygula => 'প্রয়োগ করুন';
+
+  @override
+  String kodAktifP1(String code) {
+    return '$code কোড সক্রিয়';
+  }
+
+  @override
+  String get birAyUcretsiz => '১ মাস ফ্রি';
+
+  @override
+  String birAyUcretsizSonraP1(String price) {
+    return '১ মাস ফ্রি, তারপর $price/মাস';
+  }
+
+  @override
+  String get birAyUcretsizBasla => '১ মাস ফ্রি শুরু করুন';
+
+  @override
+  String ucretsizAyYenilemeP1(String price) {
+    return '১ মাস ফ্রি, তারপর $price/মাস। ফ্রি মাস শেষ হওয়ার আগে স্টোর অ্যাকাউন্ট থেকে বাতিল না করলে সাবস্ক্রিপশন স্বয়ংক্রিয়ভাবে নবায়ন হবে।';
+  }
+
+  @override
+  String kodUygulandiP1(String code) {
+    return '$code কোড প্রয়োগ হয়েছে: মাসিক প্ল্যানে ১ মাস ফ্রি।';
+  }
+
+  @override
+  String get kodGecersiz => 'এই কোডটি বৈধ নয়।';
+
+  @override
+  String kodZatenVarP1(String code) {
+    return 'আপনার অ্যাকাউন্টে আগে থেকেই একটি কোড আছে: $code';
+  }
+
+  @override
+  String get kodYeniAbonelere =>
+      'এই কোড শুধু প্রথমবার সাবস্ক্রাইবকারীদের জন্য।';
+
+  @override
+  String get kodAgHatasi =>
+      'সংযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get kodAppleSayfasi =>
+      'Apple-এর কোড পেজ খুলছে। কোড লেখা আছে, “Redeem”-এ ট্যাপ করুন।';
+
+  @override
+  String get kodGirAltBaslik => 'কোড লিখুন, প্রথম মাস বিনামূল্যে';
+
+  @override
+  String get kodUygulandiBaslik => 'আপনার কোড প্রয়োগ হয়েছে!';
+
+  @override
+  String get learnPurchased => 'আমার কেনাকাটা';
+
+  @override
+  String get learnGoPremiumBadge => 'প্রিমিয়াম নিন';
+
+  @override
+  String get learnContent => 'বিবরণ';
+
+  @override
+  String learnWordCount(int count) {
+    return '$countটি শব্দ';
+  }
+
+  @override
+  String get learnStartReading => 'পড়া শুরু করুন';
+
+  @override
+  String get learnLoginFirst => 'আগে নিবন্ধন করে লগ ইন করুন।';
+
+  @override
+  String get learnPremiumContent => 'প্রিমিয়াম কনটেন্ট';
+
+  @override
+  String get learnPremiumContentDesc => 'এই কনটেন্ট দেখতে প্রিমিয়ামে যান।';
+
+  @override
+  String get learnBackToFree => 'ফ্রি কনটেন্টে ফিরে যান';
+
+  @override
+  String get learnLoadError => 'কনটেন্ট লোড করতে সমস্যা হয়েছে।';
+
+  @override
+  String get learnViewSettings => 'প্রদর্শন সেটিংস';
+
+  @override
+  String get learnFontSize => 'ফন্টের আকার';
+
+  @override
+  String get learnShowHarakat => 'হরকত দেখান';
+
+  @override
+  String learnReadingSpeed(String speed) {
+    return 'পড়ার গতি: ${speed}x';
+  }
+
+  @override
+  String get learnPreparing => 'বই প্রস্তুত হচ্ছে...';
 }

@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/gestures.dart';
 import '../services/tts_service.dart';
+import '../services/learn_language.dart';
+import '../l10n/l10n.dart';
 
 class InteractiveBookScreen extends StatefulWidget {
   final String bookId;
@@ -89,14 +91,22 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
       List<dynamic> items = bookData['kelimeler'] ?? [];
       List<Map<String, dynamic>> loadedWords = [];
 
-      for (var item in items) {
+      // Türkçe dışında anlamlar gloss_<dil>.json'dan (aynı sıra); yoksa İngilizce.
+      // Arapça metin ve ses (md5(arapça)) dilden bağımsız, değişmez.
+      final glosses = await LearnLanguage.loadGlosses(widget.bookId, items.length);
+      if (!LearnLanguage.isTurkish && glosses == null) {
+        throw StateError('gloss_${LearnLanguage.lang}.json yok');
+      }
+
+      for (var i = 0; i < items.length; i++) {
+        final item = items[i];
         if (item['type'] == 'newline') {
            loadedWords.add({'type': 'newline', 'arapca': '', 'turkce': ''});
         } else {
            loadedWords.add({
             'type': 'word',
             'arapca': item['arapca'] ?? '',
-            'turkce': item['turkce'] ?? '',
+            'turkce': glosses?[i] ?? item['turkce'] ?? '',
           });
         }
       }
@@ -112,7 +122,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = "İçerik yüklenirken bir sorun oluştu.\n\n$e";
+          _errorMessage = "${l10n.learnLoadError}\n\n$e";
         });
       }
     }
@@ -211,12 +221,12 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Görünüm Ayarları", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor)),
+                  Text(l10n.learnViewSettings, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor)),
                   const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Yazı Boyutu", style: TextStyle(fontSize: 16, color: textColor)),
+                      Text(l10n.learnFontSize, style: TextStyle(fontSize: 16, color: textColor)),
                       Row(
                         children: [
                           IconButton(
@@ -246,7 +256,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                       Text("Harekeleri Göster", style: TextStyle(fontSize: 16, color: textColor)),
+                       Text(l10n.learnShowHarakat, style: TextStyle(fontSize: 16, color: textColor)),
                        Switch(
                          value: _showDiacritics,
                          activeThumbColor: isDark ? const Color(0xFF64B5F6) : const Color(0xFF1976D2),
@@ -273,7 +283,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text("Okuma Hızı: ${_speechRate.toStringAsFixed(1)}x", style: TextStyle(fontSize: 16, color: textColor)),
+                  Text(l10n.learnReadingSpeed(_speechRate.toStringAsFixed(1)), style: TextStyle(fontSize: 16, color: textColor)),
                   Slider(
                     value: _speechRate.clamp(0.5, 2.0),
                     min: 0.5,
@@ -331,7 +341,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
                             CircularProgressIndicator(color: primaryBlue),
                             const SizedBox(height: 16),
                             Text(
-                              "Kitap içeriği hazırlanıyor...",
+                              l10n.learnPreparing,
                               style: GoogleFonts.outfit(
                                 fontSize: 16,
                                 color: textColor.withValues(alpha: 0.8),
@@ -366,7 +376,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
                                       });
                                       _loadAllContent();
                                     },
-                                    child: const Text("Tekrar Dene"),
+                                    child: Text(l10n.tekrarDene),
                                   )
                                 ],
                               ),
@@ -650,12 +660,19 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
                               child: Text(
                                 displayText,
                                 textAlign: TextAlign.center,
-                                textDirection: ui.TextDirection.ltr,
-                                style: GoogleFonts.outfit(
-                                  fontSize: _fontSize * 0.70,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
+                                textDirection: LearnLanguage.isRtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+                                // Urduca: Outfit'te Arap harfi yok, sistem yazı tipi
+                                style: LearnLanguage.isRtl
+                                    ? TextStyle(
+                                        fontSize: _fontSize * 0.70,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      )
+                                    : GoogleFonts.outfit(
+                                        fontSize: _fontSize * 0.70,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
                               ),
                             ),
                             Transform.translate(

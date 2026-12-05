@@ -9,6 +9,20 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get introAccountTitle => 'Создайте аккаунт';
+
+  @override
+  String get introAccountText =>
+      'Необязательно. Сохранённые слова хранятся в аккаунте и не потеряются при смене телефона. Это можно сделать и позже в профиле.';
+
+  @override
+  String get introLanguageTitle => 'Выберите языки';
+
+  @override
+  String get introLanguageText =>
+      'Меню отображается на языке приложения, значения слов — на языке словаря. Оба можно изменить позже в профиле.';
+
+  @override
   String get kavaidSozluk => 'Словарь Kavaid';
 
   @override
@@ -1625,4 +1639,118 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get kacYildizVerirsin => 'Сколько звёзд поставите?';
+
+  @override
+  String get kodunVarMi => 'Ввести код';
+
+  @override
+  String get kodGirBaslik => 'Введите код';
+
+  @override
+  String get kodGirAciklama =>
+      'Введите код от автора контента и получите 1 месяц бесплатно на месячном тарифе.';
+
+  @override
+  String get kodUygula => 'Применить';
+
+  @override
+  String kodAktifP1(String code) {
+    return 'Код $code активен';
+  }
+
+  @override
+  String get birAyUcretsiz => '1 месяц бесплатно';
+
+  @override
+  String birAyUcretsizSonraP1(String price) {
+    return '1 месяц бесплатно, затем $price/мес.';
+  }
+
+  @override
+  String get birAyUcretsizBasla => 'Начать бесплатный месяц';
+
+  @override
+  String ucretsizAyYenilemeP1(String price) {
+    return '1 месяц бесплатно, затем $price/мес. Подписка продлится автоматически, если вы не отмените её в аккаунте магазина до конца бесплатного месяца.';
+  }
+
+  @override
+  String kodUygulandiP1(String code) {
+    return 'Код $code применён: 1 месяц бесплатно на месячном тарифе.';
+  }
+
+  @override
+  String get kodGecersiz => 'Этот код недействителен.';
+
+  @override
+  String kodZatenVarP1(String code) {
+    return 'В вашем аккаунте уже есть код: $code';
+  }
+
+  @override
+  String get kodYeniAbonelere => 'Этот код только для новых подписчиков.';
+
+  @override
+  String get kodAgHatasi =>
+      'Нет соединения. Проверьте интернет и попробуйте снова.';
+
+  @override
+  String get kodAppleSayfasi =>
+      'Открывается страница кодов Apple. Код уже введён, нажмите «Активировать».';
+
+  @override
+  String get kodGirAltBaslik => 'Введите код — первый месяц бесплатно';
+
+  @override
+  String get kodUygulandiBaslik => 'Код применён!';
+
+  @override
+  String get learnPurchased => 'Мои покупки';
+
+  @override
+  String get learnGoPremiumBadge => 'ПЕРЕЙТИ НА PREMIUM';
+
+  @override
+  String get learnContent => 'Описание';
+
+  @override
+  String learnWordCount(int count) {
+    return 'Слов: $count';
+  }
+
+  @override
+  String get learnStartReading => 'Начать чтение';
+
+  @override
+  String get learnLoginFirst => 'Сначала зарегистрируйтесь и войдите.';
+
+  @override
+  String get learnPremiumContent => 'Premium-контент';
+
+  @override
+  String get learnPremiumContentDesc =>
+      'Чтобы открыть этот материал, перейдите на Premium.';
+
+  @override
+  String get learnBackToFree => 'Вернуться к бесплатным материалам';
+
+  @override
+  String get learnLoadError => 'Не удалось загрузить материал.';
+
+  @override
+  String get learnViewSettings => 'Настройки отображения';
+
+  @override
+  String get learnFontSize => 'Размер шрифта';
+
+  @override
+  String get learnShowHarakat => 'Показывать огласовки';
+
+  @override
+  String learnReadingSpeed(String speed) {
+    return 'Скорость чтения: ${speed}x';
+  }
+
+  @override
+  String get learnPreparing => 'Готовим книгу...';
 }

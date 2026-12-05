@@ -7,13 +7,20 @@ import 'package:kavaid/screens/legacy_book_texts_screen.dart';
 import 'package:kavaid/screens/interactive_book_screen.dart';
 import 'package:kavaid/services/purchase_manager.dart';
 import 'package:kavaid/screens/subscription_screen.dart';
+import 'package:kavaid/services/learn_language.dart';
+import 'package:kavaid/l10n/l10n.dart';
 
 // Ana Model - Raf (Shelf) ve Kitap (Content)
 class LibraryCategory {
+  /// Sabit kimlik (books_meta.json shelves[].id): free, beginner, intermediate, advanced
+  final String id;
   final String title;
   final List<LibraryContent> contents;
 
-  LibraryCategory({required this.title, required this.contents});
+  LibraryCategory({required this.id, required this.title, required this.contents});
+
+  /// Raf adı sözlük anlam dilinde.
+  String get localizedTitle => LearnLanguage.shelfTitle(id, title);
 }
 
 class LibraryContent {
@@ -40,6 +47,10 @@ class LibraryContent {
     this.isFree = true,
     required this.bookId,
   });
+
+  // Ad, açıklama ve yazar sözlük anlam dilinde (assets/books/books_meta.json)
+  String get localizedTitle => LearnLanguage.bookText(bookId, 'title', title);
+  String get localizedDescription => LearnLanguage.bookText(bookId, 'description', description);
 }
 
 class LearningScreen extends StatefulWidget {
@@ -57,11 +68,18 @@ class _LearningScreenState extends State<LearningScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       PurchaseManager().checkPromoPremium();
     });
+    // Kitap/raf adları ve dile göre hazır kitap listesi
+    if (LearnLanguage.meta == null) {
+      LearnLanguage.loadMeta().then((_) {
+        if (mounted) setState(() {});
+      });
+    }
   }
   // === ÖRNEK VERİLER (Youtube Tarzı) ===
   // Gerçekte bunlar bir servisten veya JSON'dan gelebilir.
   final List<LibraryCategory> _shelves = [
     LibraryCategory(
+      id: "free",
       title: "Ücretsiz İçerikler",
       contents: [
         LibraryContent(
@@ -139,6 +157,7 @@ class _LearningScreenState extends State<LearningScreen> {
       ],
     ),
     LibraryCategory(
+      id: "beginner",
       title: "Giriş Seviyesi",
       contents: [
         LibraryContent(
@@ -264,6 +283,7 @@ class _LearningScreenState extends State<LearningScreen> {
       ],
     ),
     LibraryCategory(
+      id: "intermediate",
       title: "Orta Seviye",
       contents: [
         LibraryContent(
@@ -389,6 +409,7 @@ class _LearningScreenState extends State<LearningScreen> {
       ],
     ),
     LibraryCategory(
+      id: "advanced",
       title: "İleri Seviye",
       contents: [
         LibraryContent(
@@ -528,7 +549,7 @@ class _LearningScreenState extends State<LearningScreen> {
       // Standart Mavi Header
       appBar: AppBar(
         title: Text(
-          "Öğren",
+          l10n.ogren,
           style: GoogleFonts.outfit(
             fontWeight: FontWeight.w600,
             color: Colors.white,
@@ -539,12 +560,13 @@ class _LearningScreenState extends State<LearningScreen> {
         centerTitle: true,
         leading: Consumer<PurchaseManager>(
           builder: (context, pm, _) {
-            // Sadece satın alınmış kitabı varsa göster (Reklam kaldırma satın alımları hariç)
-            if (!pm.hasActiveBooks) return const SizedBox.shrink();
+            // Sadece satın alınmış kitabı varsa göster (Reklam kaldırma satın alımları hariç).
+            // Eski satın alınan kitaplar yalnız Türkçe.
+            if (!pm.hasActiveBooks || !LearnLanguage.isTurkish) return const SizedBox.shrink();
             
             return IconButton(
               icon: const Icon(Icons.auto_stories_rounded, color: Colors.white),
-              tooltip: "Satın Aldıklarım",
+              tooltip: l10n.learnPurchased,
               onPressed: () {
                  Navigator.push(
                    context,
@@ -591,7 +613,7 @@ class _LearningScreenState extends State<LearningScreen> {
                       const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 16), // Yıldızlı efekt ikonu
                       const SizedBox(width: 4),
                       Text(
-                        "PREMIUM'A GEÇ", // Tıklanabilir olduğu daha belli olsun
+                        l10n.learnGoPremiumBadge, // Tıklanabilir olduğu daha belli olsun
                         style: GoogleFonts.outfit(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -612,10 +634,19 @@ class _LearningScreenState extends State<LearningScreen> {
       body: Consumer<PurchaseManager>(
         builder: (context, purchaseManager, _) {
           debugPrint('🏠 [LearningScreen] build - Premium: ${purchaseManager.isPremium}, Promo: ${purchaseManager.isPromoPremium}');
-          // Premium kullanıcılar için "Ücretsiz İçerikler" rafını gizle
-          final displayShelves = purchaseManager.isPremium 
-              ? _shelves.where((s) => s.title != "Ücretsiz İçerikler").toList() 
-              : _shelves;
+          // Premium kullanıcılar için "Ücretsiz İçerikler" rafını gizle; Türkçe dışında yalnız
+          // anlamları hazır kitaplar, boş kalan raf gösterilmez.
+          final displayShelves = _shelves
+              .where((s) => !(purchaseManager.isPremium && s.id == 'free'))
+              .map((s) => LearnLanguage.isTurkish
+                  ? s
+                  : LibraryCategory(
+                      id: s.id,
+                      title: s.title,
+                      contents: s.contents.where((c) => LearnLanguage.isBookAvailable(c.bookId)).toList(),
+                    ))
+              .where((s) => s.contents.isNotEmpty)
+              .toList();
 
           return ListView.builder(
             padding: const EdgeInsets.only(top: 10, bottom: 80), 
@@ -638,7 +669,7 @@ class _LearningScreenState extends State<LearningScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 6), 
           child: Text(
-            shelf.title,
+            shelf.localizedTitle,
             style: GoogleFonts.outfit(
               fontSize: 19, 
               fontWeight: FontWeight.w800,
@@ -720,7 +751,7 @@ class _LearningScreenState extends State<LearningScreen> {
                   if (content.thumbnail.isEmpty || content.thumbnail.contains("placeholder"))
                     Center(
                       child: Text(
-                        content.title.substring(0, 1),
+                        content.localizedTitle.substring(0, 1),
                         style: GoogleFonts.gemunuLibre(
                           fontSize: 40,
                           color: Colors.grey,
@@ -771,7 +802,7 @@ class _LearningScreenState extends State<LearningScreen> {
             
             // Başlık
             Text(
-              content.title,
+              content.localizedTitle,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.outfit(
@@ -865,7 +896,7 @@ class _ContentDetailSheet extends StatelessWidget {
                 left: 20,
                 right: 20,
                 child: Text(
-                  content.title,
+                  content.localizedTitle,
                   style: GoogleFonts.outfit(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
@@ -890,7 +921,7 @@ class _ContentDetailSheet extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        "İçerik",
+                        l10n.learnContent,
                         style: GoogleFonts.outfit(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -910,7 +941,7 @@ class _ContentDetailSheet extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              "${content.wordCount} Kelime",
+                              l10n.learnWordCount(content.wordCount),
                               style: GoogleFonts.outfit(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -944,7 +975,7 @@ class _ContentDetailSheet extends StatelessWidget {
                   Expanded(
                     child: SingleChildScrollView(
                       child: Text(
-                        content.description,
+                        content.localizedDescription,
                         style: GoogleFonts.outfit(
                           fontSize: 15,
                           color: textColor.withValues(alpha: 0.8),
@@ -997,7 +1028,7 @@ class _ContentDetailSheet extends StatelessWidget {
                           const Icon(Icons.play_circle_outline_rounded, size: 28),
                           const SizedBox(width: 8),
                           Text(
-                            "Okumaya Başla",
+                            l10n.learnStartReading,
                             style: GoogleFonts.outfit(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -1023,7 +1054,7 @@ class _ContentDetailSheet extends StatelessWidget {
       MaterialPageRoute(
         builder: (context) => InteractiveBookScreen(
           bookId: content.bookId,
-          bookTitle: content.title,
+          bookTitle: content.localizedTitle,
           arabicTitle: content.arabicTitle,
           thumbnail: content.thumbnail,
         ),
@@ -1036,7 +1067,7 @@ class _ContentDetailSheet extends StatelessWidget {
     EmailAuthSheet.show(
       context, 
       initialIsLogin: false, // Kullanıcı kayıt ol açılsın istedi
-      message: "Önce kayıt olup giriş yapmalısınız.",
+      message: l10n.learnLoginFirst,
       onSuccess: () {
         // Başarılı giriş/kayıt sonrası detay sayfasını kapatıp yenilemek isteyebiliriz
         // veya direkt okumaya geçebiliriz. Şimdilik sadece sheet kapanıyor.
@@ -1063,13 +1094,13 @@ class _ContentDetailSheet extends StatelessWidget {
             const Icon(Icons.lock_rounded, size: 48, color: Color(0xFF1976D2)),
             const SizedBox(height: 16),
             Text(
-              "Premium İçerik",
+              l10n.learnPremiumContent,
               textAlign: TextAlign.center,
               style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Text(
-              "Bu içeriğe erişmek için Premium aboneliğe geçmelisiniz.",
+              l10n.learnPremiumContentDesc,
               textAlign: TextAlign.center,
               style: GoogleFonts.outfit(fontSize: 15, color: Colors.black54),
             ),
@@ -1088,13 +1119,13 @@ class _ContentDetailSheet extends StatelessWidget {
                   backgroundColor: const Color(0xFF1976D2),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text("Premium'a Geç", style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                child: Text(l10n.premiumAGec, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
               ),
             ),
              const SizedBox(height: 12),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text("Ücretsiz İçeriklere Dön", style: GoogleFonts.outfit(color: Colors.grey[600], fontWeight: FontWeight.w500)),
+              child: Text(l10n.learnBackToFree, style: GoogleFonts.outfit(color: Colors.grey[600], fontWeight: FontWeight.w500)),
             ),
           ],
         ),

@@ -9,6 +9,20 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get introAccountTitle => 'أنشئ حسابًا';
+
+  @override
+  String get introAccountText =>
+      'ليس إلزاميًا. تُحفظ كلماتك المحفوظة في حسابك فلا تضيع إذا غيّرت هاتفك. يمكنك فعل ذلك لاحقًا من الملف الشخصي أيضًا.';
+
+  @override
+  String get introLanguageTitle => 'اختر لغاتك';
+
+  @override
+  String get introLanguageText =>
+      'تظهر القوائم بلغة التطبيق، ومعاني الكلمات بلغة القاموس. يمكنك تغييرهما لاحقًا من الملف الشخصي.';
+
+  @override
   String get kavaidSozluk => 'قاموس قواعد';
 
   @override
@@ -1597,4 +1611,117 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get kacYildizVerirsin => 'كم نجمة تعطي؟';
+
+  @override
+  String get kodunVarMi => 'أدخل الرمز';
+
+  @override
+  String get kodGirBaslik => 'أدخل الرمز';
+
+  @override
+  String get kodGirAciklama =>
+      'أدخل الرمز الذي حصلت عليه من صانع محتوى لتحصل على شهر مجاني في الخطة الشهرية.';
+
+  @override
+  String get kodUygula => 'تطبيق';
+
+  @override
+  String kodAktifP1(String code) {
+    return 'الرمز $code مفعّل';
+  }
+
+  @override
+  String get birAyUcretsiz => 'شهر مجاني';
+
+  @override
+  String birAyUcretsizSonraP1(String price) {
+    return 'شهر مجاني، ثم $price شهريًا';
+  }
+
+  @override
+  String get birAyUcretsizBasla => 'ابدأ الشهر المجاني';
+
+  @override
+  String ucretsizAyYenilemeP1(String price) {
+    return 'شهر مجاني، ثم $price شهريًا. يتجدد الاشتراك تلقائيًا ما لم تلغِه من حساب المتجر قبل انتهاء الشهر المجاني.';
+  }
+
+  @override
+  String kodUygulandiP1(String code) {
+    return 'تم تطبيق الرمز $code: شهر مجاني في الخطة الشهرية.';
+  }
+
+  @override
+  String get kodGecersiz => 'هذا الرمز غير صالح.';
+
+  @override
+  String kodZatenVarP1(String code) {
+    return 'لحسابك رمز بالفعل: $code';
+  }
+
+  @override
+  String get kodYeniAbonelere => 'هذا الرمز للمشتركين لأول مرة فقط.';
+
+  @override
+  String get kodAgHatasi => 'تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get kodAppleSayfasi =>
+      'جارٍ فتح صفحة رموز Apple. الرمز مكتوب، اضغط «استرداد».';
+
+  @override
+  String get kodGirAltBaslik => 'أدخل رمزك واحصل على الشهر الأول مجانًا';
+
+  @override
+  String get kodUygulandiBaslik => 'تم تطبيق رمزك!';
+
+  @override
+  String get learnPurchased => 'مشترياتي';
+
+  @override
+  String get learnGoPremiumBadge => 'اشترك في بريميوم';
+
+  @override
+  String get learnContent => 'المحتوى';
+
+  @override
+  String learnWordCount(int count) {
+    return '$count كلمة';
+  }
+
+  @override
+  String get learnStartReading => 'ابدأ القراءة';
+
+  @override
+  String get learnLoginFirst => 'يُرجى إنشاء حساب وتسجيل الدخول أولًا.';
+
+  @override
+  String get learnPremiumContent => 'محتوى بريميوم';
+
+  @override
+  String get learnPremiumContentDesc =>
+      'اشترك في بريميوم للوصول إلى هذا المحتوى.';
+
+  @override
+  String get learnBackToFree => 'العودة إلى المحتوى المجاني';
+
+  @override
+  String get learnLoadError => 'حدثت مشكلة أثناء تحميل المحتوى.';
+
+  @override
+  String get learnViewSettings => 'إعدادات العرض';
+
+  @override
+  String get learnFontSize => 'حجم الخط';
+
+  @override
+  String get learnShowHarakat => 'إظهار الحركات';
+
+  @override
+  String learnReadingSpeed(String speed) {
+    return 'سرعة القراءة: ${speed}x';
+  }
+
+  @override
+  String get learnPreparing => 'جارٍ تجهيز الكتاب...';
 }

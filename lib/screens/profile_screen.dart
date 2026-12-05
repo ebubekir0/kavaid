@@ -28,7 +28,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:provider/provider.dart';
 import '../services/purchase_manager.dart';
-import '../services/promo_code_service.dart';
+import '../services/creator_code_service.dart';
+import '../widgets/code_entry_sheet.dart';
 import 'subscription_screen.dart';
 import 'package:kavaid/widgets/email_auth_sheet.dart';
 import 'dart:io';
@@ -87,8 +88,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _bookStore.initialize();
     _bookPurchase.addListener(_updateState);
     _bookPurchase.initialize();
-    _checkUserRole(); 
-    _listenToRoleChanges(); 
+    _checkUserRole();
+    _listenToRoleChanges();
+    // Kod kutusunda hesabın kodu ("kod aktif") görünsün.
+    CreatorCodeService().load();
     
     // Play Console'dan fiyat bilgilerini yükle
     _loadPurchaseData();
@@ -835,6 +838,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 12),
 
+                // Kod alanı (üretici kodu ve eski promosyon kodları): profilin üstünde,
+                // bütün arayüz dillerinde görünür. Ortak pencere: widgets/code_entry_sheet.dart
+                _buildCodeTile(isDarkMode),
+
                 // Reklam kaldırma önerisi veya durumu - Profil kısmının hemen altında
                 // Premium / Abonelik Durumu Kartı - Arapça ve İngilizce için gizle
                 if (!LanguageService().isEnglish && !LanguageService().isArabic)
@@ -1151,74 +1158,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 
                 const SizedBox(height: 12),
 
-                // Promosyon / sınıf kodu girişi: bütün arayüz dillerinde görünür
-                // (kampanya ekranı yalnız Türkçe arayüzde açılıyor).
-                GestureDetector(
-                  key: const ValueKey('promo-code-tile'),
-                  onTap: _showPromoCodeDialog,
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: isDarkMode
-                          ? const Color(0xFF2C2C2E)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isDarkMode
-                            ? const Color(0xFF3A3A3C)
-                            : const Color(0xFFE5E5EA),
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: isDarkMode
-                              ? Colors.black.withValues(alpha: 0.2)
-                              : Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: Colors.amber.withValues(alpha: 0.2),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.card_giftcard_rounded,
-                            color: Colors.amber.shade700,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            l10n.promosyonKodu,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: isDarkMode ? Colors.white : Colors.black,
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          size: 16,
-                          color: isDarkMode
-                              ? const Color(0xFF8E8E93)
-                              : const Color(0xFF6D6D70),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
                 // İletişim Kartı
                 GestureDetector(
                   onTap: () {
@@ -1494,67 +1433,115 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Promosyon ya da sınıf kodu girişi. Kodu doğrulama ve Premium tanımlama
-  /// PromoCodeService'te; burada yalnız giriş penceresi ve sonuç mesajı var.
-  Future<void> _showPromoCodeDialog() async {
-    var entered = '';
-    final code = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.promosyonKodu),
-        content: TextField(
-          autofocus: true,
-          textCapitalization: TextCapitalization.characters,
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: const InputDecoration(hintText: 'KVDX9K2'),
-          onChanged: (value) => entered = value,
-          onSubmitted: (value) => Navigator.pop(dialogContext, value),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.iptal),
+  /// Profildeki kod kutusu. Kod yoksa "Kod gir", üretici kodu varsa yeşil
+  /// "kod aktif" satırı (dokununca Premium ekranı açılır). Premium hesapta gizli.
+  Widget _buildCodeTile(bool isDarkMode) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([CreatorCodeService(), Provider.of<PurchaseManager>(context, listen: false)]),
+      builder: (context, _) {
+        // Zaten Premium olan hesapta kod alanı gösterilmez.
+        if (Provider.of<PurchaseManager>(context, listen: false).isPremium) {
+          return const SizedBox.shrink();
+        }
+        final code = CreatorCodeService().code;
+        final active = code != null;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: GestureDetector(
+          key: const ValueKey('profile-code-tile'),
+          onTap: active
+              ? () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SubscriptionScreen()),
+                  )
+              : _openCodeSheet,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isDarkMode ? const Color(0xFF2C2C2E) : Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: active
+                    ? const Color(0xFF4CAF50).withValues(alpha: 0.6)
+                    : Colors.amber.withValues(alpha: 0.7),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: isDarkMode
+                      ? Colors.black.withValues(alpha: 0.2)
+                      : Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: active
+                        ? const Color(0xFF4CAF50).withValues(alpha: 0.18)
+                        : Colors.amber.withValues(alpha: 0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    active ? Icons.check_circle_rounded : Icons.card_giftcard_rounded,
+                    color: active ? const Color(0xFF2E7D32) : Colors.amber.shade700,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        active ? l10n.kodAktifP1(code) : l10n.kodunVarMi,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: isDarkMode ? Colors.white : Colors.black,
+                        ),
+                      ),
+                      if (!active) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.kodGirAltBaslik,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: isDarkMode ? const Color(0xFF8E8E93) : const Color(0xFF6D6D70),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                  color: isDarkMode ? const Color(0xFF8E8E93) : const Color(0xFF6D6D70),
+                ),
+              ],
+            ),
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(dialogContext, entered),
-            child: Text(l10n.kullan),
           ),
-        ],
-      ),
+        );
+      },
     );
+  }
 
-    final trimmed = (code ?? '').trim();
-    if (trimmed.isEmpty || !mounted) return;
-
-    final result = await PromoCodeService().redeemPromoCode(trimmed);
-    if (!mounted) return;
-
-    final success = result == 'success';
-    final String message;
-    if (success) {
-      message = l10n.tebrikler1AyPremiumHesabiniza;
-    } else if (result == 'already_used') {
-      message = l10n.buKoduDahaOnceKullandiniz;
-    } else if (result == 'expired') {
-      message = l10n.buKodunSuresiDolmus;
-    } else if (result == 'used') {
-      message = l10n.buKodunKullanimLimitiDolmus;
-    } else if (result == 'login_required') {
-      message = l10n.lutfenOnceGirisYapin;
-    } else {
-      message = l10n.gecersizVeyaKullanilmisKod;
-    }
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: success ? Colors.green : Colors.red,
-          duration: Duration(seconds: success ? 4 : 3),
-        ),
-      );
+  /// Kod penceresi. Üretici kodu uygulanıp "1 ay ücretsiz başla" seçilirse Premium
+  /// ekranı açılır ve ücretsiz ay satın alması başlar.
+  Future<void> _openCodeSheet() async {
+    final outcome = await showCodeEntrySheet(context);
+    if (!mounted || outcome != CodeEntryOutcome.creatorSubscribe) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SubscriptionScreen(startFreeMonth: true)),
+    );
   }
 
   Future<void> _shareApp() async {

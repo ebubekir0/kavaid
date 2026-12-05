@@ -3,16 +3,32 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/auth_service.dart';
+import '../services/dictionary_language.dart';
 import '../services/language_service.dart';
+import '../services/learn_language.dart';
+import 'dictionary_language_tile.dart';
+import 'email_auth_sheet.dart';
+import 'language_tile.dart';
 import 'package:kavaid/l10n/l10n.dart';
 
 /// İlk açılışta uygulamanın tüm özelliklerini, uygulamadan alınmış gerçek
 /// ekran görüntüleri üzerinde numaralı işaretlerle anlatan, yana kaydırmalı
-/// tanıtım. Yalnızca yeni kurulumda bir kez gösterilir.
+/// tanıtım. Yalnızca yeni kurulumda bir kez gösterilir. İlk sayfada uygulama dili ve
+/// sözlük dili seçilir (cihaz diline göre hazır seçili gelir); son sayfada isteğe bağlı
+/// kayıt / giriş vardır.
 class AppIntroScreen extends StatefulWidget {
   final bool isDarkMode;
 
-  const AppIntroScreen({super.key, required this.isDarkMode});
+  /// Verilirse tanıtım açılış ekranının içinde gösterilir ve bitince bu çağrılır;
+  /// verilmezse kendi sayfası olarak açılmıştır ve kapanınca geri gider.
+  final VoidCallback? onDone;
+
+  const AppIntroScreen({super.key, required this.isDarkMode, this.onDone});
+
+  /// Açılış ekranının içindeki tanıtım için sabit anahtar: dil değişince açılış ekranı
+  /// yeniden kurulsa da tanıtım kaldığı sayfada kalır.
+  static final GlobalKey inlineKey = GlobalKey();
 
   static const _aiIntroSeenKey = 'ai_intro_seen_v1';
 
@@ -21,17 +37,27 @@ class AppIntroScreen extends StatefulWidget {
     return prefs.getBool(LanguageService.appIntroPendingKey) == true;
   }
 
-  static Future<void> show(BuildContext context, {required bool isDarkMode}) {
+  /// Tanıtım açık mı. Dil değişince arkadaki ana ekran yeniden kurulur; tanıtım ikinci
+  /// kez açılmasın.
+  static bool _isOpen = false;
+
+  static Future<void> show(BuildContext context, {required bool isDarkMode}) async {
+    if (_isOpen) return;
+    _isOpen = true;
     // Açık bir klavye tanıtımın üstünde kalmasın
     FocusManager.instance.primaryFocus?.unfocus();
-    return Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 280),
-        pageBuilder: (_, _, _) => AppIntroScreen(isDarkMode: isDarkMode),
-        transitionsBuilder: (_, animation, _, child) =>
-            FadeTransition(opacity: animation, child: child),
-      ),
-    );
+    try {
+      await Navigator.of(context).push(
+        PageRouteBuilder<void>(
+          transitionDuration: const Duration(milliseconds: 280),
+          pageBuilder: (_, _, _) => AppIntroScreen(isDarkMode: isDarkMode),
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+        ),
+      );
+    } finally {
+      _isOpen = false;
+    }
   }
 
   @override
@@ -113,7 +139,7 @@ List<_IntroPage> get _introPages => [
       _Callout(l10n.anlamlariVe24SigaCekimi, 12, 1236, 1068, 2120),
     ],
   ),
-  // Kuran sözlüğü ve Öğren yalnız Türkçe arayüzde
+  // Kuran sözlüğü yalnız Türkçe arayüzde
   if (LanguageService().isTurkishUi)
   _IntroPage(
     title: l10n.kurAnSozlugu,
@@ -145,7 +171,8 @@ List<_IntroPage> get _introPages => [
       _Callout(l10n.sozlukKurAnVeEmsile, 24, 466, 1056, 968),
     ],
   ),
-  if (LanguageService().isTurkishUi)
+  // Öğren: anlam dili tr/en/id/ms/ur ise
+  if (LearnLanguage.isEnabled)
   _IntroPage(
     title: l10n.ogren,
     text: l10n.a1DenC1EResimli,
@@ -173,12 +200,52 @@ TextStyle _inter({
   letterSpacing: letterSpacing,
 );
 
+/// İlk sayfanın (dil seçimi) rengi.
+const _languagePageColor = Color(0xFF007AFF);
+
+/// Son sayfanın (kayıt / giriş) rengi.
+const _accountPageColor = Color(0xFF007AFF);
+
+/// Firebase hazır değilse (testler) giriş yapılmamış sayılır.
+bool _isSignedIn() {
+  try {
+    return AuthService().isSignedIn;
+  } catch (_) {
+    return false;
+  }
+}
+
 class _AppIntroScreenState extends State<AppIntroScreen> {
   final PageController _controller = PageController();
   int _index = 0;
   bool _sawAiPage = false;
+  bool _finished = false;
 
-  static final int _aiPageIndex = _introPages.indexWhere((p) => p.isNew);
+  /// Giriş yapılmamışsa sonda kayıt / giriş sayfası (zorunlu değil).
+  late final bool _showAccount = !_isSignedIn();
+
+  /// İlk sayfa dil seçimi; özellik sayfaları ondan sonra, en sonda hesap sayfası.
+  int get _pageCount => _introPages.length + 1 + (_showAccount ? 1 : 0);
+
+  bool _isAccountPage(int i) => _showAccount && i == _pageCount - 1;
+
+  Color _colorAt(int i) {
+    if (i == 0) return _languagePageColor;
+    if (_isAccountPage(i)) return _accountPageColor;
+    return _introPages[i - 1].color;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Seçilen dille metinler ve sayfalar (Kur'an, Öğren) hemen güncellensin
+    LanguageService().addListener(_onLanguageChanged);
+    DictionaryLanguage.current.addListener(_onLanguageChanged);
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void didChangeDependencies() {
@@ -191,11 +258,16 @@ class _AppIntroScreenState extends State<AppIntroScreen> {
 
   @override
   void dispose() {
+    LanguageService().removeListener(_onLanguageChanged);
+    DictionaryLanguage.current.removeListener(_onLanguageChanged);
     _controller.dispose();
     super.dispose();
   }
 
   Future<void> _finish() async {
+    if (_finished) return;
+    _finished = true;
+    LanguageService().markIntroDone();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(LanguageService.appIntroPendingKey, false);
@@ -204,11 +276,20 @@ class _AppIntroScreenState extends State<AppIntroScreen> {
         await prefs.setBool(AppIntroScreen._aiIntroSeenKey, true);
       }
     } catch (_) {}
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    if (widget.onDone != null) {
+      widget.onDone!();
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _openAuth({required bool login}) {
+    EmailAuthSheet.show(context, initialIsLogin: login, onSuccess: _finish);
   }
 
   void _next() {
-    if (_index == _introPages.length - 1) {
+    if (_index == _pageCount - 1) {
       _finish();
       return;
     }
@@ -225,8 +306,10 @@ class _AppIntroScreenState extends State<AppIntroScreen> {
     final text = dark ? Colors.white : const Color(0xFF1C1C1E);
     final muted = dark ? const Color(0xFFB0B0B5) : const Color(0xFF6D6D70);
     final line = dark ? const Color(0xFF3A3A3C) : const Color(0xFFE5E5EA);
-    final page = _introPages[_index];
-    final isLast = _index == _introPages.length - 1;
+    // Dil değişince sayfa sayısı azalabilir
+    if (_index >= _pageCount) _index = _pageCount - 1;
+    final color = _colorAt(_index);
+    final isLast = _index == _pageCount - 1;
 
     return PopScope(
       canPop: false,
@@ -274,23 +357,39 @@ class _AppIntroScreenState extends State<AppIntroScreen> {
               Expanded(
                 child: PageView.builder(
                   controller: _controller,
-                  itemCount: _introPages.length,
+                  itemCount: _pageCount,
                   onPageChanged: (i) => setState(() {
                     _index = i;
-                    if (i == _aiPageIndex) _sawAiPage = true;
+                    if (i > 0 && i <= _introPages.length && _introPages[i - 1].isNew) {
+                      _sawAiPage = true;
+                    }
                   }),
-                  itemBuilder: (context, i) => _IntroPageView(
-                    page: _introPages[i],
-                    dark: dark,
-                    textColor: text,
-                    mutedColor: muted,
-                  ),
+                  itemBuilder: (context, i) => i == 0
+                      ? _LanguagePageView(
+                          dark: dark,
+                          textColor: text,
+                          mutedColor: muted,
+                        )
+                      : _isAccountPage(i)
+                      ? _AccountPageView(
+                          dark: dark,
+                          textColor: text,
+                          mutedColor: muted,
+                          onSignUp: () => _openAuth(login: false),
+                          onSignIn: () => _openAuth(login: true),
+                        )
+                      : _IntroPageView(
+                          page: _introPages[i - 1],
+                          dark: dark,
+                          textColor: text,
+                          mutedColor: muted,
+                        ),
                 ),
               ),
               const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(_introPages.length, (i) {
+                children: List.generate(_pageCount, (i) {
                   final selected = i == _index;
                   return AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
@@ -298,7 +397,7 @@ class _AppIntroScreenState extends State<AppIntroScreen> {
                     height: 7,
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     decoration: BoxDecoration(
-                      color: selected ? page.color : line,
+                      color: selected ? color : line,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   );
@@ -313,7 +412,7 @@ class _AppIntroScreenState extends State<AppIntroScreen> {
                     key: const Key('intro-next'),
                     onPressed: _next,
                     style: FilledButton.styleFrom(
-                      backgroundColor: page.color,
+                      backgroundColor: color,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -333,6 +432,212 @@ class _AppIntroScreenState extends State<AppIntroScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// İlk sayfa: uygulama dili ve sözlük dili. Profildeki satırların aynısı kullanılır.
+class _LanguagePageView extends StatelessWidget {
+  final bool dark;
+  final Color textColor;
+  final Color mutedColor;
+
+  const _LanguagePageView({
+    required this.dark,
+    required this.textColor,
+    required this.mutedColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _PanelPage(
+      color: _languagePageColor,
+      icon: Icons.translate_rounded,
+      title: l10n.introLanguageTitle,
+      text: l10n.introLanguageText,
+      dark: dark,
+      textColor: textColor,
+      mutedColor: mutedColor,
+      children: [
+        LanguageTile(
+          key: const Key('intro-app-language'),
+          isDarkMode: dark,
+          // Sözlük dili burada seçilmediyse yeni arayüz dilini izler
+          onChanged: DictionaryLanguage.followUiLanguage,
+        ),
+        const SizedBox(height: 12),
+        DictionaryLanguageTile(
+          key: const Key('intro-dictionary-language'),
+          isDarkMode: dark,
+        ),
+      ],
+    );
+  }
+}
+
+/// Son sayfa: isteğe bağlı kayıt / giriş. "Başla" ile hesapsız devam edilir.
+class _AccountPageView extends StatelessWidget {
+  final bool dark;
+  final Color textColor;
+  final Color mutedColor;
+  final VoidCallback onSignUp;
+  final VoidCallback onSignIn;
+
+  const _AccountPageView({
+    required this.dark,
+    required this.textColor,
+    required this.mutedColor,
+    required this.onSignUp,
+    required this.onSignIn,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    return _PanelPage(
+      color: _accountPageColor,
+      icon: Icons.person_rounded,
+      title: l10n.introAccountTitle,
+      text: l10n.introAccountText,
+      dark: dark,
+      textColor: textColor,
+      mutedColor: mutedColor,
+      children: [
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: FilledButton(
+            key: const Key('intro-sign-up'),
+            onPressed: onSignUp,
+            style: FilledButton.styleFrom(
+              backgroundColor: _accountPageColor,
+              foregroundColor: Colors.white,
+              shape: shape,
+            ),
+            child: Text(
+              l10n.kayitOl,
+              style: _inter(size: 16, weight: FontWeight.w700, color: Colors.white),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: OutlinedButton(
+            key: const Key('intro-sign-in'),
+            onPressed: onSignIn,
+            style: OutlinedButton.styleFrom(
+              backgroundColor: dark ? const Color(0xFF2C2C2E) : Colors.white,
+              foregroundColor: _accountPageColor,
+              side: const BorderSide(color: _accountPageColor),
+              shape: shape,
+            ),
+            child: Text(
+              l10n.girisYap,
+              style: _inter(size: 16, weight: FontWeight.w700, color: _accountPageColor),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Ekran görüntüsü yerine renkli panelde simge ve seçenekler gösteren sayfa; başlık ve
+/// açıklama diğer sayfalardaki yerinde durur.
+class _PanelPage extends StatelessWidget {
+  final Color color;
+  final IconData icon;
+  final String title;
+  final String text;
+  final bool dark;
+  final Color textColor;
+  final Color mutedColor;
+  final List<Widget> children;
+
+  const _PanelPage({
+    required this.color,
+    required this.icon,
+    required this.title,
+    required this.text,
+    required this.dark,
+    required this.textColor,
+    required this.mutedColor,
+    required this.children,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        children: [
+          const SizedBox(height: 8),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: ColoredBox(
+                color: color.withValues(alpha: dark ? 0.18 : 0.1),
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 76,
+                          height: 76,
+                          decoration: BoxDecoration(
+                            color: color,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(icon, color: Colors.white, size: 38),
+                        ),
+                        const SizedBox(height: 28),
+                        ...children,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Diğer sayfalarla aynı yükseklik: başlık kaydırırken zıplamaz
+          SizedBox(
+            height: 148,
+            child: SingleChildScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              child: Column(
+                children: [
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: _inter(
+                      size: 23,
+                      weight: FontWeight.w800,
+                      color: textColor,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    text,
+                    textAlign: TextAlign.center,
+                    style: _inter(
+                      size: 14.5,
+                      weight: FontWeight.w500,
+                      color: mutedColor,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

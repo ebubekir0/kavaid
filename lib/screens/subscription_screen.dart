@@ -2,22 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_flutter/purchases_flutter.dart' show Purchases;
 import 'package:url_launcher/url_launcher.dart';
 import '../services/auth_service.dart';
+import '../services/creator_code_service.dart';
 import '../services/purchase_manager.dart';
+import '../services/learn_language.dart';
+import '../widgets/code_entry_sheet.dart';
 import 'package:kavaid/l10n/l10n.dart';
 import 'package:kavaid/services/language_service.dart';
 
 class SubscriptionScreen extends StatefulWidget {
-  const SubscriptionScreen({super.key});
+  /// Üretici kodu yeni uygulandı ve kullanıcı "1 ay ücretsiz başla"ya dokundu
+  /// (ör. profildeki kod alanından): ekran açılınca ücretsiz ay satın alması başlar.
+  final bool startFreeMonth;
+
+  const SubscriptionScreen({super.key, this.startFreeMonth = false});
 
   @override
   State<SubscriptionScreen> createState() => _SubscriptionScreenState();
 }
 
-class _SubscriptionScreenState extends State<SubscriptionScreen> {
+class _SubscriptionScreenState extends State<SubscriptionScreen>
+    with WidgetsBindingObserver {
   bool _isLoading = false;
   String _selectedPlan = 'monthly';
+
+  /// iOS'ta Apple'ın kod sayfasına gidildi; uygulamaya dönünce satın alma tazelenir.
+  bool _awaitingAppleRedeem = false;
+  final CreatorCodeService _creator = CreatorCodeService();
 
   static const String _privacyPolicyUrl = 'https://kavaid.app/privacy';
   static const String _appleTermsUrl =
@@ -37,13 +50,89 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final pm = Provider.of<PurchaseManager>(context, listen: false);
     pm.addListener(_onPurchaseUpdate);
     pm.fetchProducts();
+    WidgetsBinding.instance.addObserver(this);
+    _creator.addListener(_onCreatorUpdate);
+    _creator.load();
+    if (widget.startFreeMonth) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startFreeMonthIfPossible());
+    }
   }
 
   @override
   void dispose() {
     final pm = Provider.of<PurchaseManager>(context, listen: false);
     pm.removeListener(_onPurchaseUpdate);
+    WidgetsBinding.instance.removeObserver(this);
+    _creator.removeListener(_onCreatorUpdate);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _awaitingAppleRedeem) {
+      _awaitingAppleRedeem = false;
+      Provider.of<PurchaseManager>(context, listen: false).refreshAfterExternalPurchase();
+    }
+  }
+
+  void _onCreatorUpdate() {
+    if (!mounted) return;
+    setState(() {
+      if (_creator.hasCode) _selectedPlan = 'monthly';
+    });
+  }
+
+  /// Üretici kodu aktif ve bu platformda ücretsiz ay verilebiliyor mu?
+  /// iOS: Apple teklif koduyla her zaman. Android: Play'deki `creator` teklifi
+  /// mağazadan geldiyse (gelmediyse normal fiyat gösterilir, yanıltıcı olmasın).
+  bool _creatorFreeMonth(PurchaseManager pm) =>
+      _creator.hasCode && (_isApplePlatform || pm.creatorMonthlyOption() != null);
+
+  /// Ortak kod penceresi (lib/widgets/code_entry_sheet.dart). Üretici kodu uygulanıp
+  /// "1 ay ücretsiz başla" seçilirse satın alma hemen başlar.
+  Future<void> _openCodeSheet() async {
+    final outcome = await showCodeEntrySheet(context);
+    if (!mounted) return;
+    if (outcome == CodeEntryOutcome.creatorSubscribe) await _startFreeMonthIfPossible();
+  }
+
+  /// Aylık planı seçer; ücretsiz ay bu platformda gerçekten verilebiliyorsa satın
+  /// almayı başlatır. Verilemiyorsa (ör. Play teklifi gelmedi) yalnız ekranı
+  /// gösterir: kullanıcı ücretsiz sanıp normal fiyatla abone olmasın.
+  Future<void> _startFreeMonthIfPossible() async {
+    final pm = Provider.of<PurchaseManager>(context, listen: false);
+    await _creator.load();
+    if (pm.getPrice('monthly').isEmpty) await pm.fetchProducts();
+    if (!mounted) return;
+    setState(() => _selectedPlan = 'monthly');
+    if (_creator.code != null && _creatorFreeMonth(pm) && !pm.isPremium) {
+      await _handlePurchase();
+    }
+  }
+
+  /// iOS: ücretsiz ay Apple'ın teklif kodu sayfasında kullanılır (kod hazır yazılı).
+  Future<void> _redeemOnApple(String code) async {
+    _awaitingAppleRedeem = true;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.kodAppleSayfasi), duration: const Duration(seconds: 3)),
+    );
+    final opened = await launchUrl(
+      CreatorCodeService.appleRedeemUri(code),
+      mode: LaunchMode.externalApplication,
+    ).catchError((_) => false);
+    if (!opened) {
+      // Yedek: Apple'ın uygulama içi kod sayfası (kodu kullanıcı yazar; kod ekranda yazılı).
+      try {
+        await Purchases.presentCodeRedemptionSheet();
+      } catch (e) {
+        _awaitingAppleRedeem = false;
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.baglantiAcilamadiE(e))),
+          );
+        }
+      }
+    }
   }
 
   void _onPurchaseUpdate() {
@@ -106,7 +195,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       if (pm.getPrice('monthly').isEmpty && pm.getPrice('yearly').isEmpty) {
         await pm.fetchProducts();
       }
-      if (_selectedPlan == 'monthly') {
+      final creatorCode = _creator.code;
+      if (_selectedPlan == 'monthly' && creatorCode != null && _creatorFreeMonth(pm)) {
+        // Üretici kodu: aylık planda 1 ay ücretsiz.
+        if (_isApplePlatform) {
+          await _redeemOnApple(creatorCode);
+        } else {
+          await pm.buyMonthlyWithCreatorOffer();
+        }
+      } else if (_selectedPlan == 'monthly') {
         await pm.buyPremiumMonthly();
       } else {
         await pm.buyPremiumYearly();
@@ -167,6 +264,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final buttonPriceText = _selectedPlan == 'monthly'
         ? (rawMonthly.isNotEmpty ? " ($rawMonthly)" : "")
         : (rawYearly.isNotEmpty ? " ($rawYearly)" : "");
+
+    // Üretici kodu: aylık planda 1 ay ücretsiz.
+    final creatorCode = _creator.code;
+    final freeMonth = _creatorFreeMonth(pm);
+    final freeMonthSelected = freeMonth && _selectedPlan == 'monthly';
 
     return Scaffold(
       body: Container(
@@ -234,7 +336,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           const SizedBox(height: 8),
                           _buildBullet(l10n.m5500Fiilin24Siga),
                           const SizedBox(height: 8),
-                          if (LanguageService().isTurkishUi) _buildBullet(l10n.ogrenKismindakiTumMateryallereErisim),
+                          if (LearnLanguage.isEnabled) _buildBullet(l10n.ogrenKismindakiTumMateryallereErisim),
                           const SizedBox(height: 8),
                           if (LanguageService().isTurkishUi) _buildBullet(l10n.kuranSozluguneSinirsizErisim),
                           const SizedBox(height: 8),
@@ -244,13 +346,22 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
 
                           const SizedBox(height: 24),
 
+                          // Kod alanı: "Kod gir" düğmesi ya da aktif kod satırı.
+                          // Zaten Premium olan hesapta gösterilmez.
+                          if (!pm.isPremium) ...[
+                            _buildCodeArea(creatorCode, freeMonth),
+                            const SizedBox(height: 14),
+                          ],
+
                           // 2. PLANLAR (Aylık ve Yıllık)
                           _buildPlanTile(
                             id: 'monthly',
                             title: l10n.aylikAbonelik,
-                            subtitleText: l10n.m1AyBoyuncaSinirsizErisim,
+                            subtitleText: freeMonth
+                                ? l10n.birAyUcretsizSonraP1(monthlyPrice)
+                                : l10n.m1AyBoyuncaSinirsizErisim,
                             price: monthlyPrice,
-                            badge: null,
+                            badge: freeMonth ? l10n.birAyUcretsiz : null,
                           ),
                           const SizedBox(height: 12),
                           _buildPlanTile(
@@ -265,7 +376,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             badge: yearlyDiscount == null ? null : l10n.yearlydiscountIndirim(yearlyDiscount),
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 16),
 
                           // 3. SATIN ALMA BUTONU
                           SizedBox(
@@ -287,9 +398,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                       child: CircularProgressIndicator(color: gradientStart, strokeWidth: 2.5),
                                     )
                                   : Text(
-                                      _selectedPlan == 'monthly'
-                                          ? l10n.aylikAboneOlButtonpricetext(buttonPriceText)
-                                          : l10n.yillikAboneOlButtonpricetext(buttonPriceText),
+                                      freeMonthSelected
+                                          ? l10n.birAyUcretsizBasla
+                                          : _selectedPlan == 'monthly'
+                                              ? l10n.aylikAboneOlButtonpricetext(buttonPriceText)
+                                              : l10n.yillikAboneOlButtonpricetext(buttonPriceText),
                                       style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.bold),
                                     ),
                             ),
@@ -301,6 +414,19 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           // Platform metni AYRI: Android'de Apple ID / App Store
                           // yazısı çıkması yanlış bilgi ve Google Play politikası
                           // ihlaliydi.
+                          if (freeMonthSelected) ...[
+                            Text(
+                              l10n.ucretsizAyYenilemeP1(monthlyPrice),
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.outfit(
+                                fontSize: 12,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                height: 1.35,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
                           Text(
                             _isApplePlatform
                                 ? l10n.odemeAppleIdHesabinizdanTahsil
@@ -384,6 +510,53 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Premium ekranındaki kod alanı. Kod yoksa planların üstünde çerçeveli "Kod gir"
+  /// düğmesi, varsa yeşil "kod aktif" satırı.
+  Widget _buildCodeArea(String? creatorCode, bool freeMonth) {
+    if (creatorCode != null) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFF81C784).withValues(alpha: 0.6)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                freeMonth
+                    ? '${l10n.kodAktifP1(creatorCode)} · ${l10n.birAyUcretsiz}'
+                    : l10n.kodAktifP1(creatorCode),
+                style: GoogleFonts.outfit(fontSize: 14.5, color: Colors.white, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Center(
+      child: OutlinedButton.icon(
+        key: const ValueKey('subscription-code-tile'),
+        onPressed: _isLoading ? null : _openCodeSheet,
+        icon: const Icon(Icons.card_giftcard_rounded, size: 18),
+        label: Text(
+          l10n.kodunVarMi,
+          style: GoogleFonts.outfit(fontSize: 14.5, fontWeight: FontWeight.w600),
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.white,
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         ),
       ),
     );

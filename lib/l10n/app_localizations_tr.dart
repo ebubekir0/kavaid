@@ -9,6 +9,20 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get introAccountTitle => 'Hesap oluştur';
+
+  @override
+  String get introAccountText =>
+      'Zorunlu değil. Kaydettiğin kelimeler hesabında saklanır, telefon değişse de kaybolmaz. İstersen sonra Profil\'den de yapabilirsin.';
+
+  @override
+  String get introLanguageTitle => 'Dillerini seç';
+
+  @override
+  String get introLanguageText =>
+      'Menüler uygulama dilinde, kelime anlamları sözlük dilinde görünür. İkisini de sonra Profil\'den değiştirebilirsin.';
+
+  @override
   String get kavaidSozluk => 'Kavaid Sözlük';
 
   @override
@@ -1575,4 +1589,119 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get kacYildizVerirsin => 'Kaç yıldız verirsin?';
+
+  @override
+  String get kodunVarMi => 'Kod gir';
+
+  @override
+  String get kodGirBaslik => 'Kodu yaz';
+
+  @override
+  String get kodGirAciklama =>
+      'Bir içerik üreticisinden aldığın kodu yaz. Aylık planda 1 ay ücretsiz kazanırsın.';
+
+  @override
+  String get kodUygula => 'Uygula';
+
+  @override
+  String kodAktifP1(String code) {
+    return '$code kodu aktif';
+  }
+
+  @override
+  String get birAyUcretsiz => '1 ay ücretsiz';
+
+  @override
+  String birAyUcretsizSonraP1(String price) {
+    return '1 ay ücretsiz, sonra $price/ay';
+  }
+
+  @override
+  String get birAyUcretsizBasla => '1 ay ücretsiz başla';
+
+  @override
+  String ucretsizAyYenilemeP1(String price) {
+    return '1 ay ücretsiz, sonra $price/ay. Ücretsiz ay bitmeden mağaza hesabından iptal etmezsen abonelik kendiliğinden yenilenir.';
+  }
+
+  @override
+  String kodUygulandiP1(String code) {
+    return '$code kodu uygulandı: aylık planda 1 ay ücretsiz.';
+  }
+
+  @override
+  String get kodGecersiz => 'Bu kod geçerli değil.';
+
+  @override
+  String kodZatenVarP1(String code) {
+    return 'Hesabında zaten bir kod var: $code';
+  }
+
+  @override
+  String get kodYeniAbonelere =>
+      'Bu kod yalnız ilk kez abone olanlar için geçerli.';
+
+  @override
+  String get kodAgHatasi =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get kodAppleSayfasi =>
+      'Apple’ın kod sayfası açılıyor. Kod hazır yazılı, “Kullan”a dokun.';
+
+  @override
+  String get kodGirAltBaslik => 'Kodunu gir, ilk ay ücretsiz';
+
+  @override
+  String get kodUygulandiBaslik => 'Kodun uygulandı!';
+
+  @override
+  String get learnPurchased => 'Satın Aldıklarım';
+
+  @override
+  String get learnGoPremiumBadge => 'PREMIUM\'A GEÇ';
+
+  @override
+  String get learnContent => 'İçerik';
+
+  @override
+  String learnWordCount(int count) {
+    return '$count Kelime';
+  }
+
+  @override
+  String get learnStartReading => 'Okumaya Başla';
+
+  @override
+  String get learnLoginFirst => 'Önce kayıt olup giriş yapmalısınız.';
+
+  @override
+  String get learnPremiumContent => 'Premium İçerik';
+
+  @override
+  String get learnPremiumContentDesc =>
+      'Bu içeriğe erişmek için Premium aboneliğe geçmelisiniz.';
+
+  @override
+  String get learnBackToFree => 'Ücretsiz İçeriklere Dön';
+
+  @override
+  String get learnLoadError => 'İçerik yüklenirken bir sorun oluştu.';
+
+  @override
+  String get learnViewSettings => 'Görünüm Ayarları';
+
+  @override
+  String get learnFontSize => 'Yazı Boyutu';
+
+  @override
+  String get learnShowHarakat => 'Harekeleri Göster';
+
+  @override
+  String learnReadingSpeed(String speed) {
+    return 'Okuma Hızı: ${speed}x';
+  }
+
+  @override
+  String get learnPreparing => 'Kitap içeriği hazırlanıyor...';
 }

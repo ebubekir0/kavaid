@@ -52,6 +52,13 @@ class LanguageService extends ChangeNotifier {
   Locale get currentLocale => _currentLocale;
   bool get isFirstLaunch => _isFirstLaunch;
 
+  bool _introPending = false;
+
+  /// Tanıtım ekranı gösterilecek mi (açılışta okunur). true ise açılış ekranı ana sayfa
+  /// yerine doğrudan tanıtımı gösterir; tanıtım kapanınca false olur.
+  bool get introPending => _introPending;
+  void markIntroDone() => _introPending = false;
+
   /// Arayüz dili (menü, buton, mesaj). Anlam dili ayrıdır (EmbeddedWords.meaningLang).
   Locale get uiLocale => _currentLocale;
 
@@ -107,6 +114,8 @@ class LanguageService extends ChangeNotifier {
       await prefs.setBool(appIntroPendingKey, true);
       _isFirstLaunch = false;
     }
+    // Tanıtım yarıda bırakıldıysa bir sonraki açılışta da gösterilir
+    _introPending = prefs.getBool(appIntroPendingKey) ?? false;
 
     notifyListeners();
   }

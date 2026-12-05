@@ -100,7 +100,8 @@ class DictionaryLanguageTile extends StatelessWidget {
                 trailing: code == current ? const Icon(Icons.check_rounded, color: Color(0xFF007AFF)) : null,
                 onTap: () {
                   Navigator.of(sheetContext).pop();
-                  if (code != current) DictionaryLanguage.change(code);
+                  // Aynı dil seçilse de "kullanıcı seçti" olarak kaydedilir
+                  DictionaryLanguage.change(code);
                 },
               ),
           ],

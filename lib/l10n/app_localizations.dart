@@ -118,6 +118,30 @@ abstract class AppLocalizations {
     Locale('uz'),
   ];
 
+  /// No description provided for @introAccountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap oluştur'**
+  String get introAccountTitle;
+
+  /// No description provided for @introAccountText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zorunlu değil. Kaydettiğin kelimeler hesabında saklanır, telefon değişse de kaybolmaz. İstersen sonra Profil\'den de yapabilirsin.'**
+  String get introAccountText;
+
+  /// Tanıtım ekranının ilk sayfası: dil seçimi başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Dillerini seç'**
+  String get introLanguageTitle;
+
+  /// No description provided for @introLanguageText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüler uygulama dilinde, kelime anlamları sözlük dilinde görünür. İkisini de sonra Profil\'den değiştirebilirsin.'**
+  String get introLanguageText;
+
   /// lib/main.dart:125
   ///
   /// In tr, this message translates to:
@@ -2997,6 +3021,198 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kaç yıldız verirsin?'**
   String get kacYildizVerirsin;
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod gir'**
+  String get kodunVarMi;
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu yaz'**
+  String get kodGirBaslik;
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir içerik üreticisinden aldığın kodu yaz. Aylık planda 1 ay ücretsiz kazanırsın.'**
+  String get kodGirAciklama;
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygula'**
+  String get kodUygula;
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'{code} kodu aktif'**
+  String kodAktifP1(String code);
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'1 ay ücretsiz'**
+  String get birAyUcretsiz;
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'1 ay ücretsiz, sonra {price}/ay'**
+  String birAyUcretsizSonraP1(String price);
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'1 ay ücretsiz başla'**
+  String get birAyUcretsizBasla;
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'1 ay ücretsiz, sonra {price}/ay. Ücretsiz ay bitmeden mağaza hesabından iptal etmezsen abonelik kendiliğinden yenilenir.'**
+  String ucretsizAyYenilemeP1(String price);
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'{code} kodu uygulandı: aylık planda 1 ay ücretsiz.'**
+  String kodUygulandiP1(String code);
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kod geçerli değil.'**
+  String get kodGecersiz;
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabında zaten bir kod var: {code}'**
+  String kodZatenVarP1(String code);
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kod yalnız ilk kez abone olanlar için geçerli.'**
+  String get kodYeniAbonelere;
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'**
+  String get kodAgHatasi;
+
+  /// Üretici kodu (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Apple’ın kod sayfası açılıyor. Kod hazır yazılı, “Kullan”a dokun.'**
+  String get kodAppleSayfasi;
+
+  /// Kod alanı (lib/widgets/code_entry_sheet.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodunu gir, ilk ay ücretsiz'**
+  String get kodGirAltBaslik;
+
+  /// Kod alanı (lib/widgets/code_entry_sheet.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodun uygulandı!'**
+  String get kodUygulandiBaslik;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın Aldıklarım'**
+  String get learnPurchased;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'PREMIUM\'A GEÇ'**
+  String get learnGoPremiumBadge;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'İçerik'**
+  String get learnContent;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Kelime'**
+  String learnWordCount(int count);
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Okumaya Başla'**
+  String get learnStartReading;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce kayıt olup giriş yapmalısınız.'**
+  String get learnLoginFirst;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Premium İçerik'**
+  String get learnPremiumContent;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu içeriğe erişmek için Premium aboneliğe geçmelisiniz.'**
+  String get learnPremiumContentDesc;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz İçeriklere Dön'**
+  String get learnBackToFree;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'İçerik yüklenirken bir sorun oluştu.'**
+  String get learnLoadError;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünüm Ayarları'**
+  String get learnViewSettings;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazı Boyutu'**
+  String get learnFontSize;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Harekeleri Göster'**
+  String get learnShowHarakat;
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Okuma Hızı: {speed}x'**
+  String learnReadingSpeed(String speed);
+
+  /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kitap içeriği hazırlanıyor...'**
+  String get learnPreparing;
 }
 
 class _AppLocalizationsDelegate

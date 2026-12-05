@@ -1,5 +1,12 @@
 {
   "@@locale": "tr",
+  "introAccountTitle": "Hesap oluştur",
+  "introAccountText": "Zorunlu değil. Kaydettiğin kelimeler hesabında saklanır, telefon değişse de kaybolmaz. İstersen sonra Profil'den de yapabilirsin.",
+  "introLanguageTitle": "Dillerini seç",
+  "introLanguageText": "Menüler uygulama dilinde, kelime anlamları sözlük dilinde görünür. İkisini de sonra Profil'den değiştirebilirsin.",
+  "@introLanguageTitle": {
+    "description": "Tanıtım ekranının ilk sayfası: dil seçimi başlığı"
+  },
   "kavaidSozluk": "Kavaid Sözlük",
   "@kavaidSozluk": {
     "description": "lib/main.dart:125"
@@ -2000,5 +2007,128 @@
   },
   "puanGonder": "Gönder",
   "simdiDegil": "Şimdi değil",
-  "kacYildizVerirsin": "Kaç yıldız verirsin?"
+  "kacYildizVerirsin": "Kaç yıldız verirsin?",
+  "kodunVarMi": "Kod gir",
+  "@kodunVarMi": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
+  },
+  "kodGirBaslik": "Kodu yaz",
+  "@kodGirBaslik": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
+  },
+  "kodGirAciklama": "Bir içerik üreticisinden aldığın kodu yaz. Aylık planda 1 ay ücretsiz kazanırsın.",
+  "@kodGirAciklama": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
+  },
+  "kodUygula": "Uygula",
+  "@kodUygula": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
+  },
+  "kodAktifP1": "{code} kodu aktif",
+  "@kodAktifP1": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "birAyUcretsiz": "1 ay ücretsiz",
+  "@birAyUcretsiz": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
+  },
+  "birAyUcretsizSonraP1": "1 ay ücretsiz, sonra {price}/ay",
+  "@birAyUcretsizSonraP1": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "birAyUcretsizBasla": "1 ay ücretsiz başla",
+  "@birAyUcretsizBasla": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
+  },
+  "ucretsizAyYenilemeP1": "1 ay ücretsiz, sonra {price}/ay. Ücretsiz ay bitmeden mağaza hesabından iptal etmezsen abonelik kendiliğinden yenilenir.",
+  "@ucretsizAyYenilemeP1": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "kodUygulandiP1": "{code} kodu uygulandı: aylık planda 1 ay ücretsiz.",
+  "@kodUygulandiP1": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "kodGecersiz": "Bu kod geçerli değil.",
+  "@kodGecersiz": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
+  },
+  "kodZatenVarP1": "Hesabında zaten bir kod var: {code}",
+  "@kodZatenVarP1": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "kodYeniAbonelere": "Bu kod yalnız ilk kez abone olanlar için geçerli.",
+  "@kodYeniAbonelere": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
+  },
+  "kodAgHatasi": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
+  "@kodAgHatasi": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
+  },
+  "kodAppleSayfasi": "Apple’ın kod sayfası açılıyor. Kod hazır yazılı, “Kullan”a dokun.",
+  "@kodAppleSayfasi": {
+    "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
+  },
+  "kodGirAltBaslik": "Kodunu gir, ilk ay ücretsiz",
+  "@kodGirAltBaslik": {
+    "description": "Kod alanı (lib/widgets/code_entry_sheet.dart)"
+  },
+  "kodUygulandiBaslik": "Kodun uygulandı!",
+  "@kodUygulandiBaslik": {
+    "description": "Kod alanı (lib/widgets/code_entry_sheet.dart)"
+  },
+  "learnPurchased": "Satın Aldıklarım",
+  "@learnPurchased": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnGoPremiumBadge": "PREMIUM'A GEÇ",
+  "@learnGoPremiumBadge": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnContent": "İçerik",
+  "@learnContent": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnWordCount": "{count} Kelime",
+  "@learnWordCount": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)", "placeholders": {"count": {"type": "int"}}},
+  "learnStartReading": "Okumaya Başla",
+  "@learnStartReading": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnLoginFirst": "Önce kayıt olup giriş yapmalısınız.",
+  "@learnLoginFirst": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnPremiumContent": "Premium İçerik",
+  "@learnPremiumContent": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnPremiumContentDesc": "Bu içeriğe erişmek için Premium aboneliğe geçmelisiniz.",
+  "@learnPremiumContentDesc": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnBackToFree": "Ücretsiz İçeriklere Dön",
+  "@learnBackToFree": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnLoadError": "İçerik yüklenirken bir sorun oluştu.",
+  "@learnLoadError": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnViewSettings": "Görünüm Ayarları",
+  "@learnViewSettings": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnFontSize": "Yazı Boyutu",
+  "@learnFontSize": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnShowHarakat": "Harekeleri Göster",
+  "@learnShowHarakat": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnReadingSpeed": "Okuma Hızı: {speed}x",
+  "@learnReadingSpeed": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)", "placeholders": {"speed": {"type": "String"}}},
+  "learnPreparing": "Kitap içeriği hazırlanıyor...",
+  "@learnPreparing": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"}
 }

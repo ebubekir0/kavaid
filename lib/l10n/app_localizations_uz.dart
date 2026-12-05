@@ -9,6 +9,20 @@ class AppLocalizationsUz extends AppLocalizations {
   AppLocalizationsUz([String locale = 'uz']) : super(locale);
 
   @override
+  String get introAccountTitle => 'Hisob yarat';
+
+  @override
+  String get introAccountText =>
+      'Majburiy emas. Saqlagan so‘zlaring hisobingda turadi, telefon almashsa ham yo‘qolmaydi. Xohlasang keyin Profildan ham qilishing mumkin.';
+
+  @override
+  String get introLanguageTitle => 'Tillaringni tanla';
+
+  @override
+  String get introLanguageText =>
+      'Menyular ilova tilida, so‘z ma’nolari lug‘at tilida ko‘rinadi. Ikkalasini keyin Profildan o‘zgartirishing mumkin.';
+
+  @override
   String get kavaidSozluk => 'Kavaid Lug\'ati';
 
   @override
@@ -1601,4 +1615,119 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get kacYildizVerirsin => 'Necha yulduz berasiz?';
+
+  @override
+  String get kodunVarMi => 'Kodni kiritish';
+
+  @override
+  String get kodGirBaslik => 'Kodni kiriting';
+
+  @override
+  String get kodGirAciklama =>
+      'Kontent muallifidan olgan kodingizni kiriting va oylik tarifda 1 oy bepul oling.';
+
+  @override
+  String get kodUygula => 'Qo‘llash';
+
+  @override
+  String kodAktifP1(String code) {
+    return '$code kodi faol';
+  }
+
+  @override
+  String get birAyUcretsiz => '1 oy bepul';
+
+  @override
+  String birAyUcretsizSonraP1(String price) {
+    return '1 oy bepul, keyin oyiga $price';
+  }
+
+  @override
+  String get birAyUcretsizBasla => '1 oy bepul boshlash';
+
+  @override
+  String ucretsizAyYenilemeP1(String price) {
+    return '1 oy bepul, keyin oyiga $price. Bepul oy tugashidan oldin do‘kon hisobingizda bekor qilmasangiz, obuna avtomatik yangilanadi.';
+  }
+
+  @override
+  String kodUygulandiP1(String code) {
+    return '$code kodi qo‘llandi: oylik tarifda 1 oy bepul.';
+  }
+
+  @override
+  String get kodGecersiz => 'Bu kod yaroqsiz.';
+
+  @override
+  String kodZatenVarP1(String code) {
+    return 'Hisobingizda allaqachon kod bor: $code';
+  }
+
+  @override
+  String get kodYeniAbonelere =>
+      'Bu kod faqat birinchi marta obuna bo‘layotganlar uchun.';
+
+  @override
+  String get kodAgHatasi =>
+      'Ulanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.';
+
+  @override
+  String get kodAppleSayfasi =>
+      'Apple kod sahifasi ochilmoqda. Kod yozilgan, “Redeem” tugmasini bosing.';
+
+  @override
+  String get kodGirAltBaslik => 'Kodni kiriting, birinchi oy bepul';
+
+  @override
+  String get kodUygulandiBaslik => 'Kod qoʻllandi!';
+
+  @override
+  String get learnPurchased => 'Xaridlarim';
+
+  @override
+  String get learnGoPremiumBadge => 'PREMIUMGA O‘TISH';
+
+  @override
+  String get learnContent => 'Mazmuni';
+
+  @override
+  String learnWordCount(int count) {
+    return '$count so‘z';
+  }
+
+  @override
+  String get learnStartReading => 'O‘qishni boshlash';
+
+  @override
+  String get learnLoginFirst => 'Avval ro‘yxatdan o‘tib, tizimga kiring.';
+
+  @override
+  String get learnPremiumContent => 'Premium kontent';
+
+  @override
+  String get learnPremiumContentDesc =>
+      'Bu kontentga kirish uchun Premiumga o‘ting.';
+
+  @override
+  String get learnBackToFree => 'Bepul kontentga qaytish';
+
+  @override
+  String get learnLoadError => 'Kontentni yuklashda muammo yuz berdi.';
+
+  @override
+  String get learnViewSettings => 'Ko‘rinish sozlamalari';
+
+  @override
+  String get learnFontSize => 'Shrift o‘lchami';
+
+  @override
+  String get learnShowHarakat => 'Harakatlarni ko‘rsatish';
+
+  @override
+  String learnReadingSpeed(String speed) {
+    return 'O‘qish tezligi: ${speed}x';
+  }
+
+  @override
+  String get learnPreparing => 'Kitob tayyorlanmoqda...';
 }

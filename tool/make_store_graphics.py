@@ -1,13 +1,17 @@
 """Google Play mağaza görsellerini üretir (özellik grafiği + telefon ekran görüntüleri).
 
-Kullanım (proje kökünde):  python tool/make_store_graphics.py <çıktı klasörü>
+Kullanım (proje kökünde):  python tool/make_store_graphics.py <çıktı klasörü> [dil ...]
 
-Ekranlar uygulamanın gerçek ekran görüntüleridir (assets/intro/*.webp); bu betik
-yalnızca başlık, zemin ve telefon çerçevesi ekler. Çıktı:
-  <klasör>/<dil>/01.png ... 08.png   1080x1920 telefon ekran görüntüleri
+Ekranlar uygulamanın gerçek ekran görüntüleridir; bu betik yalnızca başlık, zemin ve
+telefon çerçevesi ekler. Türkçe ekranlar assets/intro/*.webp, diğer diller o dilin
+arayüzü ve sözlüğüyle çekilmiş store_listing/screens/<dil>/*.png dosyalarıdır.
+Çıktı:
+  <klasör>/<dil>/01.png ...          1080x1920 telefon ekran görüntüleri
+  <klasör>/ios/<dil>/01.png ...      1206x2622 App Store ekran görüntüleri
   <klasör>/<dil>/feature.png         1024x500 özellik grafiği
   <klasör>/icon_512.png              512x512 uygulama simgesi
-Diller: tr (Arapça–Türkçe), en (Arapça–İngilizce), ar (Arapça–Arapça).
+Diller: tr, en, ar, id, ms, ur ve pk (Pakistan girişi: İngilizce arayüz, Urduca sözlük).
+Kur'an sözlüğü ve hikâyeler yalnız Türkçede olduğu için yalnız Türkçe görsellerde var.
 
 Arapça yazı için Pillow'da raqm yoktur; harfler bu dosyadaki küçük şekillendirici
 ile (Unicode sunum biçimleri + sağdan sola sıralama) çizilir. Windows'taki Segoe UI
@@ -23,77 +27,110 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'store_out'
 INTRO = 'assets/intro'
+SHOTS = 'store_listing/screens'
+RTL = {'ar', 'ur'}
 INTER = 'assets/fonts/Inter-VariableFont_opsz,wght.ttf'
 WIN_FONTS = 'C:/Windows/Fonts/'
 
 W, H = 1080, 1920
 
-# Her ekran: (görsel, zemin üst renk, zemin alt renk, {dil: (başlık satırları, alt metin)})
+# Türkçe ekranlar (assets/intro): (görsel, zemin üst renk, zemin alt renk, {dil: (başlık satırları, alt metin)})
 SLIDES = [
     ('dictionary', (10, 96, 220), (0, 132, 255), {
         'tr': (['Arapça ↔ Türkçe', 'anında bul'], 'Yaklaşık 55.000 kelime, harekeli ve kök bilgisiyle'),
-        'en': (['Arabic ↔ English', 'in an instant'], 'Nearly 55,000 words with vowels and roots'),
-        'ar': (['قاموس عربي عربي', 'ابحث في لحظة'], 'نحو 55,000 كلمة مشكولة مع الجذر والمعنى'),
     }),
     ('verb', (8, 84, 200), (30, 144, 255), {
         'tr': (['Fiil çekimleri ve', 'örnek cümleler'], 'Mazi, müzari, mastar ve emir tek kartta'),
-        'en': (['Verb forms and', 'example sentences'], 'Past, present, verbal noun and imperative on one card'),
-        'ar': (['تصريف الأفعال', 'وجمل تمثيلية'], 'الماضي والمضارع والمصدر والأمر في بطاقة واحدة'),
     }),
     ('emsile', (40, 62, 104), (74, 104, 160), {
         'tr': (['24 kalıpta', 'Emsile çekimi'], '5.500\'den fazla fiil, sığa sığa incele'),
-        'en': (['Emsile in', '24 patterns'], 'Over 5,500 verbs, form by form'),
-        'ar': (['الأمثلة المختلفة', 'في 24 صيغة'], 'أكثر من 5,500 فعل، صيغة بعد صيغة'),
     }),
     ('quran', (40, 71, 32), (84, 120, 62), {
         'tr': (['Kur\'an sözlüğü'], 'Kelimenin ayetlerdeki anlamları ve örnek ayetler'),
-        'en': (['Quran dictionary'], 'Word meanings in the verses, with example verses'),
-        'ar': (['قاموس القرآن'], 'معاني الكلمة في الآيات مع آيات تمثيلية'),
     }),
     ('ai', (0, 110, 235), (88, 86, 214), {
         'tr': (['Yapay zekâ', 'asistanı'], 'Kelime hakkında sor, kısa ve net cevap al'),
-        'en': (['Smart', 'assistant'], 'Ask about a word with AI and get a short, clear answer'),
-        'ar': (['المساعد', 'الذكي'], 'اسأل عن أي كلمة واحصل على إجابة قصيرة وواضحة'),
     }),
     ('translate', (0, 120, 220), (0, 160, 200), {
         'tr': (['Çeviri ve 18', 'Arapça lehçe'], 'Türkçe ve 11 dil ile, okunuş destekli'),
-        'en': (['Translate with 18', 'Arabic dialects'], 'Plus English and 11 other languages, with pronunciation'),
-        'ar': (['ترجمة من 18', 'لهجة عربية'], 'وإلى الإنجليزية والتركية و10 لغات أخرى، مع النطق'),
     }),
     ('lists', (10, 96, 220), (0, 132, 255), {
         'tr': (['Kendi kelime', 'listelerin'], 'Kaydet, kartlarla çalış, listeni düzenle'),
-        'en': (['Your own word', 'lists'], 'Save words, review with cards, organize your lists'),
-        'ar': (['قوائمك', 'الخاصة'], 'احفظ الكلمات وراجعها بالبطاقات وأدر قوائمك'),
     }),
     ('learn', (112, 78, 36), (168, 122, 66), {
         'tr': (['Arapça hikâyeler'], 'Oku, dinle, kelimeye dokunup anlamını gör'),
-        'en': (['Arabic stories'], 'Read, listen, tap a word to see its meaning'),
-        'ar': (['قصص عربية'], 'اقرأ واستمع، وانقر على الكلمة لترى معناها'),
+    }),
+]
+
+# Diğer diller (store_listing/screens/<dil>/<görsel>.png). Bir dilin ekranı yoksa o slayt atlanır.
+LOCAL_SLIDES = [
+    ('search', (10, 96, 220), (0, 132, 255), {
+        'en': (['Arabic English', 'dictionary'], '56,000 fully vowelled words, works offline'),
+        'ar': (['معجم عربي عربي'], 'معاني 56 ألف كلمة مشكولة بدون انترنت'),
+        'id': (['Kamus bahasa Arab'], '56.000 kata berharakat, bisa offline'),
+        'ms': (['Kamus Arab', 'Melayu'], '56,000 perkataan berbaris, tanpa internet'),
+        'ur': (['عربی اردو لغت'], '56,000 الفاظ اعراب کے ساتھ، آف لائن'),
+        'pk': (['Arabic Urdu', 'dictionary'], '56,000 vowelled words with Urdu meanings, offline'),
+    }),
+    ('card', (8, 84, 200), (30, 144, 255), {
+        'en': (['Root, plural', 'and examples'], 'Verb forms and example sentences on one card'),
+        'ar': (['الجذر والجمع', 'والأمثلة'], 'الماضي والمضارع والمصدر والأمر في بطاقة واحدة'),
+        'id': (['Akar kata, jamak', 'dan contoh'], 'Madhi, mudhari\', masdar dan amr dalam satu kartu'),
+        'ms': (['Kata akar, jamak', 'dan contoh ayat'], 'Madhi, mudharik, masdar dan amar dalam satu kad'),
+        'ur': (['مادہ، جمع', 'اور مثالیں'], 'ماضی، مضارع، مصدر اور امر ایک کارڈ میں'),
+        'pk': (['Root, plural', 'and examples'], 'Urdu meanings and example sentences on one card'),
+    }),
+    ('conjugation', (40, 62, 104), (74, 104, 160), {
+        'en': (['Arabic verb', 'conjugation'], '5,500+ verbs in 24 forms'),
+        'ar': (['تصريف الأفعال'], 'أكثر من 5500 فعل في 24 صيغة'),
+        'id': (['Tasrif fiil'], '5.500+ fiil dalam 24 bentuk'),
+        'ms': (['Tasrif fiil'], '5,500+ fiil dalam 24 bentuk'),
+        'ur': (['افعال کی گردان'], '5,500 سے زیادہ افعال، 24 صیغے'),
+        'pk': (['Verb conjugation', '(gardan)'], '5,500+ Arabic verbs in 24 forms'),
+    }),
+    ('lists', (0, 110, 235), (88, 86, 214), {
+        'en': (['Learn Arabic', 'vocabulary'], 'Save words and review them as flashcards'),
+        'ar': (['قوائمك', 'وبطاقاتك'], 'احفظ الكلمات وراجعها بالبطاقات'),
+        'id': (['Hafalkan', 'mufrodat'], 'Simpan kata dan ulangi dengan kartu hafalan'),
+        'ms': (['Hafal', 'mufradat'], 'Simpan perkataan dan ulang kaji dengan kad hafalan'),
+        'ur': (['الفاظ یاد کریں'], 'الفاظ محفوظ کریں اور فلیش کارڈ سے دہرائیں'),
+        'pk': (['Learn Arabic', 'vocabulary'], 'Save words and review them as flashcards'),
+    }),
+    ('language', (0, 120, 220), (0, 160, 200), {
+        'en': (['Meanings in', '6 languages'], 'English, Arabic, Urdu, Indonesian, Malay, Turkish'),
+        'ar': (['قاموس عربي', 'انجليزي أيضاً'], 'اختر لغة المعاني من الملف الشخصي'),
+        'pk': (['Choose Urdu', 'meanings'], 'Profile > Dictionary language: Urdu or English'),
     }),
 ]
 
 FEATURE = {
     'tr': ('Kavaid', 'Arapça Türkçe Sözlük', ['Fiil çekimleri', 'Kur\'an sözlüğü', 'Çeviri']),
-    'en': ('Kavaid', 'Arabic–English Dictionary', ['Verb forms', 'Quran dictionary', 'Translate']),
-    'ar': ('كوايد', 'قاموس عربي عربي', ['تصريف الأفعال', 'قاموس القرآن', 'الترجمة']),
+    'en': ('Kavaid', 'Arabic Dictionary', ['Offline', 'Verb conjugation', 'AI assistant']),
+    'ar': ('قاموس قواعد', 'معجم عربي عربي وعربي انجليزي', ['بدون انترنت', 'تصريف الأفعال', 'مساعد ذكي']),
+    'id': ('Kavaid', 'Kamus Bahasa Arab', ['Offline', 'Tasrif fiil', 'Asisten AI']),
+    'ms': ('Kavaid', 'Kamus Arab Melayu', ['Offline', 'Tasrif fiil', 'Pembantu AI']),
+    'ur': ('قواعد', 'عربی اردو لغت', ['آف لائن', 'افعال کی گردان', 'AI مددگار']),
+    'pk': ('Kavaid', 'Arabic Urdu Dictionary', ['Offline', 'Urdu meanings', 'Verb conjugation']),
 }
 
 # --- Arapça şekillendirme -------------------------------------------------
 
 _FORMS = {}
 _LIGA = {}
-for _cp in range(0xFE70, 0xFEFD):
+# FE70\u2013FEFC Arap\u00e7a harfler; FB50\u2013FDFF Urduca/Fars\u00e7a harfler (\u0679 \u0688 \u0691 \u06a9 \u06af \u06ba \u06c1 \u06be \u06cc \u06d2 \u2026)
+for _cp in [*range(0xFE70, 0xFEFD), *range(0xFB50, 0xFE00)]:
     _dec = unicodedata.decomposition(chr(_cp))
     if not _dec.startswith('<'):
         continue
     _tag, *_rest = _dec.split()
     _base = ''.join(chr(int(x, 16)) for x in _rest)
     if len(_base) == 1:
-        _FORMS.setdefault(_base, {})[_tag.strip('<>')] = chr(_cp)
+        _FORMS.setdefault(_base, {}).setdefault(_tag.strip('<>'), chr(_cp))
     elif len(_base) == 2 and _base[0] == '\u0644':
-        _LIGA.setdefault(_base, {})[_tag.strip('<>')] = chr(_cp)
+        _LIGA.setdefault(_base, {}).setdefault(_tag.strip('<>'), chr(_cp))
 
-_RIGHT_ONLY = set('\u0627\u0623\u0625\u0622\u0671\u062f\u0630\u0631\u0632\u0648\u0624\u0629\u0649')
+_RIGHT_ONLY = set('\u0627\u0623\u0625\u0622\u0671\u062f\u0630\u0631\u0632\u0648\u0624\u0629\u0649'
+                  '\u0688\u0691\u0698\u06c0\u06c3\u06d2\u06d3')
 _NON_JOIN = set('\u0621')
 _ALEFS = set('\u0627\u0623\u0625\u0622')
 _LTR_RUN = re.compile(r'[0-9A-Za-z][0-9A-Za-z,.%+\-/]*')
@@ -141,7 +178,7 @@ def visual(text):
 
 
 def vis(lang, text):
-    return visual(text) if lang == 'ar' else text
+    return visual(text) if lang in RTL else text
 
 
 def _first_font(names):
@@ -152,7 +189,7 @@ def _first_font(names):
 
 
 def font(size, weight=700, lang='tr'):
-    if lang == 'ar':
+    if lang in RTL:
         if weight >= 700:
             names = ['segoeuib.ttf', 'arialbd.ttf', 'tahomabd.ttf']
         elif weight >= 600:
@@ -339,6 +376,19 @@ def wrap(d, lang, text, f, max_w):
     return lines
 
 
+def screen(lang, name):
+    """Türkçe ekranlar assets/intro'dan, diğer diller store_listing/screens/<dil>'den gelir."""
+    if lang == 'tr':
+        return Image.open(f'{INTRO}/{name}.webp').convert('RGB')
+    return Image.open(f'{SHOTS}/{lang}/{name}.png').convert('RGB')
+
+
+def slides_for(lang):
+    if lang == 'tr':
+        return SLIDES
+    return [s for s in LOCAL_SLIDES if lang in s[3] and os.path.exists(f'{SHOTS}/{lang}/{s[0]}.png')]
+
+
 def slide(lang, idx, spec, canvas=(W, H), pw=790, subdir=None, target=None, mock=None):
     """Telefon ekran görüntüsü. `canvas` mantıksal boyuttur; `target` verilirse sonuç bu
     boyuta ölçeklenir. `mock` verilirse (ör. iphone) telefon çerçevesi olarak o kullanılır
@@ -358,7 +408,7 @@ def slide(lang, idx, spec, canvas=(W, H), pw=790, subdir=None, target=None, mock
     for line in wrap(d, lang, sub, sf, cw - 160):
         draw_centered(d, vis(lang, line), y, sf, (255, 255, 255, 235), cw)
         y += 54
-    shot = Image.open(f'{INTRO}/{name}.webp').convert('RGB')
+    shot = screen(lang, name)
     py = max(y + 50, 440)
     if mock:
         probe = mock(shot, 1000)
@@ -377,7 +427,7 @@ def slide(lang, idx, spec, canvas=(W, H), pw=790, subdir=None, target=None, mock
 
 def feature(lang):
     fw, fh = 1024, 500
-    rtl = lang == 'ar'
+    rtl = lang in RTL
     title, sub, chips = FEATURE[lang]
     img = stars(gradient(fw, fh, (8, 92, 214), (20, 140, 255)), alpha=30, cell=150, line=2)
     icon = Image.open('assets/images/app_icon.png').convert('RGBA').resize((132, 132), Image.LANCZOS)
@@ -413,8 +463,9 @@ def feature(lang):
     base.alpha_composite(layer)
     img = base.convert('RGB')
     # Telefonlar, alttan taşarak (sağdan sola dilde sol tarafa aynalanır)
-    front = phone(Image.open(f'{INTRO}/dictionary.webp').convert('RGB'), 232)
-    back = phone(Image.open(f'{INTRO}/verb.webp').convert('RGB'), 232)
+    first, second = ('dictionary', 'verb') if lang == 'tr' else ('search', 'card')
+    front = phone(screen(lang, first), 232)
+    back = phone(screen(lang, second), 232)
     if rtl:
         back = back.rotate(5, resample=Image.BICUBIC, expand=True)
         front = front.rotate(-4, resample=Image.BICUBIC, expand=True)
@@ -431,8 +482,13 @@ def feature(lang):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for lang in ('tr', 'en', 'ar'):
-        for i, spec in enumerate(SLIDES, start=1):
+    langs = sys.argv[2:] or ['tr', 'en', 'ar', 'id', 'ms', 'ur', 'pk']
+    for lang in langs:
+        slides = slides_for(lang)
+        if not slides:
+            print('ekran yok, atlandı:', lang)
+            continue
+        for i, spec in enumerate(slides, start=1):
             slide(lang, i, spec)
             # App Store iPhone 6.3" (1206x2622); diğer ekran boyutlarına App Store ölçekler
             slide(lang, i, spec, canvas=(1080, 2348), pw=1000, subdir='ios', target=(1206, 2622), mock=iphone)

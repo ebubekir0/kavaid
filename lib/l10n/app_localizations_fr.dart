@@ -1647,7 +1647,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get kodGirAciklama =>
-      'Saisissez le code reçu d’un créateur pour obtenir 1 mois gratuit sur l’abonnement mensuel.';
+      'Saisissez le code reçu d’un créateur pour essayer gratuitement l’abonnement mensuel.';
 
   @override
   String get kodUygula => 'Appliquer';
@@ -1679,6 +1679,31 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizP1(int days) {
+    return '$days jours gratuits';
+  }
+
+  @override
+  String gunUcretsizSonraP1(int days, String price) {
+    return '$days jours gratuits, puis $price/mois';
+  }
+
+  @override
+  String gunUcretsizBaslaP1(int days) {
+    return 'Commencer $days jours gratuits';
+  }
+
+  @override
+  String gunUcretsizYenilemeP1(int days, String price) {
+    return '$days jours gratuits, puis $price/mois. L’abonnement se renouvelle automatiquement si vous ne l’annulez pas dans votre compte store avant la fin de la période gratuite.';
+  }
+
+  @override
+  String kodUygulandiGunP1(String code, int days) {
+    return 'Code $code appliqué : $days jours gratuits sur l’abonnement mensuel.';
+  }
+
+  @override
   String get kodGecersiz => 'Ce code n’est pas valide.';
 
   @override
@@ -1698,8 +1723,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouverture de la page de codes Apple. Le code est déjà saisi, touchez « Utiliser ».';
 
   @override
-  String get kodGirAltBaslik =>
-      'Saisissez votre code, le premier mois est offert';
+  String get kodGirAltBaslik => 'Saisissez votre code, essayez gratuitement';
 
   @override
   String get kodUygulandiBaslik => 'Votre code est appliqué !';

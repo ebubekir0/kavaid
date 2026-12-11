@@ -1647,7 +1647,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get kodGirAciklama =>
-      'Gib den Code ein, den du von einem Creator bekommen hast, und erhalte 1 Monat gratis im Monatsabo.';
+      'Gib den Code ein, den du von einem Creator bekommen hast, und teste das Monatsabo gratis.';
 
   @override
   String get kodUygula => 'Einlösen';
@@ -1679,6 +1679,31 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizP1(int days) {
+    return '$days Tage gratis';
+  }
+
+  @override
+  String gunUcretsizSonraP1(int days, String price) {
+    return '$days Tage gratis, danach $price/Monat';
+  }
+
+  @override
+  String gunUcretsizBaslaP1(int days) {
+    return '$days Tage gratis starten';
+  }
+
+  @override
+  String gunUcretsizYenilemeP1(int days, String price) {
+    return '$days Tage gratis, danach $price/Monat. Das Abo verlängert sich automatisch, wenn du es nicht vor Ende der Gratiszeit in deinem Store-Konto kündigst.';
+  }
+
+  @override
+  String kodUygulandiGunP1(String code, int days) {
+    return 'Code $code eingelöst: $days Tage gratis im Monatsabo.';
+  }
+
+  @override
   String get kodGecersiz => 'Dieser Code ist ungültig.';
 
   @override
@@ -1698,7 +1723,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Apples Code-Seite wird geöffnet. Der Code ist eingetragen, tippe auf „Einlösen“.';
 
   @override
-  String get kodGirAltBaslik => 'Code eingeben, erster Monat gratis';
+  String get kodGirAltBaslik => 'Code eingeben, gratis testen';
 
   @override
   String get kodUygulandiBaslik => 'Dein Code ist aktiv!';

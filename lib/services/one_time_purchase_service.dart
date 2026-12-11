@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'credits_service.dart';
-import 'admob_service.dart';
 import 'purchase_manager.dart';
 import '../services/turkce_analytics_service.dart';
 import 'package:kavaid/l10n/l10n.dart';
@@ -84,7 +83,6 @@ class OneTimePurchaseService extends ChangeNotifier {
             'tek_seferlik',
             0,
           ); // Fiyat bilgisi eklenebilir
-          AdMobService().clearInAppActionFlag();
           return true;
         }
       } else {

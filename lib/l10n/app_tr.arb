@@ -2016,7 +2016,7 @@
   "@kodGirBaslik": {
     "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
   },
-  "kodGirAciklama": "Bir içerik üreticisinden aldığın kodu yaz. Aylık planda 1 ay ücretsiz kazanırsın.",
+  "kodGirAciklama": "Bir içerik üreticisinden aldığın kodu yaz, aylık planı ücretsiz dene.",
   "@kodGirAciklama": {
     "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
   },
@@ -2068,6 +2068,60 @@
       }
     }
   },
+  "gunUcretsizP1": "{days} gün ücretsiz",
+  "@gunUcretsizP1": {
+    "description": "Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "gunUcretsizSonraP1": "{days} gün ücretsiz, sonra {price}/ay",
+  "@gunUcretsizSonraP1": {
+    "description": "Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "gunUcretsizBaslaP1": "{days} gün ücretsiz başla",
+  "@gunUcretsizBaslaP1": {
+    "description": "Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "gunUcretsizYenilemeP1": "{days} gün ücretsiz, sonra {price}/ay. Ücretsiz süre bitmeden mağaza hesabından iptal etmezsen abonelik kendiliğinden yenilenir.",
+  "@gunUcretsizYenilemeP1": {
+    "description": "Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "kodUygulandiGunP1": "{code} kodu uygulandı: aylık planda {days} gün ücretsiz.",
+  "@kodUygulandiGunP1": {
+    "description": "Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "kodGecersiz": "Bu kod geçerli değil.",
   "@kodGecersiz": {
     "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
@@ -2093,7 +2147,7 @@
   "@kodAppleSayfasi": {
     "description": "Üretici kodu (lib/screens/subscription_screen.dart)"
   },
-  "kodGirAltBaslik": "Kodunu gir, ilk ay ücretsiz",
+  "kodGirAltBaslik": "Kodunu gir, ücretsiz dene",
   "@kodGirAltBaslik": {
     "description": "Kod alanı (lib/widgets/code_entry_sheet.dart)"
   },

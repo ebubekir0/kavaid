@@ -2,7 +2,6 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'admob_service.dart';
 import 'turkce_analytics_service.dart';
 
 class ReviewService {
@@ -27,8 +26,6 @@ class ReviewService {
 
   // Değerlendirme ekranını açmayı talep et
   Future<void> requestReview() async {
-    // Reklamların araya girmesini önle
-    AdMobService().setInAppActionFlag('in_app_review');
     // Analytics
     await TurkceAnalyticsService.uygulamaDegerlendirmeAcildi();
 
@@ -50,10 +47,6 @@ class ReviewService {
     } finally {
       // Değerlendirme yapılmış olsun veya olmasın, butonu tekrar gösterme.
       await _setRated();
-      // Reklam engelini 1 dakika sonra kaldır.
-      Future.delayed(const Duration(minutes: 1), () {
-        AdMobService().clearInAppActionFlag();
-      });
     }
   }
 

@@ -16,12 +16,10 @@ import 'screens/game/game_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/admin_console_screen.dart';
 import 'services/admin_service.dart';
-import 'services/admob_service.dart';
 import 'widgets/app_intro_screen.dart';
 import 'widgets/rating_prompt_dialog.dart';
 import 'services/rating_prompt_service.dart';
 import 'services/review_service.dart';
-import 'widgets/banner_ad_widget.dart';
 import 'utils/performance_utils.dart';
 import 'utils/perf_log.dart';
 import 'utils/image_cache_manager.dart';
@@ -516,6 +514,9 @@ class _KavaidAppState extends State<KavaidApp> with WidgetsBindingObserver {
 
         // Uygulama aktif olduğunda kullanım süresini güncelle
         _appUsageService.updateUsage();
+
+        // Apple teklif kodu sayfasından dönüş: satın alma henüz işlenmediyse yeniden ara.
+        unawaited(PurchaseManager().checkPendingExternalPurchase());
         break;
       case AppLifecycleState.paused:
         _isAppInForeground = false;
@@ -869,7 +870,6 @@ class _MainScreenState extends State<MainScreen> {
   bool _isFirstOpen = true;
   final ConnectivityService _connectivityService = ConnectivityService();
   bool _isNoInternetDialogOpen = false;
-  double _bannerHeight = 0; // Dinamik banner yüksekliği için state
   // Öğren sekmesi için iç içe Navigator anahtarı (bottom bar'ı korumak için)
   final GlobalKey<NavigatorState> _learningTabNavKey =
       GlobalKey<NavigatorState>();
@@ -1203,12 +1203,6 @@ class _MainScreenState extends State<MainScreen> {
 
     if (realIndex == 2) _markTranslationTabOpened();
 
-    // Sekme değişiminde (navigasyon bar geçişi) interstitial reklam tetikle
-    // Premium / reklamsız kullanıcılar ve cooldown kontrolleri AdMobService içinde yapılır
-    try {
-      AdMobService().onWordCardOpenedAdRequest();
-    } catch (_) {}
-
     // İlk açılış durumunu sıfırla (sekme değişiminde)
     if (_isFirstOpen && index != 0) {
       _isFirstOpen = false;
@@ -1297,7 +1291,6 @@ class _MainScreenState extends State<MainScreen> {
                   child: Builder(
                     builder: (context) {
                       final totalBottomPadding =
-                          _bannerHeight +
                           navBarHeight +
                           navBarBottomGap +
                           systemNavBarHeight;
@@ -1388,7 +1381,7 @@ class _MainScreenState extends State<MainScreen> {
                         _adminService.isAdmin() && _currentIndex == 4
                             ? AdminConsoleScreen(
                                 key: const ValueKey('admin_screen'),
-                                topPadding: _bannerHeight,
+                                topPadding: 0,
                                 bottomPadding:
                                     navBarHeight +
                                     navBarBottomGap +
@@ -1432,91 +1425,6 @@ class _MainScreenState extends State<MainScreen> {
                   ),
                 ),
               ),
-
-              // 2. Banner Reklam - RepaintBoundary ile performans optimizasyonu
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 100),
-                curve: Curves.easeOut,
-                // Admin Console ekranında banner üstte, diğerlerinde altta
-                top: (_adminService.isAdmin() && _currentIndex == 4)
-                    ? MediaQuery.of(context).viewPadding.top
-                    : null,
-                bottom: (_adminService.isAdmin() && _currentIndex == 4)
-                    ? null
-                    : (hasSystemKeyboard
-                          ? keyboardHeight // Klavye açıkken direkt klavyenin üstünde - nav bar hesaplama
-                          : (_showArabicKeyboard &&
-                                _currentIndex ==
-                                    0) // Sadece Home Screen'de klavye
-                          ? 280.0 +
-                                navBarHeight +
-                                navBarBottomGap +
-                                systemNavBarHeight // Klavye + nav bar üstünde
-                          : navBarHeight +
-                                navBarBottomGap +
-                                systemNavBarHeight),
-                left: 0,
-                right: 0,
-                height: _bannerHeight,
-                child: RepaintBoundary(
-                  child: BannerAdWidget(
-                    onAdHeightChanged: (height) {
-                      if (mounted && _bannerHeight != height) {
-                        setState(() => _bannerHeight = height);
-                      }
-                    },
-                    stableKey: 'main_banner_stable',
-                  ),
-                ),
-              ),
-
-              // 2b. Banner Çarpı İkonu - Banner'ın üstünde ayrı olarak
-              if (_bannerHeight > 0)
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 100),
-                  curve: Curves.easeOut,
-                  // Admin Console ekranında üstte, diğerlerinde altta
-                  top: (_adminService.isAdmin() && _currentIndex == 4)
-                      ? MediaQuery.of(context).viewPadding.top +
-                            _bannerHeight -
-                            10
-                      : null,
-                  bottom: (_adminService.isAdmin() && _currentIndex == 4)
-                      ? null
-                      : (hasSystemKeyboard
-                            ? keyboardHeight +
-                                  _bannerHeight -
-                                  10 // Klavye açıkken banner'ın 10px üstünde
-                            : (_showArabicKeyboard &&
-                                  _currentIndex ==
-                                      0) // Sadece Home Screen'de klavye
-                            ? 280.0 +
-                                  navBarHeight +
-                                  navBarBottomGap +
-                                  systemNavBarHeight +
-                                  _bannerHeight -
-                                  10
-                            : navBarHeight +
-                                  navBarBottomGap +
-                                  systemNavBarHeight +
-                                  _bannerHeight -
-                                  10),
-                  right: -8, // Daha sağa
-                  child: GestureDetector(
-                    onTap: () {
-                      // AdMob kaldırıldığı için işlem yapmıyoruz
-                    },
-                    behavior: HitTestBehavior.translucent,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      child: const Icon(
-                        Icons.close,
-                        size: 24,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
 
               // 3. Bottom Navigation Bar - klasik alta yapışık bar
               PositionedDirectional(

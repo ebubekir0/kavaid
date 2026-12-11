@@ -1614,7 +1614,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get kodGirAciklama =>
-      'কোনো কনটেন্ট ক্রিয়েটরের কাছ থেকে পাওয়া কোড লিখুন, মাসিক প্ল্যানে ১ মাস ফ্রি পাবেন।';
+      'কোনো কনটেন্ট ক্রিয়েটরের কাছ থেকে পাওয়া কোড লিখুন, মাসিক প্ল্যান বিনামূল্যে চেষ্টা করুন।';
 
   @override
   String get kodUygula => 'প্রয়োগ করুন';
@@ -1646,6 +1646,31 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizP1(int days) {
+    return '$days দিন ফ্রি';
+  }
+
+  @override
+  String gunUcretsizSonraP1(int days, String price) {
+    return '$days দিন ফ্রি, তারপর $price/মাস';
+  }
+
+  @override
+  String gunUcretsizBaslaP1(int days) {
+    return '$days দিন ফ্রি শুরু করুন';
+  }
+
+  @override
+  String gunUcretsizYenilemeP1(int days, String price) {
+    return '$days দিন ফ্রি, তারপর $price/মাস। ফ্রি সময় শেষ হওয়ার আগে স্টোর অ্যাকাউন্ট থেকে বাতিল না করলে সাবস্ক্রিপশন স্বয়ংক্রিয়ভাবে নবায়ন হবে।';
+  }
+
+  @override
+  String kodUygulandiGunP1(String code, int days) {
+    return '$code কোড প্রয়োগ হয়েছে: মাসিক প্ল্যানে $days দিন ফ্রি।';
+  }
+
+  @override
   String get kodGecersiz => 'এই কোডটি বৈধ নয়।';
 
   @override
@@ -1666,7 +1691,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'Apple-এর কোড পেজ খুলছে। কোড লেখা আছে, “Redeem”-এ ট্যাপ করুন।';
 
   @override
-  String get kodGirAltBaslik => 'কোড লিখুন, প্রথম মাস বিনামূল্যে';
+  String get kodGirAltBaslik => 'কোড লিখুন, বিনামূল্যে চেষ্টা করুন';
 
   @override
   String get kodUygulandiBaslik => 'আপনার কোড প্রয়োগ হয়েছে!';

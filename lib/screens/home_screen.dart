@@ -19,7 +19,6 @@ import '../widgets/quran_word_card.dart';
 import '../widgets/arabic_keyboard.dart';
 import '../utils/performance_utils.dart';
 import '../utils/quran_mode_notifier.dart';
-import '../services/admob_service.dart';
 import 'package:kavaid/services/connectivity_service.dart';
 import 'package:kavaid/services/sync_service.dart';
 import 'package:kavaid/services/app_usage_service.dart';
@@ -139,7 +138,6 @@ class _HomeScreenState extends State<HomeScreen>
   bool _speechEnabled = false;
   bool _isListening = false;
 
-  final AdMobService _adMobService = AdMobService();
   final ConnectivityService _connectivityService = ConnectivityService();
   final SyncService _syncService = SyncService();
   final AppUsageService _appUsageService = AppUsageService();
@@ -261,7 +259,6 @@ class _HomeScreenState extends State<HomeScreen>
     Future.delayed(const Duration(milliseconds: 800), () {
       if (!mounted) return;
       _loadNativeAd();
-      _adMobService.loadInterstitialAd();
     });
 
     // İpucu flag'ini yükle

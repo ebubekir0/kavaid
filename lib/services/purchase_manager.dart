@@ -1220,21 +1220,30 @@ class PurchaseManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Android: aylık abonelikteki üretici teklifi (Play Console'da `creator`
-  /// etiketli, "geliştirici belirler" uygunluklu, 1 ay ücretsiz). Yoksa null.
-  /// iOS'ta ücretsiz ay Apple teklif koduyla verilir (CreatorCodeService.appleRedeemUri).
-  SubscriptionOption? creatorMonthlyOption() {
+  /// Play teklif etiketi: eski program (1 ay) `creator`, yeni program
+  /// `creator<N>d` (ör. 7 gün → `creator7d`). Etiketler tam eşleşir.
+  @visibleForTesting
+  static String creatorOfferTag(int trialDays) =>
+      CreatorCodeService.isShortTrial(trialDays) ? 'creator${trialDays}d' : 'creator';
+
+  /// Android: aylık abonelikteki üretici teklifi (Play Console'da "geliştirici
+  /// belirler" uygunluklu, `rc-ignore-offer` etiketli). Kodun deneme süresine
+  /// göre seçilir; yoksa null. iOS'ta deneme Apple teklif koduyla verilir
+  /// (kod hangi teklife bağlıysa o süre; CreatorCodeService.appleRedeemUri).
+  SubscriptionOption? creatorMonthlyOption({int? trialDays}) {
     final product = _findStoreProduct(yearly: false);
     final options = product?.subscriptionOptions;
     if (options == null) return null;
+    final tag = creatorOfferTag(trialDays ?? CreatorCodeService().trialDays);
     for (final o in options) {
-      if (o.tags.contains('creator')) return o;
+      if (o.tags.contains(tag)) return o;
     }
     return null;
   }
 
-  /// Üretici kodu olan kullanıcı için aylık abonelik: Android'de 1 ay ücretsiz
-  /// teklifiyle satın alır. Teklif bulunamazsa normal aylık satın almaya düşer.
+  /// Üretici kodu olan kullanıcı için aylık abonelik: Android'de kodun deneme
+  /// süresine uyan teklifle satın alır. Teklif bulunamazsa normal aylık satın
+  /// almaya düşer (ekran bu durumda zaten ücretsiz deneme göstermez).
   Future<void> buyMonthlyWithCreatorOffer() async {
     if (_blockIfSignedOut()) return;
     await fetchProducts();
@@ -1265,13 +1274,65 @@ class PurchaseManager extends ChangeNotifier {
   }
 
   /// Uygulama dışında (Apple kod sayfası) yapılan satın almayı hemen algıla.
+  static const _pendingExternalPurchaseKey = 'pending_external_purchase_at';
+  bool _externalRefreshRunning = false;
+
+  /// Apple'ın teklif kodu sayfası açılmadan önce çağrılır: kullanıcı geri
+  /// dönünce (abonelik ekranı kapanmış ya da uygulama yeniden açılmış olsa
+  /// bile) satın alma yeniden aranır.
+  Future<void> markExternalPurchasePending() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+      _pendingExternalPurchaseKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
+  }
+
+  /// Uygulama öne geldiğinde: son 24 saatte Apple sayfası açıldıysa ve
+  /// premium hâlâ yoksa satın almayı yeniden ara.
+  Future<void> checkPendingExternalPurchase() async {
+    if (kIsWeb || _isPremium) return;
+    final prefs = await SharedPreferences.getInstance();
+    final at = prefs.getInt(_pendingExternalPurchaseKey);
+    if (at == null) return;
+    final age = DateTime.now().millisecondsSinceEpoch - at;
+    if (age > const Duration(hours: 24).inMilliseconds) {
+      await prefs.remove(_pendingExternalPurchaseKey);
+      return;
+    }
+    await refreshAfterExternalPurchase();
+  }
+
+  /// Apple'ın kod sayfasında yapılan satın alma uygulamaya birkaç saniye geç
+  /// ulaşabiliyor. Tek bir önbellekli sorgu "abone değil" deyip kilitleri
+  /// bırakıyordu (11 Ara 2026, AAOARABI kullanıcısı). Şimdi satın alımlar
+  /// mağazadan eşitlenir ve premium gelene kadar artan aralıklarla birkaç kez
+  /// yeniden bakılır.
   Future<void> refreshAfterExternalPurchase() async {
-    if (!_isRevenueCatConfigured) return;
+    if (!_isRevenueCatConfigured || _externalRefreshRunning) return;
+    _externalRefreshRunning = true;
     try {
-      final customerInfo = await Purchases.getCustomerInfo();
-      await _updateCustomerStatus(customerInfo, checkIdentity: false);
-    } catch (e) {
-      debugPrint('[RevenueCat] Dış satın alma tazeleme hatası: $e');
+      await _syncRevenueCatIdentity();
+      const delaysSeconds = [0, 2, 4, 8, 15];
+      for (final seconds in delaysSeconds) {
+        if (seconds > 0) await Future.delayed(Duration(seconds: seconds));
+        try {
+          await Purchases.syncPurchases().timeout(const Duration(seconds: 10));
+          await Purchases.invalidateCustomerInfoCache();
+          final customerInfo = await Purchases.getCustomerInfo()
+              .timeout(const Duration(seconds: 8));
+          await _updateCustomerStatus(customerInfo, checkIdentity: false);
+        } catch (e) {
+          debugPrint('[RevenueCat] Dış satın alma tazeleme hatası: $e');
+        }
+        if (_isPremium) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.remove(_pendingExternalPurchaseKey);
+          return;
+        }
+      }
+    } finally {
+      _externalRefreshRunning = false;
     }
   }
 

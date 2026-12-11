@@ -1648,7 +1648,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get kodGirAciklama =>
-      'Введите код от автора контента и получите 1 месяц бесплатно на месячном тарифе.';
+      'Введите код от автора контента и попробуйте месячный тариф бесплатно.';
 
   @override
   String get kodUygula => 'Применить';
@@ -1680,6 +1680,31 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizP1(int days) {
+    return '$days дней бесплатно';
+  }
+
+  @override
+  String gunUcretsizSonraP1(int days, String price) {
+    return '$days дней бесплатно, затем $price/мес.';
+  }
+
+  @override
+  String gunUcretsizBaslaP1(int days) {
+    return 'Начать $days дней бесплатно';
+  }
+
+  @override
+  String gunUcretsizYenilemeP1(int days, String price) {
+    return '$days дней бесплатно, затем $price/мес. Подписка продлится автоматически, если вы не отмените её в аккаунте магазина до конца бесплатного периода.';
+  }
+
+  @override
+  String kodUygulandiGunP1(String code, int days) {
+    return 'Код $code применён: $days дней бесплатно на месячном тарифе.';
+  }
+
+  @override
   String get kodGecersiz => 'Этот код недействителен.';
 
   @override
@@ -1699,7 +1724,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Открывается страница кодов Apple. Код уже введён, нажмите «Активировать».';
 
   @override
-  String get kodGirAltBaslik => 'Введите код — первый месяц бесплатно';
+  String get kodGirAltBaslik => 'Введите код — попробуйте бесплатно';
 
   @override
   String get kodUygulandiBaslik => 'Код применён!';

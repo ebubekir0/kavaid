@@ -1624,7 +1624,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get kodGirAciklama =>
-      'Kontent muallifidan olgan kodingizni kiriting va oylik tarifda 1 oy bepul oling.';
+      'Kontent muallifidan olgan kodingizni kiriting va oylik tarifni bepul sinab ko‘ring.';
 
   @override
   String get kodUygula => 'Qo‘llash';
@@ -1656,6 +1656,31 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizP1(int days) {
+    return '$days kun bepul';
+  }
+
+  @override
+  String gunUcretsizSonraP1(int days, String price) {
+    return '$days kun bepul, keyin oyiga $price';
+  }
+
+  @override
+  String gunUcretsizBaslaP1(int days) {
+    return '$days kun bepul boshlash';
+  }
+
+  @override
+  String gunUcretsizYenilemeP1(int days, String price) {
+    return '$days kun bepul, keyin oyiga $price. Bepul muddat tugashidan oldin do‘kon hisobingizda bekor qilmasangiz, obuna avtomatik yangilanadi.';
+  }
+
+  @override
+  String kodUygulandiGunP1(String code, int days) {
+    return '$code kodi qo‘llandi: oylik tarifda $days kun bepul.';
+  }
+
+  @override
   String get kodGecersiz => 'Bu kod yaroqsiz.';
 
   @override
@@ -1676,7 +1701,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'Apple kod sahifasi ochilmoqda. Kod yozilgan, “Redeem” tugmasini bosing.';
 
   @override
-  String get kodGirAltBaslik => 'Kodni kiriting, birinchi oy bepul';
+  String get kodGirAltBaslik => 'Kodni kiriting, bepul sinab ko‘ring';
 
   @override
   String get kodUygulandiBaslik => 'Kod qoʻllandi!';

@@ -51,6 +51,13 @@ class CreatorCodeService extends ChangeNotifier {
 
   String? _code;
   String? _codeUid;
+  int? _trialDays;
+
+  /// Doğrulanan kodların ücretsiz deneme süresi (kavaid.app'ten).
+  final Map<String, int> _trialDaysByCode = {};
+
+  /// Eski program: 1 ay (30 gün). Sunucu süre bildirmezse bu kabul edilir.
+  static const int legacyTrialDays = 30;
 
   /// Oturumdaki hesabın kayıtlı kodu (yüklendiyse). Önce [load] çağrılmalı.
   String? get code {
@@ -60,7 +67,39 @@ class CreatorCodeService extends ChangeNotifier {
 
   bool get hasCode => code != null;
 
+  /// Kodun verdiği ücretsiz deneme (gün). Eski üreticiler 30 (1 ay), yeni
+  /// program 7. Bilinmiyorsa 30.
+  int get trialDays => _trialDays ?? legacyTrialDays;
+
+  /// Deneme bir aydan kısa mı? (Metinler "X gün ücretsiz" olur, Android'de
+  /// `creator<N>d` etiketli Play teklifi kullanılır.)
+  static bool isShortTrial(int days) => days < 28;
+
   static String _prefsKey(String uid) => 'creator_code_v1_$uid';
+  static String _trialPrefsKey(String uid) => 'creator_trial_days_v1_$uid';
+
+  /// Sunucu yanıtındaki `trial_days`; yoksa ya da anlamsızsa null.
+  @visibleForTesting
+  static int? parseTrialDays(Object? value) {
+    final n = value is int ? value : (value is num ? value.toInt() : int.tryParse('$value'));
+    return n != null && n >= 1 && n <= 366 ? n : null;
+  }
+
+  /// Kodun deneme süresini kavaid.app'ten okur (ağ yoksa null).
+  Future<int?> _fetchTrialDays(String code) async {
+    try {
+      final res = await http
+          .get(Uri.parse('$apiBase/api/creator/$code.json'))
+          .timeout(const Duration(seconds: 6));
+      if (res.statusCode != 200) return null;
+      final body = jsonDecode(res.body);
+      if (body is! Map || body['valid'] != true) return null;
+      return parseTrialDays(body['trial_days']) ?? legacyTrialDays;
+    } catch (e) {
+      debugPrint('[CreatorCode] Deneme süresi okunamadı: $e');
+      return null;
+    }
+  }
 
   static String? normalize(String raw) {
     final c = raw.trim().replaceAll(RegExp(r'\s+'), '').toUpperCase();
@@ -74,9 +113,11 @@ class CreatorCodeService extends ChangeNotifier {
     if (uid == null) return null;
     if (_codeUid == uid && _code != null) {
       _setAttribute(_code!);
+      if (_trialDays == null) await _loadTrialDays(uid, _code!);
       return _code;
     }
     String? found;
+    _trialDays = null;
     try {
       final prefs = await SharedPreferences.getInstance();
       found = prefs.getString(_prefsKey(uid));
@@ -99,9 +140,27 @@ class CreatorCodeService extends ChangeNotifier {
     _code = found;
     if (found != null) {
       _setAttribute(found);
+      await _loadTrialDays(uid, found);
       notifyListeners();
     }
     return found;
+  }
+
+  /// Deneme süresi: önce cihazdan, yoksa sunucudan (sonra cihaza yazılır).
+  Future<void> _loadTrialDays(String uid, String code) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final stored = parseTrialDays(prefs.getInt(_trialPrefsKey(uid)));
+      final days = stored ?? _trialDaysByCode[code] ?? await _fetchTrialDays(code);
+      if (days == null) return; // ağ yok: bir sonraki yüklemede tekrar denenir
+      if (stored == null) await prefs.setInt(_trialPrefsKey(uid), days);
+      if (_codeUid == uid && _code == code && _trialDays != days) {
+        _trialDays = days;
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('[CreatorCode] Deneme süresi yükleme hatası: $e');
+    }
   }
 
   /// Kod bir üretici kodu mu? true / false; bağlantı yoksa null.
@@ -116,7 +175,11 @@ class CreatorCodeService extends ChangeNotifier {
       if (res.statusCode == 404) return false;
       if (res.statusCode != 200) return null;
       final body = jsonDecode(res.body);
-      return body is Map && body['valid'] == true;
+      final valid = body is Map && body['valid'] == true;
+      if (valid) {
+        _trialDaysByCode[code] = parseTrialDays(body['trial_days']) ?? legacyTrialDays;
+      }
+      return valid;
     } catch (e) {
       debugPrint('[CreatorCode] Doğrulama hatası: $e');
       return null;
@@ -177,11 +240,14 @@ class CreatorCodeService extends ChangeNotifier {
   Future<void> _store(String uid, String code) async {
     _codeUid = uid;
     _code = code;
+    _trialDays = _trialDaysByCode[code];
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_prefsKey(uid), code);
+      await prefs.remove(_trialPrefsKey(uid));
     } catch (_) {}
+    await _loadTrialDays(uid, code);
     _setAttribute(code);
     try {
       final ref = FirebaseFirestore.instance.collection('users').doc(uid);

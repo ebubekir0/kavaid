@@ -3037,7 +3037,7 @@ abstract class AppLocalizations {
   /// Üretici kodu (lib/screens/subscription_screen.dart)
   ///
   /// In tr, this message translates to:
-  /// **'Bir içerik üreticisinden aldığın kodu yaz. Aylık planda 1 ay ücretsiz kazanırsın.'**
+  /// **'Bir içerik üreticisinden aldığın kodu yaz, aylık planı ücretsiz dene.'**
   String get kodGirAciklama;
 
   /// Üretici kodu (lib/screens/subscription_screen.dart)
@@ -3082,6 +3082,36 @@ abstract class AppLocalizations {
   /// **'{code} kodu uygulandı: aylık planda 1 ay ücretsiz.'**
   String kodUygulandiP1(String code);
 
+  /// Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün ücretsiz'**
+  String gunUcretsizP1(int days);
+
+  /// Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün ücretsiz, sonra {price}/ay'**
+  String gunUcretsizSonraP1(int days, String price);
+
+  /// Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün ücretsiz başla'**
+  String gunUcretsizBaslaP1(int days);
+
+  /// Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün ücretsiz, sonra {price}/ay. Ücretsiz süre bitmeden mağaza hesabından iptal etmezsen abonelik kendiliğinden yenilenir.'**
+  String gunUcretsizYenilemeP1(int days, String price);
+
+  /// Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'{code} kodu uygulandı: aylık planda {days} gün ücretsiz.'**
+  String kodUygulandiGunP1(String code, int days);
+
   /// Üretici kodu (lib/screens/subscription_screen.dart)
   ///
   /// In tr, this message translates to:
@@ -3115,7 +3145,7 @@ abstract class AppLocalizations {
   /// Kod alanı (lib/widgets/code_entry_sheet.dart)
   ///
   /// In tr, this message translates to:
-  /// **'Kodunu gir, ilk ay ücretsiz'**
+  /// **'Kodunu gir, ücretsiz dene'**
   String get kodGirAltBaslik;
 
   /// Kod alanı (lib/widgets/code_entry_sheet.dart)

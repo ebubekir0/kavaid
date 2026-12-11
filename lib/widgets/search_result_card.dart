@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../utils/dictionary_mode_notifier.dart';
 import '../models/word_model.dart';
 import '../services/credits_service.dart';
-import '../services/admob_service.dart';
 import '../utils/performance_utils.dart';
 import '../services/tts_service.dart';
 import '../services/turkce_analytics_service.dart';
@@ -61,7 +60,6 @@ class _SearchResultCardState extends State<SearchResultCard>
   // PERFORMANCE: Single ticker
   final CreditsService _creditsService = CreditsService();
   final TTSService _ttsService = TTSService();
-  final AdMobService _adMobService = AdMobService();
   bool _isExpanded = false;
   // Kapanma animasyonu sürüyor: üst satır kapalı hâline baştan geçer ve
   // detayla aynı anda küçülür (eskiden fazla yazı animasyonun sonunda
@@ -202,9 +200,8 @@ class _SearchResultCardState extends State<SearchResultCard>
       // Animasyonu anında başlat
       _animationController!.forward();
 
-      // Arka plan işlemleri (reklam, analytics vb.) kullanıcıyı bekletmeden yapılır
+      // Arka plan işlemleri (analytics) kullanıcıyı bekletmeden yapılır
       Future.microtask(() {
-        _adMobService.onWordCardOpenedAdRequest();
         TurkceAnalyticsService.kelimeDetayiAcildi(widget.word.kelime);
       });
     } else {

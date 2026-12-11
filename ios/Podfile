@@ -1,4 +1,6 @@
 # Uncomment this line to define a global platform for your project
+# Reklam yok: Firebase Analytics reklam kimliği (IDFA) olmadan derlenir.
+$FirebaseAnalyticsWithoutAdIdSupport = true
 platform :ios, '15.0'
 
 # CocoaPods's specs repository is huge and slow. Get specs from Gitlab CI by default.

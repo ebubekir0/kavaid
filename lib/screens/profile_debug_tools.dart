@@ -211,72 +211,6 @@ extension _ProfileDebugTools on _ProfileScreenState {
               ],
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      // Interstitial reklam testi
-                      try {
-                        final AdMobService adService = AdMobService();
-                        adService.forceShowInterstitialAd();
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Interstitial reklam test edildi'),
-                              backgroundColor: Colors.green,
-                            ),
-                          );
-                        }
-
-                      } catch (e) {
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Reklam test hatası: $e'),
-                              backgroundColor: Colors.red,
-                            ),
-                          );
-                        }
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.cyan,
-                    ),
-                    child: Text(
-                      'Reklam Test',
-                      style: TextStyle(fontSize: 10),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      // Debug durumunu göster
-                      final AdMobService adService = AdMobService();
-                      adService.debugAdStatus();
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Debug bilgileri console\'da'),
-                            backgroundColor: Colors.purple,
-                          ),
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.indigo,
-                    ),
-                    child: Text(
-                      'Debug Info',
-                      style: TextStyle(fontSize: 10),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
             Text(
               'Mevcut kullanım: ${_appUsageService.totalUsageMinutes} dakika',
               style: TextStyle(
@@ -312,20 +246,6 @@ extension _ProfileDebugTools on _ProfileScreenState {
               style: TextStyle(
                 fontSize: 11,
                 color: Colors.blue,
-              ),
-            ),
-            Text(
-              'AdMob Credits: ${AdMobService().mounted ? "HAZIR" : "BEKLİYOR"}',
-              style: TextStyle(
-                fontSize: 11,
-                color: AdMobService().mounted ? Colors.green : Colors.orange,
-              ),
-            ),
-            Text(
-              'Interstitial Ad: ${AdMobService().isInterstitialAdAvailable ? "MEVCUT" : "YOK"}',
-              style: TextStyle(
-                fontSize: 11,
-                color: AdMobService().isInterstitialAdAvailable ? Colors.green : Colors.red,
               ),
             ),
             Text(

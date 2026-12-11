@@ -8,7 +8,7 @@ import '../services/promo_code_service.dart';
 
 /// Kod penceresinin sonucu.
 enum CodeEntryOutcome {
-  /// Üretici kodu uygulandı, kullanıcı "1 ay ücretsiz başla"ya dokundu.
+  /// Üretici kodu uygulandı, kullanıcı "ücretsiz başla"ya dokundu.
   creatorSubscribe,
 
   /// Üretici kodu uygulandı, kullanıcı "Şimdi değil" dedi.
@@ -224,6 +224,8 @@ class _CodeEntrySheetState extends State<_CodeEntrySheet> {
   }
 
   Widget _buildApplied(String code, Color accent, Color muted) {
+    final days = CreatorCodeService().trialDays;
+    final shortTrial = CreatorCodeService.isShortTrial(days);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -237,7 +239,7 @@ class _CodeEntrySheetState extends State<_CodeEntrySheet> {
         ),
         const SizedBox(height: 6),
         Text(
-          l10n.kodUygulandiP1(code),
+          shortTrial ? l10n.kodUygulandiGunP1(code, days) : l10n.kodUygulandiP1(code),
           textAlign: TextAlign.center,
           style: GoogleFonts.outfit(fontSize: 14, color: muted),
         ),
@@ -252,7 +254,7 @@ class _CodeEntrySheetState extends State<_CodeEntrySheet> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             child: Text(
-              l10n.birAyUcretsizBasla,
+              shortTrial ? l10n.gunUcretsizBaslaP1(days) : l10n.birAyUcretsizBasla,
               style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.bold),
             ),
           ),

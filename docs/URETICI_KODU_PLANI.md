@@ -24,6 +24,17 @@ hesabı örnek olaylarla doğru; uygulama: `flutter analyze` temiz, 150 test ge�
 - **RevenueCat:** webhook "kavaid.app creator codes" → `https://kavaid.app/api/rc-webhook`, Authorization = `RC_WEBHOOK_AUTH`, ortam Both, tüm uygulamalar. Test olayı 200 + `not-creator` döndü. `default` offering'de aylık paket = `premium_monthly:edsdfsf` (Android) ve `kavaid_premium_monthly` (iOS), teklifler bunların üzerinde. Play teklif etiketleri SDK'ya Play'den gelir, içe aktarma gerekmez.
 - Kalan: 7.3.0 sürümü ve gerçek cihaz testi (§6). **Shehab 7.3.0 mağazalara çıkmadan paylaşmamalı** (kod alanı yalnız yeni sürümde var).
 
+### 0.2 Yeni program: 7 gün ücretsiz (11 Aralık 2026, yapıldı)
+
+Kullanıcı kararı: **eski üreticiler (SHEHAB, KTEST, ANNOOR, AAOARABI) 1 ay ücretsiz + 30 gün iade beklemesinde kalır; bundan sonra eklenen her üretici 7 gün ücretsiz, iade beklemesi YOK** (11 Ara ikinci karar: kazanç hemen ödenebilir; sonradan gelen iade bir sonraki ödemeden düşülür, panelde "sonrakinden düşülecek" diye görünür). Amaç: üretici ilk kazancını ~2 ay yerine ~1–2 haftada görsün. İade senaryosu yerelde gerçek webhook olaylarıyla denendi (ödeme → ödendi → iade → borç → sonraki ödemelerden düşme → tekrar gelen olay yok sayılır).
+
+- **D1:** `creators.trial_days` (varsayılan 7) ve `hold_days` eklendi (sütun varsayılanı uzakta 14 kaldı; yönetici sayfası yeni üreticiyi 0 ile açar, **elle INSERT yapılırsa `hold_days` = 0 yazılmalı**); eski 4 üretici 30/30'a çekildi (`scripts/creators-migrate-trial.sql`, bir kez çalıştırıldı; yedek oturum notunda). Elle INSERT'te `trial_days` varsayılanı 7'dir, `hold_days` için 0 açıkça yazılmalı.
+- **Site:** `/api/creator/<KOD>.json` artık `trial_days` döner. Link sayfası, üretici sayfası, yönetici mesajı ve komisyon bekletmesi üreticinin kendi süresini kullanır. Yönetici sayfası yeni üreticiyi her zaman 7/14 açar ve App Store adımında doğru teklif adını yazar. Yayında (11 Ara).
+- **Play:** `premium_monthly` / `edsdfsf` altında teklif `creator-free-7d`: geliştirici belirler, 1 hafta ücretsiz deneme, etiketler `creator7d` + `rc-ignore-offer`, etkin. Eski `creator-free-month` (etiket `creator`) aynen duruyor.
+- **App Store:** `kavaid_premium_monthly` altında offer code `creator-free-7d`: yeni aboneler, ilk hafta ücretsiz, 175 ülke, tanıtım teklifiyle birleşmez, henüz custom code yok. **Yeni üreticinin kodu buraya eklenir** (eskiler `creator-free-month` altında kalır).
+- **Uygulama (7.3.1'e girer):** `CreatorCodeService.trialDays` sunucudan okunur ve cihazda saklanır. Android'de teklif etiketi `PurchaseManager.creatorOfferTag` (30 → `creator`, 7 → `creator7d`) ile seçilir. Metinler `gunUcretsiz*P1` / `kodUygulandiGunP1` (12 dil). Testler `test/creator_trial_test.dart`.
+- **Dikkat (eski sürüm):** 7.3.0 `trial_days`'i bilmez. Yeni bir üreticinin kodunu 7.3.0'da girenler Android'de 1 ay ücretsiz alır (`creator` teklifi). iOS'ta Apple 1 hafta verir, ama uygulama "1 ay" yazar. **Yeni üreticiler 7.3.1 mağazalara çıkınca paylaşmaya başlamalı.**
+
 Not: Astro'nun yerleşik kaynak denetimi başka siteden gelen form isteklerini 403 ile reddediyor; JSON isteklerine (webhook, uygulama) dokunmuyor.
 
 ## 1. Ne yapıyoruz (tek paragraf)
@@ -210,15 +221,15 @@ Yeni anahtarlar: `kodunVarMi`, `kodGir`, `kodUygula`, `kodAktifP1` ("{code} kodu
 
 ## 7. Faz 4 — İşletme (her yeni üretici için)
 
-1. kavaid.app/admin/creators → "Yeni üretici" (kod, ad, oran, ay).
-2. App Store Connect → Subscriptions → Kavaid_Abonelikler → **Kavaid Aylık Premium (`kavaid_premium_monthly`)** → Subscription Prices "+" → offer codes listesi → `creator-free-month` → Custom Codes "+" → kod = üretici kodu, sınır 25.000, "No End Date". Sonra yönetici sayfasında "iOS kodu hazır" işaretle. (**iOS kodu açılmadan üretici paylaşıma başlamamalı.**) Google Play'de yeni üretici için bir şey yapılmaz: tek teklif herkes için ortak.
+1. kavaid.app/admin/creators → "Yeni üretici" (kod, ad, oran, ay). Yeni üretici otomatik olarak 7 gün ücretsiz, beklemesiz açılır (§0.2).
+2. App Store Connect → Subscriptions → Kavaid_Abonelikler → **Kavaid Aylık Premium (`kavaid_premium_monthly`)** → Subscription Prices "+" → offer codes listesi → **`creator-free-7d`** (yeni program; eski üreticiler `creator-free-month`) → Custom Codes "+" → kod = üretici kodu, sınır 25.000, "No End Date". Sonra yönetici sayfasında "iOS kodu hazır" işaretle. (**iOS kodu açılmadan üretici paylaşıma başlamamalı.**) Google Play'de yeni üretici için bir şey yapılmaz: tek teklif herkes için ortak.
 
 Komisyon kuralları (`creatorStats`, 5 Ara düzeltmesi, örnek olaylarla denendi):
 - Sayılan ödeme: INITIAL_PURCHASE, RENEWAL, NON_RENEWING_PURCHASE, REFUND_REVERSED. PRODUCT_CHANGE fiyatı sayılmaz (ücreti ayrı RENEWAL/INITIAL_PURCHASE ile gelir). İade = CANCELLATION + eksi fiyat, düşülür.
 - Net = fiyat × (1 − vergi − mağaza payı); olayda yoksa vergi 0, mağaza payı %15.
 - Süre ilk ücretli ödemeden başlar, takvim ayıyla: aylıkta ilk 12 ödeme, yıllıkta yalnız ilk yıl ödemesi (ikinci yıl yenilemesi sayılmaz). Penceredeki ödemenin iadesi 100 güne kadar düşülür.
 - Sahiplik sırası: kodu girenler tablosu (ilk kod kalıcı) → abone özelliği `creator_code` → olaydaki `offer_code` (Apple'da kodu doğrudan kullananlar); bulunan kod sonraki yenilemeler için tabloya yazılır.
-- Sandbox olayları sayılmaz. Son 30 günün kazancı bekletilir.
+- Sandbox olayları sayılmaz. Son `hold_days` günün kazancı bekletilir (eski üreticiler 30, yeniler 0: iade sonraki ödemeden düşer).
 - Link sayfası `/c/KOD` herkese İngilizce.
 3. Üreticiye hazır mesaj (yönetici sayfası üretir):
    > Your code: **SHEHAB** · Link: kavaid.app/c/SHEHAB

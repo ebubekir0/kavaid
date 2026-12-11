@@ -1611,7 +1611,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get kodGirAciklama =>
-      'Məzmun yaradıcısından aldığın kodu yaz və aylıq planda 1 ay pulsuz qazan.';
+      'Məzmun yaradıcısından aldığın kodu yaz və aylıq planı pulsuz sına.';
 
   @override
   String get kodUygula => 'Tətbiq et';
@@ -1643,6 +1643,31 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizP1(int days) {
+    return '$days gün pulsuz';
+  }
+
+  @override
+  String gunUcretsizSonraP1(int days, String price) {
+    return '$days gün pulsuz, sonra ayda $price';
+  }
+
+  @override
+  String gunUcretsizBaslaP1(int days) {
+    return '$days gün pulsuz başla';
+  }
+
+  @override
+  String gunUcretsizYenilemeP1(int days, String price) {
+    return '$days gün pulsuz, sonra ayda $price. Pulsuz müddət bitməzdən əvvəl mağaza hesabından ləğv etməsən, abunəlik avtomatik yenilənir.';
+  }
+
+  @override
+  String kodUygulandiGunP1(String code, int days) {
+    return '$code kodu tətbiq olundu: aylıq planda $days gün pulsuz.';
+  }
+
+  @override
   String get kodGecersiz => 'Bu kod etibarlı deyil.';
 
   @override
@@ -1663,7 +1688,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'Apple-ın kod səhifəsi açılır. Kod yazılıb, “Redeem”ə toxun.';
 
   @override
-  String get kodGirAltBaslik => 'Kodu yaz, ilk ay pulsuz';
+  String get kodGirAltBaslik => 'Kodu yaz, pulsuz sına';
 
   @override
   String get kodUygulandiBaslik => 'Kod tətbiq olundu!';

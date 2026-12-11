@@ -1647,7 +1647,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get kodGirAciklama =>
-      'Masukkan kode dari kreator untuk mendapatkan gratis 1 bulan di paket bulanan.';
+      'Masukkan kode dari kreator untuk mencoba paket bulanan secara gratis.';
 
   @override
   String get kodUygula => 'Terapkan';
@@ -1679,6 +1679,31 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizP1(int days) {
+    return 'Gratis $days hari';
+  }
+
+  @override
+  String gunUcretsizSonraP1(int days, String price) {
+    return 'Gratis $days hari, lalu $price/bulan';
+  }
+
+  @override
+  String gunUcretsizBaslaP1(int days) {
+    return 'Mulai gratis $days hari';
+  }
+
+  @override
+  String gunUcretsizYenilemeP1(int days, String price) {
+    return 'Gratis $days hari, lalu $price/bulan. Langganan diperpanjang otomatis kecuali kamu membatalkannya di akun toko sebelum masa gratis berakhir.';
+  }
+
+  @override
+  String kodUygulandiGunP1(String code, int days) {
+    return 'Kode $code diterapkan: gratis $days hari di paket bulanan.';
+  }
+
+  @override
   String get kodGecersiz => 'Kode ini tidak valid.';
 
   @override
@@ -1698,7 +1723,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Membuka halaman kode Apple. Kode sudah terisi, ketuk “Tukarkan”.';
 
   @override
-  String get kodGirAltBaslik => 'Masukkan kode, bulan pertama gratis';
+  String get kodGirAltBaslik => 'Masukkan kode, coba gratis';
 
   @override
   String get kodUygulandiBaslik => 'Kodemu sudah aktif!';

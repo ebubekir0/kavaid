@@ -1620,7 +1620,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get kodGirAciklama =>
-      'أدخل الرمز الذي حصلت عليه من صانع محتوى لتحصل على شهر مجاني في الخطة الشهرية.';
+      'أدخل الرمز الذي حصلت عليه من صانع محتوى لتجرّب الخطة الشهرية مجانًا.';
 
   @override
   String get kodUygula => 'تطبيق';
@@ -1652,6 +1652,31 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizP1(int days) {
+    return '$days أيام مجانًا';
+  }
+
+  @override
+  String gunUcretsizSonraP1(int days, String price) {
+    return '$days أيام مجانًا، ثم $price شهريًا';
+  }
+
+  @override
+  String gunUcretsizBaslaP1(int days) {
+    return 'ابدأ $days أيام مجانًا';
+  }
+
+  @override
+  String gunUcretsizYenilemeP1(int days, String price) {
+    return '$days أيام مجانًا، ثم $price شهريًا. يتجدد الاشتراك تلقائيًا ما لم تلغِه من حساب المتجر قبل انتهاء الفترة المجانية.';
+  }
+
+  @override
+  String kodUygulandiGunP1(String code, int days) {
+    return 'تم تطبيق الرمز $code: $days أيام مجانًا في الخطة الشهرية.';
+  }
+
+  @override
   String get kodGecersiz => 'هذا الرمز غير صالح.';
 
   @override
@@ -1670,7 +1695,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'جارٍ فتح صفحة رموز Apple. الرمز مكتوب، اضغط «استرداد».';
 
   @override
-  String get kodGirAltBaslik => 'أدخل رمزك واحصل على الشهر الأول مجانًا';
+  String get kodGirAltBaslik => 'أدخل رمزك وجرّب مجانًا';
 
   @override
   String get kodUygulandiBaslik => 'تم تطبيق رمزك!';

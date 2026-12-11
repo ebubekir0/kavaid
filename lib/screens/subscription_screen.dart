@@ -86,7 +86,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
   /// iOS: Apple teklif koduyla her zaman. Android: Play'deki `creator` teklifi
   /// mağazadan geldiyse (gelmediyse normal fiyat gösterilir, yanıltıcı olmasın).
   bool _creatorFreeMonth(PurchaseManager pm) =>
-      _creator.hasCode && (_isApplePlatform || pm.creatorMonthlyOption() != null);
+      _creator.hasCode &&
+      (_isApplePlatform || pm.creatorMonthlyOption(trialDays: _creator.trialDays) != null);
 
   /// Ortak kod penceresi (lib/widgets/code_entry_sheet.dart). Üretici kodu uygulanıp
   /// "1 ay ücretsiz başla" seçilirse satın alma hemen başlar.
@@ -113,6 +114,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
   /// iOS: ücretsiz ay Apple'ın teklif kodu sayfasında kullanılır (kod hazır yazılı).
   Future<void> _redeemOnApple(String code) async {
     _awaitingAppleRedeem = true;
+    await Provider.of<PurchaseManager>(context, listen: false).markExternalPurchasePending();
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.kodAppleSayfasi), duration: const Duration(seconds: 3)),
     );
@@ -265,10 +268,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
         ? (rawMonthly.isNotEmpty ? " ($rawMonthly)" : "")
         : (rawYearly.isNotEmpty ? " ($rawYearly)" : "");
 
-    // Üretici kodu: aylık planda 1 ay ücretsiz.
+    // Üretici kodu: aylık planda ücretsiz deneme (eski program 1 ay, yeni 7 gün).
     final creatorCode = _creator.code;
     final freeMonth = _creatorFreeMonth(pm);
     final freeMonthSelected = freeMonth && _selectedPlan == 'monthly';
+    final trialDays = _creator.trialDays;
+    final shortTrial = CreatorCodeService.isShortTrial(trialDays);
+    final freeBadge = shortTrial ? l10n.gunUcretsizP1(trialDays) : l10n.birAyUcretsiz;
 
     return Scaffold(
       body: Container(
@@ -349,7 +355,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                           // Kod alanı: "Kod gir" düğmesi ya da aktif kod satırı.
                           // Zaten Premium olan hesapta gösterilmez.
                           if (!pm.isPremium) ...[
-                            _buildCodeArea(creatorCode, freeMonth),
+                            _buildCodeArea(creatorCode, freeMonth ? freeBadge : null),
                             const SizedBox(height: 14),
                           ],
 
@@ -358,10 +364,12 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                             id: 'monthly',
                             title: l10n.aylikAbonelik,
                             subtitleText: freeMonth
-                                ? l10n.birAyUcretsizSonraP1(monthlyPrice)
+                                ? (shortTrial
+                                    ? l10n.gunUcretsizSonraP1(trialDays, monthlyPrice)
+                                    : l10n.birAyUcretsizSonraP1(monthlyPrice))
                                 : l10n.m1AyBoyuncaSinirsizErisim,
                             price: monthlyPrice,
-                            badge: freeMonth ? l10n.birAyUcretsiz : null,
+                            badge: freeMonth ? freeBadge : null,
                           ),
                           const SizedBox(height: 12),
                           _buildPlanTile(
@@ -399,7 +407,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                                     )
                                   : Text(
                                       freeMonthSelected
-                                          ? l10n.birAyUcretsizBasla
+                                          ? (shortTrial
+                                              ? l10n.gunUcretsizBaslaP1(trialDays)
+                                              : l10n.birAyUcretsizBasla)
                                           : _selectedPlan == 'monthly'
                                               ? l10n.aylikAboneOlButtonpricetext(buttonPriceText)
                                               : l10n.yillikAboneOlButtonpricetext(buttonPriceText),
@@ -416,7 +426,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                           // ihlaliydi.
                           if (freeMonthSelected) ...[
                             Text(
-                              l10n.ucretsizAyYenilemeP1(monthlyPrice),
+                              shortTrial
+                                  ? l10n.gunUcretsizYenilemeP1(trialDays, monthlyPrice)
+                                  : l10n.ucretsizAyYenilemeP1(monthlyPrice),
                               textAlign: TextAlign.center,
                               style: GoogleFonts.outfit(
                                 fontSize: 12,
@@ -517,7 +529,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
 
   /// Premium ekranındaki kod alanı. Kod yoksa planların üstünde çerçeveli "Kod gir"
   /// düğmesi, varsa yeşil "kod aktif" satırı.
-  Widget _buildCodeArea(String? creatorCode, bool freeMonth) {
+  Widget _buildCodeArea(String? creatorCode, String? freeBadge) {
     if (creatorCode != null) {
       return Container(
         width: double.infinity,
@@ -533,8 +545,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                freeMonth
-                    ? '${l10n.kodAktifP1(creatorCode)} · ${l10n.birAyUcretsiz}'
+                freeBadge != null
+                    ? '${l10n.kodAktifP1(creatorCode)} · $freeBadge'
                     : l10n.kodAktifP1(creatorCode),
                 style: GoogleFonts.outfit(fontSize: 14.5, color: Colors.white, fontWeight: FontWeight.w600),
               ),

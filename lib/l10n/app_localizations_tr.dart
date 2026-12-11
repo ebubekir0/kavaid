@@ -1598,7 +1598,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get kodGirAciklama =>
-      'Bir içerik üreticisinden aldığın kodu yaz. Aylık planda 1 ay ücretsiz kazanırsın.';
+      'Bir içerik üreticisinden aldığın kodu yaz, aylık planı ücretsiz dene.';
 
   @override
   String get kodUygula => 'Uygula';
@@ -1630,6 +1630,31 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizP1(int days) {
+    return '$days gün ücretsiz';
+  }
+
+  @override
+  String gunUcretsizSonraP1(int days, String price) {
+    return '$days gün ücretsiz, sonra $price/ay';
+  }
+
+  @override
+  String gunUcretsizBaslaP1(int days) {
+    return '$days gün ücretsiz başla';
+  }
+
+  @override
+  String gunUcretsizYenilemeP1(int days, String price) {
+    return '$days gün ücretsiz, sonra $price/ay. Ücretsiz süre bitmeden mağaza hesabından iptal etmezsen abonelik kendiliğinden yenilenir.';
+  }
+
+  @override
+  String kodUygulandiGunP1(String code, int days) {
+    return '$code kodu uygulandı: aylık planda $days gün ücretsiz.';
+  }
+
+  @override
   String get kodGecersiz => 'Bu kod geçerli değil.';
 
   @override
@@ -1650,7 +1675,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Apple’ın kod sayfası açılıyor. Kod hazır yazılı, “Kullan”a dokun.';
 
   @override
-  String get kodGirAltBaslik => 'Kodunu gir, ilk ay ücretsiz';
+  String get kodGirAltBaslik => 'Kodunu gir, ücretsiz dene';
 
   @override
   String get kodUygulandiBaslik => 'Kodun uygulandı!';

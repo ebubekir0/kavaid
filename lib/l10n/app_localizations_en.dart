@@ -1640,7 +1640,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kodGirAciklama =>
-      'Enter the code you got from a creator to get 1 month free on the monthly plan.';
+      'Enter the code you got from a creator to try the monthly plan for free.';
 
   @override
   String get kodUygula => 'Apply';
@@ -1672,6 +1672,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizP1(int days) {
+    return '$days days free';
+  }
+
+  @override
+  String gunUcretsizSonraP1(int days, String price) {
+    return '$days days free, then $price/month';
+  }
+
+  @override
+  String gunUcretsizBaslaP1(int days) {
+    return 'Start $days days free';
+  }
+
+  @override
+  String gunUcretsizYenilemeP1(int days, String price) {
+    return '$days days free, then $price/month. The subscription renews automatically unless you cancel in your store account before the free period ends.';
+  }
+
+  @override
+  String kodUygulandiGunP1(String code, int days) {
+    return 'Code $code applied: $days days free on the monthly plan.';
+  }
+
+  @override
   String get kodGecersiz => 'This code isn’t valid.';
 
   @override
@@ -1692,7 +1717,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Opening Apple’s code page. Your code is filled in, tap “Redeem”.';
 
   @override
-  String get kodGirAltBaslik => 'Enter your code, get the first month free';
+  String get kodGirAltBaslik => 'Enter your code, try it free';
 
   @override
   String get kodUygulandiBaslik => 'Your code is applied!';

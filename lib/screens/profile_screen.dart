@@ -13,7 +13,6 @@ import '../services/one_time_purchase_service.dart';
 import '../services/turkce_analytics_service.dart';
 import '../services/app_usage_service.dart';
 import '../services/global_config_service.dart';
-import '../services/admob_service.dart';
 import '../services/review_service.dart';
 import '../services/rating_prompt_service.dart';
 import '../services/book_store_service.dart';
@@ -1546,9 +1545,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _shareApp() async {
     try {
-      // Uygulama içi işlem flag'ini set et - reklam engellemek için
-      AdMobService().setInAppActionFlag('paylaşım');
-      
       // Analytics event'i gönder
       await TurkceAnalyticsService.uygulamaPaylasildi();
       
@@ -1562,17 +1558,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       
       debugPrint('✅ Uygulama başarıyla paylaşıldı');
       
-      // Paylaşım tamamlandıktan 1 dakika sonra flag'i temizle
-      // (1 dakika boyunca hiçbir şekilde geçiş reklamı gösterilmesin)
-      Future.delayed(const Duration(minutes: 1), () {
-        AdMobService().clearInAppActionFlag();
-        debugPrint('🔓 Paylaşım işlemi sonrası 1 dakika flag temizlendi');
-      });
-      
     } catch (e) {
       debugPrint('❌ Paylaşım hatası: $e');
-      // Hata durumunda da flag'i temizle
-      AdMobService().clearInAppActionFlag();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

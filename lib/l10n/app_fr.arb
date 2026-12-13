@@ -498,6 +498,8 @@
   "gunUcretsizSonraP1": "{days} jours gratuits, puis {price}/mois",
   "gunUcretsizBaslaP1": "Commencer {days} jours gratuits",
   "gunUcretsizYenilemeP1": "{days} jours gratuits, puis {price}/mois. L’abonnement se renouvelle automatiquement si vous ne l’annulez pas dans votre compte store avant la fin de la période gratuite.",
+  "gunUcretsizSonraYillikP1": "{days} jours gratuits, puis {price}/an",
+  "gunUcretsizYenilemeYillikP1": "{days} jours gratuits, puis {price}/an. Si vous annulez dans votre compte store avant la fin de la période gratuite, vous ne payez rien ; sinon l’abonnement se renouvelle automatiquement.",
   "kodUygulandiGunP1": "Code {code} appliqué : {days} jours gratuits sur l’abonnement mensuel.",
   "kodGecersiz": "Ce code n’est pas valide.",
   "kodZatenVarP1": "Votre compte a déjà un code : {code}",

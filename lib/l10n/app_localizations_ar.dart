@@ -1672,6 +1672,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizSonraYillikP1(int days, String price) {
+    return '$days أيام مجانًا، ثم $price سنويًا';
+  }
+
+  @override
+  String gunUcretsizYenilemeYillikP1(int days, String price) {
+    return '$days أيام مجانًا، ثم $price سنويًا. إذا ألغيت من حساب المتجر قبل انتهاء الفترة المجانية فلن تدفع شيئًا، وإلا يتجدد الاشتراك تلقائيًا.';
+  }
+
+  @override
   String kodUygulandiGunP1(String code, int days) {
     return 'تم تطبيق الرمز $code: $days أيام مجانًا في الخطة الشهرية.';
   }

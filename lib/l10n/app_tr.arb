@@ -2110,6 +2110,30 @@
       }
     }
   },
+  "gunUcretsizSonraYillikP1": "{days} gün ücretsiz, sonra {price}/yıl",
+  "@gunUcretsizSonraYillikP1": {
+    "description": "Yıllık plan 7 gün ücretsiz deneme (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "gunUcretsizYenilemeYillikP1": "{days} gün ücretsiz, sonra {price}/yıl. Ücretsiz süre bitmeden mağaza hesabından iptal edersen hiçbir ücret ödemezsin; etmezsen abonelik kendiliğinden yenilenir.",
+  "@gunUcretsizYenilemeYillikP1": {
+    "description": "Yıllık plan 7 gün ücretsiz deneme (lib/screens/subscription_screen.dart)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "kodUygulandiGunP1": "{code} kodu uygulandı: aylık planda {days} gün ücretsiz.",
   "@kodUygulandiGunP1": {
     "description": "Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)",

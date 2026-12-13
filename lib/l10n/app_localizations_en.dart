@@ -1692,6 +1692,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizSonraYillikP1(int days, String price) {
+    return '$days days free, then $price/year';
+  }
+
+  @override
+  String gunUcretsizYenilemeYillikP1(int days, String price) {
+    return '$days days free, then $price/year. Cancel in your store account before the free period ends and you pay nothing; otherwise the subscription renews automatically.';
+  }
+
+  @override
   String kodUygulandiGunP1(String code, int days) {
     return 'Code $code applied: $days days free on the monthly plan.';
   }

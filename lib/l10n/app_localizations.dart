@@ -3106,6 +3106,18 @@ abstract class AppLocalizations {
   /// **'{days} gün ücretsiz, sonra {price}/ay. Ücretsiz süre bitmeden mağaza hesabından iptal etmezsen abonelik kendiliğinden yenilenir.'**
   String gunUcretsizYenilemeP1(int days, String price);
 
+  /// Yıllık plan 7 gün ücretsiz deneme (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün ücretsiz, sonra {price}/yıl'**
+  String gunUcretsizSonraYillikP1(int days, String price);
+
+  /// Yıllık plan 7 gün ücretsiz deneme (lib/screens/subscription_screen.dart)
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün ücretsiz, sonra {price}/yıl. Ücretsiz süre bitmeden mağaza hesabından iptal edersen hiçbir ücret ödemezsin; etmezsen abonelik kendiliğinden yenilenir.'**
+  String gunUcretsizYenilemeYillikP1(int days, String price);
+
   /// Üretici kodu, gün bazlı ücretsiz deneme (lib/screens/subscription_screen.dart)
   ///
   /// In tr, this message translates to:

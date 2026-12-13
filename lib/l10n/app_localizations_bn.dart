@@ -1666,6 +1666,16 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizSonraYillikP1(int days, String price) {
+    return '$days দিন ফ্রি, তারপর $price/বছর';
+  }
+
+  @override
+  String gunUcretsizYenilemeYillikP1(int days, String price) {
+    return '$days দিন ফ্রি, তারপর $price/বছর। ফ্রি সময় শেষ হওয়ার আগে স্টোর অ্যাকাউন্ট থেকে বাতিল করলে কিছুই দিতে হবে না; না করলে সাবস্ক্রিপশন স্বয়ংক্রিয়ভাবে নবায়ন হবে।';
+  }
+
+  @override
   String kodUygulandiGunP1(String code, int days) {
     return '$code কোড প্রয়োগ হয়েছে: মাসিক প্ল্যানে $days দিন ফ্রি।';
   }

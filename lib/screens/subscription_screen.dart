@@ -28,6 +28,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
   bool _isLoading = false;
   String _selectedPlan = 'monthly';
 
+  /// Kullanıcı planı kendisi seçti mi? Seçmediyse ve yıllıkta ücretsiz deneme
+  /// varsa yıllık önceden seçili gelir.
+  bool _userPickedPlan = false;
+
   /// iOS'ta Apple'ın kod sayfasına gidildi; uygulamaya dönünce satın alma tazelenir.
   bool _awaitingAppleRedeem = false;
   final CreatorCodeService _creator = CreatorCodeService();
@@ -105,7 +109,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
     await _creator.load();
     if (pm.getPrice('monthly').isEmpty) await pm.fetchProducts();
     if (!mounted) return;
-    setState(() => _selectedPlan = 'monthly');
+    setState(() {
+      _selectedPlan = 'monthly';
+      _userPickedPlan = true;
+    });
     if (_creator.code != null && _creatorFreeMonth(pm) && !pm.isPremium) {
       await _handlePurchase();
     }
@@ -264,6 +271,14 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
 
     final yearlyDiscount = pm.yearlyDiscountPercent();
 
+    // Yıllık planda mağaza deneme teklifi (Play `yearly-free-7d`, Apple tanıtım
+    // teklifi). Yalnız kullanıcı uygunsa gelir; değilse ekranda "ücretsiz" yazmaz.
+    final yearlyTrialDays = pm.isPremium ? null : pm.yearlyTrialDays();
+    if (!_userPickedPlan && _creator.code == null && yearlyTrialDays != null) {
+      _selectedPlan = 'yearly';
+    }
+    final yearlyTrialSelected = yearlyTrialDays != null && _selectedPlan == 'yearly';
+
     final buttonPriceText = _selectedPlan == 'monthly'
         ? (rawMonthly.isNotEmpty ? " ($rawMonthly)" : "")
         : (rawYearly.isNotEmpty ? " ($rawYearly)" : "");
@@ -369,19 +384,24 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                                     : l10n.birAyUcretsizSonraP1(monthlyPrice))
                                 : l10n.m1AyBoyuncaSinirsizErisim,
                             price: monthlyPrice,
-                            badge: freeMonth ? freeBadge : null,
+                            badges: [if (freeMonth) freeBadge],
                           ),
                           const SizedBox(height: 12),
                           _buildPlanTile(
                             id: 'yearly',
                             title: l10n.yillikAbonelik,
-                            subtitleText: yearlyMonthlyCost.isEmpty
-                                ? l10n.m1YilBoyuncaSinirsizErisim
-                                : l10n.m1YilBoyuncaSinirsizErisim2(yearlyMonthlyCost),
+                            subtitleText: yearlyTrialDays != null
+                                ? l10n.gunUcretsizSonraYillikP1(yearlyTrialDays, yearlyPrice)
+                                : yearlyMonthlyCost.isEmpty
+                                    ? l10n.m1YilBoyuncaSinirsizErisim
+                                    : l10n.m1YilBoyuncaSinirsizErisim2(yearlyMonthlyCost),
                             price: yearlyPrice,
                             // Mağaza fiyatlarından hesaplanır; fiyat değişince
                             // rozet kendiliğinden doğru kalır.
-                            badge: yearlyDiscount == null ? null : l10n.yearlydiscountIndirim(yearlyDiscount),
+                            badges: [
+                              if (yearlyTrialDays != null) l10n.gunUcretsizP1(yearlyTrialDays),
+                              if (yearlyDiscount != null) l10n.yearlydiscountIndirim(yearlyDiscount),
+                            ],
                           ),
 
                           const SizedBox(height: 16),
@@ -410,6 +430,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                                           ? (shortTrial
                                               ? l10n.gunUcretsizBaslaP1(trialDays)
                                               : l10n.birAyUcretsizBasla)
+                                          : yearlyTrialSelected
+                                              ? l10n.gunUcretsizBaslaP1(yearlyTrialDays)
                                           : _selectedPlan == 'monthly'
                                               ? l10n.aylikAboneOlButtonpricetext(buttonPriceText)
                                               : l10n.yillikAboneOlButtonpricetext(buttonPriceText),
@@ -429,6 +451,19 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                               shortTrial
                                   ? l10n.gunUcretsizYenilemeP1(trialDays, monthlyPrice)
                                   : l10n.ucretsizAyYenilemeP1(monthlyPrice),
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.outfit(
+                                fontSize: 12,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                height: 1.35,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                          if (yearlyTrialSelected) ...[
+                            Text(
+                              l10n.gunUcretsizYenilemeYillikP1(yearlyTrialDays, yearlyPrice),
                               textAlign: TextAlign.center,
                               style: GoogleFonts.outfit(
                                 fontSize: 12,
@@ -604,12 +639,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
     required String title,
     required String subtitleText,
     required String price,
-    String? badge,
+    List<String> badges = const [],
   }) {
     final isSelected = _selectedPlan == id;
 
     return GestureDetector(
-      onTap: () => setState(() => _selectedPlan = id),
+      onTap: () => setState(() {
+        _selectedPlan = id;
+        _userPickedPlan = true;
+      }),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -659,7 +697,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                if (badge != null) ...[
+                for (final badge in badges)
                   Container(
                     margin: const EdgeInsets.only(bottom: 4),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -672,7 +710,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                       style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                   ),
-                ],
                 Text(
                   price,
                   style: TextStyle(

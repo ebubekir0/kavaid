@@ -498,6 +498,8 @@
   "gunUcretsizSonraP1": "{days} Tage gratis, danach {price}/Monat",
   "gunUcretsizBaslaP1": "{days} Tage gratis starten",
   "gunUcretsizYenilemeP1": "{days} Tage gratis, danach {price}/Monat. Das Abo verlängert sich automatisch, wenn du es nicht vor Ende der Gratiszeit in deinem Store-Konto kündigst.",
+  "gunUcretsizSonraYillikP1": "{days} Tage gratis, danach {price}/Jahr",
+  "gunUcretsizYenilemeYillikP1": "{days} Tage gratis, danach {price}/Jahr. Kündigst du vor Ende der Gratiszeit in deinem Store-Konto, zahlst du nichts; sonst verlängert sich das Abo automatisch.",
   "kodUygulandiGunP1": "Code {code} eingelöst: {days} Tage gratis im Monatsabo.",
   "kodGecersiz": "Dieser Code ist ungültig.",
   "kodZatenVarP1": "Dein Konto hat bereits einen Code: {code}",

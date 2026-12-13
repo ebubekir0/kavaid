@@ -498,6 +498,8 @@
   "gunUcretsizSonraP1": "{days} أيام مجانًا، ثم {price} شهريًا",
   "gunUcretsizBaslaP1": "ابدأ {days} أيام مجانًا",
   "gunUcretsizYenilemeP1": "{days} أيام مجانًا، ثم {price} شهريًا. يتجدد الاشتراك تلقائيًا ما لم تلغِه من حساب المتجر قبل انتهاء الفترة المجانية.",
+  "gunUcretsizSonraYillikP1": "{days} أيام مجانًا، ثم {price} سنويًا",
+  "gunUcretsizYenilemeYillikP1": "{days} أيام مجانًا، ثم {price} سنويًا. إذا ألغيت من حساب المتجر قبل انتهاء الفترة المجانية فلن تدفع شيئًا، وإلا يتجدد الاشتراك تلقائيًا.",
   "kodUygulandiGunP1": "تم تطبيق الرمز {code}: {days} أيام مجانًا في الخطة الشهرية.",
   "kodGecersiz": "هذا الرمز غير صالح.",
   "kodZatenVarP1": "لحسابك رمز بالفعل: {code}",

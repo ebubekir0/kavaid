@@ -1005,9 +1005,70 @@ class PurchaseManager extends ChangeNotifier {
       }
     }
 
+    await _refreshYearlyIntroEligibility();
+
     _hasFetchedProducts = true;
     _isFetchingProducts = false;
     notifyListeners();
+  }
+
+  /// iOS: Apple'ın tanıtım teklifi (yıllık 1 hafta ücretsiz) yalnız ilk kez
+  /// abone olana verilir. Uygun olmayana ekranda "ücretsiz" yazmamak için
+  /// uygunluk sorulur. Android'de gerek yok: Play yalnız uygun teklifleri döndürür.
+  bool? _yearlyIntroEligible;
+
+  Future<void> _refreshYearlyIntroEligibility() async {
+    if (kIsWeb || !Platform.isIOS) return;
+    final product = _findStoreProduct(yearly: true);
+    if (product?.introductoryPrice == null) {
+      _yearlyIntroEligible = null;
+      return;
+    }
+    try {
+      final result = await Purchases.checkTrialOrIntroductoryPriceEligibility(
+        [product!.identifier],
+      ).timeout(const Duration(seconds: 5));
+      final status = result[product.identifier]?.status;
+      // Bilinmiyorsa Apple satın alma sayfası zaten doğru fiyatı gösterir; ekranda
+      // yanlış "ücretsiz" vaadi olmasın diye yalnız kesin uygunlukta gösterilir.
+      _yearlyIntroEligible = status == IntroEligibilityStatus.introEligibilityStatusEligible;
+    } catch (e) {
+      debugPrint('[RevenueCat] Intro eligibility error: $e');
+      _yearlyIntroEligible = false;
+    }
+  }
+
+  /// Yıllık planın ücretsiz deneme süresi (gün). Mağazada deneme yoksa ya da
+  /// kullanıcı uygun değilse null. Android: Play teklifi `yearly-free-7d`
+  /// (RevenueCat varsayılan seçenek olarak denemeyi seçer). iOS: tanıtım teklifi.
+  int? yearlyTrialDays() {
+    final product = _findStoreProduct(yearly: true);
+    if (product == null) return null;
+    if (!kIsWeb && Platform.isIOS) {
+      final intro = product.introductoryPrice;
+      if (intro == null || intro.price > 0 || _yearlyIntroEligible != true) return null;
+      return trialPeriodToDays(intro.periodUnit, intro.periodNumberOfUnits * intro.cycles);
+    }
+    final period = product.defaultOption?.freePhase?.billingPeriod;
+    if (period == null) return null;
+    return trialPeriodToDays(period.unit, period.value);
+  }
+
+  @visibleForTesting
+  static int? trialPeriodToDays(PeriodUnit unit, int value) {
+    if (value <= 0) return null;
+    switch (unit) {
+      case PeriodUnit.day:
+        return value;
+      case PeriodUnit.week:
+        return value * 7;
+      case PeriodUnit.month:
+        return value * 30;
+      case PeriodUnit.year:
+        return value * 365;
+      case PeriodUnit.unknown:
+        return null;
+    }
   }
 
   String getPrice(String packageId) {

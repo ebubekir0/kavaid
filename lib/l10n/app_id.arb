@@ -498,6 +498,8 @@
   "gunUcretsizSonraP1": "Gratis {days} hari, lalu {price}/bulan",
   "gunUcretsizBaslaP1": "Mulai gratis {days} hari",
   "gunUcretsizYenilemeP1": "Gratis {days} hari, lalu {price}/bulan. Langganan diperpanjang otomatis kecuali kamu membatalkannya di akun toko sebelum masa gratis berakhir.",
+  "gunUcretsizSonraYillikP1": "Gratis {days} hari, lalu {price}/tahun",
+  "gunUcretsizYenilemeYillikP1": "Gratis {days} hari, lalu {price}/tahun. Batalkan di akun toko sebelum masa gratis berakhir dan kamu tidak membayar apa pun; jika tidak, langganan diperpanjang otomatis.",
   "kodUygulandiGunP1": "Kode {code} diterapkan: gratis {days} hari di paket bulanan.",
   "kodGecersiz": "Kode ini tidak valid.",
   "kodZatenVarP1": "Akunmu sudah punya kode: {code}",

@@ -498,6 +498,8 @@
   "gunUcretsizSonraP1": "{days} gün pulsuz, sonra ayda {price}",
   "gunUcretsizBaslaP1": "{days} gün pulsuz başla",
   "gunUcretsizYenilemeP1": "{days} gün pulsuz, sonra ayda {price}. Pulsuz müddət bitməzdən əvvəl mağaza hesabından ləğv etməsən, abunəlik avtomatik yenilənir.",
+  "gunUcretsizSonraYillikP1": "{days} gün pulsuz, sonra ildə {price}",
+  "gunUcretsizYenilemeYillikP1": "{days} gün pulsuz, sonra ildə {price}. Pulsuz müddət bitməzdən əvvəl mağaza hesabından ləğv etsən, heç nə ödəmirsən; əks halda abunəlik avtomatik yenilənir.",
   "kodUygulandiGunP1": "{code} kodu tətbiq olundu: aylıq planda {days} gün pulsuz.",
   "kodGecersiz": "Bu kod etibarlı deyil.",
   "kodZatenVarP1": "Hesabında artıq kod var: {code}",

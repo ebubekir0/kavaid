@@ -498,6 +498,8 @@
   "gunUcretsizSonraP1": "{days} kun bepul, keyin oyiga {price}",
   "gunUcretsizBaslaP1": "{days} kun bepul boshlash",
   "gunUcretsizYenilemeP1": "{days} kun bepul, keyin oyiga {price}. Bepul muddat tugashidan oldin do‘kon hisobingizda bekor qilmasangiz, obuna avtomatik yangilanadi.",
+  "gunUcretsizSonraYillikP1": "{days} kun bepul, keyin yiliga {price}",
+  "gunUcretsizYenilemeYillikP1": "{days} kun bepul, keyin yiliga {price}. Bepul muddat tugashidan oldin do‘kon hisobingizda bekor qilsangiz, hech narsa to‘lamaysiz; aks holda obuna avtomatik yangilanadi.",
   "kodUygulandiGunP1": "{code} kodi qo‘llandi: oylik tarifda {days} kun bepul.",
   "kodGecersiz": "Bu kod yaroqsiz.",
   "kodZatenVarP1": "Hisobingizda allaqachon kod bor: {code}",

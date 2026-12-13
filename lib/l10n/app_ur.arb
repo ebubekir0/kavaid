@@ -498,6 +498,8 @@
   "gunUcretsizSonraP1": "{days} دن مفت، پھر {price} ماہانہ",
   "gunUcretsizBaslaP1": "{days} دن مفت شروع کریں",
   "gunUcretsizYenilemeP1": "{days} دن مفت، پھر {price} ماہانہ۔ اگر آپ مفت مدت ختم ہونے سے پہلے اسٹور اکاؤنٹ سے منسوخ نہ کریں تو سبسکرپشن خود بخود تجدید ہو جائے گی۔",
+  "gunUcretsizSonraYillikP1": "{days} دن مفت، پھر {price} سالانہ",
+  "gunUcretsizYenilemeYillikP1": "{days} دن مفت، پھر {price} سالانہ۔ اگر آپ مفت مدت ختم ہونے سے پہلے اسٹور اکاؤنٹ سے منسوخ کر دیں تو کچھ ادا نہیں کرنا ہوگا؛ ورنہ سبسکرپشن خود بخود تجدید ہو جائے گی۔",
   "kodUygulandiGunP1": "کوڈ {code} لاگو ہو گیا: ماہانہ پلان پر {days} دن مفت۔",
   "kodGecersiz": "یہ کوڈ درست نہیں ہے۔",
   "kodZatenVarP1": "آپ کے اکاؤنٹ میں پہلے سے ایک کوڈ ہے: {code}",

@@ -498,6 +498,8 @@
   "gunUcretsizSonraP1": "{days} days free, then {price}/month",
   "gunUcretsizBaslaP1": "Start {days} days free",
   "gunUcretsizYenilemeP1": "{days} days free, then {price}/month. The subscription renews automatically unless you cancel in your store account before the free period ends.",
+  "gunUcretsizSonraYillikP1": "{days} days free, then {price}/year",
+  "gunUcretsizYenilemeYillikP1": "{days} days free, then {price}/year. Cancel in your store account before the free period ends and you pay nothing; otherwise the subscription renews automatically.",
   "kodUygulandiGunP1": "Code {code} applied: {days} days free on the monthly plan.",
   "kodGecersiz": "This code isn’t valid.",
   "kodZatenVarP1": "Your account already has a code: {code}",

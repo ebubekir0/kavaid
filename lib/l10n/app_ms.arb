@@ -498,6 +498,8 @@
   "gunUcretsizSonraP1": "{days} hari percuma, kemudian {price}/bulan",
   "gunUcretsizBaslaP1": "Mula {days} hari percuma",
   "gunUcretsizYenilemeP1": "{days} hari percuma, kemudian {price}/bulan. Langganan diperbaharui secara automatik melainkan anda membatalkannya dalam akaun kedai sebelum tempoh percuma tamat.",
+  "gunUcretsizSonraYillikP1": "{days} hari percuma, kemudian {price}/tahun",
+  "gunUcretsizYenilemeYillikP1": "{days} hari percuma, kemudian {price}/tahun. Batalkan dalam akaun kedai sebelum tempoh percuma tamat dan anda tidak membayar apa-apa; jika tidak, langganan diperbaharui secara automatik.",
   "kodUygulandiGunP1": "Kod {code} digunakan: {days} hari percuma bagi pelan bulanan.",
   "kodGecersiz": "Kod ini tidak sah.",
   "kodZatenVarP1": "Akaun anda sudah mempunyai kod: {code}",

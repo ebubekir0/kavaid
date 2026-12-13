@@ -1663,6 +1663,16 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizSonraYillikP1(int days, String price) {
+    return '$days gün pulsuz, sonra ildə $price';
+  }
+
+  @override
+  String gunUcretsizYenilemeYillikP1(int days, String price) {
+    return '$days gün pulsuz, sonra ildə $price. Pulsuz müddət bitməzdən əvvəl mağaza hesabından ləğv etsən, heç nə ödəmirsən; əks halda abunəlik avtomatik yenilənir.';
+  }
+
+  @override
   String kodUygulandiGunP1(String code, int days) {
     return '$code kodu tətbiq olundu: aylıq planda $days gün pulsuz.';
   }

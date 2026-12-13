@@ -1676,6 +1676,16 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String gunUcretsizSonraYillikP1(int days, String price) {
+    return '$days kun bepul, keyin yiliga $price';
+  }
+
+  @override
+  String gunUcretsizYenilemeYillikP1(int days, String price) {
+    return '$days kun bepul, keyin yiliga $price. Bepul muddat tugashidan oldin do‘kon hisobingizda bekor qilsangiz, hech narsa to‘lamaysiz; aks holda obuna avtomatik yangilanadi.';
+  }
+
+  @override
   String kodUygulandiGunP1(String code, int days) {
     return '$code kodi qo‘llandi: oylik tarifda $days kun bepul.';
   }

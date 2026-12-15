@@ -20,12 +20,18 @@ Eski API anahtarınız (`AIzaSyCbAR_1yQ2QVKbpyWRFj0VpOxAQZ2JBfas`) public kodda 
 4. **API restrictions** ekleyin:
    - Sadece **Generative Language API** seçin
 
-### 3. Firebase'e Yeni Anahtarı Ekleyin
-1. [Firebase Console](https://console.firebase.google.com) açın
-2. Projenizi seçin
-3. **Realtime Database** → **Data** sekmesine gidin
-4. `config` → `gemini_api` alanını bulun
-5. Yeni API anahtarınızı buraya yapıştırın
+### 3. Firebase'e Yeni Anahtarı Ekleyin (Remote Config)
+Uygulama anahtarı yalnızca Remote Config `gemini_api` parametresinden okur
+(`lib/services/api_keys.dart`). Derlemeye gömülmez.
+
+1. [Firebase Console](https://console.firebase.google.com) açın, projeyi seçin
+2. Sol menü **Run (Çalıştır)** → **Remote Config**
+3. **Add parameter (Parametre ekle)**: ad `gemini_api`, tür **String**
+4. Varsayılan değere yeni anahtarı yapıştırın → **Save** → üstte **Publish changes (Değişiklikleri yayınla)**
+5. Eski sürümler hâlâ **Realtime Database** → `config` → `gemini_api` alanını okuyor; kullanıcıların çoğu yeni sürüme geçince bu alanı silin
+
+Not: Remote Config değerleri gizli değildir; uygulamayı indiren biri okuyabilir.
+Asıl güvenli çözüm anahtarı bir Cloud Function'da tutmaktır (anahtar telefona hiç inmez).
 
 ### 4. Maliyetleri Kontrol Edin
 1. Google Cloud Console'da **Billing** → **Budget & alerts** gidin

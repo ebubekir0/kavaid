@@ -61,7 +61,7 @@ workflows:
       # Xcode 27 RevenueCat (purchases-ios 9.16) paketini derleyemiyor; 26.6 ile çalışıyor
       xcode: 26.6
       cocoapods: default
-      # GEMINI_API_KEY (Secure) bu grupta olmalı; yoksa AI asistan çalışmaz
+      # Gemini anahtarı burada değil, Firebase Remote Config'de (gemini_api)
       groups:
         - kavaid_secrets
       vars:
@@ -171,15 +171,10 @@ workflows:
           echo "Using NEXT_BUILD_NUMBER=${NEXT_BUILD_NUMBER}"
           # Persist for subsequent steps
           echo "NEXT_BUILD_NUMBER=${NEXT_BUILD_NUMBER}" >> "$CM_ENV"
-          # Gemini anahtarı derlemeye gömülür (yoksa Firebase'deki eski değere
-          # düşer ve AI asistan "şu an kullanılamıyor" der).
-          if [[ -z "${GEMINI_API_KEY:-}" ]]; then
-            echo "HATA: GEMINI_API_KEY tanımlı değil (kavaid_secrets grubu)." >&2
-            exit 1
-          fi
+          # Gemini anahtarı derlemeye gömülmez; uygulama onu Firebase
+          # Remote Config'deki gemini_api parametresinden okur.
           # Build with explicit build number to avoid duplicate CFBundleVersion
-          flutter build ios --release --no-codesign --build-number ${NEXT_BUILD_NUMBER} \
-            --dart-define=GEMINI_API_KEY=${GEMINI_API_KEY}
+          flutter build ios --release --no-codesign --build-number ${NEXT_BUILD_NUMBER}
       - name: Ensure Info.plist CFBundleVersion matches NEXT_BUILD_NUMBER
         script: |
           set -euo pipefail
@@ -363,8 +358,7 @@ workflows:
           # DEBUG flags you can read in Dart via const bool.fromEnvironment('DEBUG_LOGS')
           flutter build ios --release --no-codesign \
             --build-number ${NEXT_BUILD_NUMBER} \
-            --dart-define=DEBUG_LOGS=true \
-            --dart-define=GEMINI_API_KEY=${GEMINI_API_KEY:-}
+            --dart-define=DEBUG_LOGS=true
       - name: Ensure Info.plist CFBundleVersion matches
         script: |
           set -euo pipefail

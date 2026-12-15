@@ -1,31 +1,34 @@
-import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:flutter/foundation.dart';
 
-/// Gemini API anahtarının tek kaynağı.
+/// Gemini API anahtarının tek kaynağı: Firebase Remote Config `gemini_api`.
 ///
-/// Anahtar kaynak koda yazılmaz. Sırasıyla:
-/// 1. Derlemede verildiyse `--dart-define=GEMINI_API_KEY=...`
-///    (yerelde: `--dart-define-from-file=dart_defines.json`, dosya git'e girmez),
-/// 2. yoksa Firebase Realtime Database'deki `config/gemini_api` değeri.
+/// Uygulamadaki bütün yapay zekâ özellikleri (AI öğretmen, AI sohbet,
+/// lehçe çevirisi) anahtarı buradan alır. Anahtar kodda veya derlemede yoktur.
+/// Değiştirmek için: Firebase Console → Remote Config → `gemini_api` →
+/// değeri değiştir → Yayınla. Açık uygulamalar yeni değeri kendiliğinden alır
+/// (GlobalConfigService değişiklikleri dinler).
 ///
-/// İkinci yol sayesinde anahtar değiştiğinde uygulama güncellemesi gerekmez:
-/// Firebase Console'da `config/gemini_api` değerini değiştirmek yeterli.
+/// Not: Remote Config değerleri gizli değildir; uygulamayı indiren biri
+/// okuyabilir. Asıl güvenli yol anahtarı sunucuda (Cloud Function) tutmaktır.
 class ApiKeys {
   ApiKeys._();
 
-  static const String _compiled = String.fromEnvironment('GEMINI_API_KEY');
-  static String? _remote;
+  static const String _param = 'gemini_api';
 
   static Future<String> gemini() async {
-    if (_compiled.isNotEmpty) return _compiled;
-    final cached = _remote;
-    if (cached != null && cached.isNotEmpty) return cached;
-
-    final snapshot = await FirebaseDatabase.instance
-        .ref('config/gemini_api')
-        .get()
-        .timeout(const Duration(seconds: 8));
-    final value = snapshot.value?.toString().trim() ?? '';
-    if (value.isNotEmpty && value != 'null') _remote = value;
-    return value;
+    try {
+      final rc = FirebaseRemoteConfig.instance;
+      var value = rc.getString(_param).trim();
+      if (value.isEmpty) {
+        // Açılışta GlobalConfigService henüz çekmemiş olabilir.
+        await rc.fetchAndActivate().timeout(const Duration(seconds: 8));
+        value = rc.getString(_param).trim();
+      }
+      return value;
+    } catch (e) {
+      debugPrint('[ApiKeys] Remote Config okunamadı: $e');
+      return '';
+    }
   }
 }

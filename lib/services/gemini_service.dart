@@ -304,15 +304,8 @@ fiilCekimler (object): Fiilse çekimler.
         // Eksik alanları kontrol et ve ekle
         final updates = <String, dynamic>{};
 
-        if (!configData.containsKey('gemini_api') ||
-            configData['gemini_api'] == null ||
-            configData['gemini_api'] == '') {
-          // API anahtarı boş bırakılacak, Firebase Console'dan manuel eklenecek
-          updates['gemini_api'] = '';
-          debugPrint(
-            '📝 gemini_api alanı boş olarak eklenecek - Firebase Console\'dan manuel ekleyin',
-          );
-        }
+        // API anahtarı artık burada tutulmaz: Remote Config `gemini_api`
+        // (bkz. api_keys.dart). Bu yüzden alan oluşturulmuyor.
 
         if (!configData.containsKey('gemini_model') ||
             configData['gemini_model'] == null) {
@@ -353,7 +346,6 @@ fiilCekimler (object): Fiilse çekimler.
       } else {
         // Config alanı hiç yoksa tamamen oluştur
         await configRef.set({
-          'gemini_api': '', // Firebase Console'dan manuel eklenecek
           'gemini_model': _defaultModel,
           'gemini_prompt': _defaultPrompt,
           'ad_cooldown_seconds': _adCooldownSeconds,
@@ -371,11 +363,10 @@ fiilCekimler (object): Fiilse çekimler.
     }
   }
 
-  // API anahtarını manuel refresh et (artık her seferinde fresh alındığı için sadece log)
+  // API anahtarını bir sonraki istekte yeniden okut
   void clearApiKeyCache() {
-    debugPrint(
-      '🔄 API anahtarı bir sonraki istekte Firebase\'den fresh alınacak',
-    );
+    // Anahtar önbelleğe alınmaz; her istekte Remote Config'den güncel okunur.
+    debugPrint('🔄 API anahtarı her istekte Remote Config\'den okunuyor');
   }
 
   // Firebase config'i manuel olarak yeniden initialize et
@@ -385,9 +376,9 @@ fiilCekimler (object): Fiilse çekimler.
     await _initializeFirebaseConfig();
   }
 
-  // Manual olarak config değerlerini set et (test için)
+  // Manual olarak config değerlerini set et (test için).
+  // API anahtarı buradan yazılmaz; Firebase Console → Remote Config → gemini_api.
   Future<bool> setConfigValues({
-    String? apiKey,
     String? model,
     String? prompt,
   }) async {
@@ -398,11 +389,6 @@ fiilCekimler (object): Fiilse çekimler.
       final configRef = database.ref('config');
 
       final updates = <String, dynamic>{};
-
-      if (apiKey != null && apiKey.isNotEmpty) {
-        updates['gemini_api'] = apiKey;
-        debugPrint('🔑 API Key güncelleniyor: (gizli)');
-      }
 
       if (model != null && model.isNotEmpty) {
         updates['gemini_model'] = model;

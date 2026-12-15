@@ -252,6 +252,15 @@ class PurchaseManager extends ChangeNotifier {
       configuration,
     ).timeout(const Duration(seconds: 8));
     _isRevenueCatConfigured = true;
+
+    // Apple Ads (AdServices) attribution: ATT izni gerektirmez.
+    if (Platform.isIOS) {
+      try {
+        await Purchases.enableAdServicesAttributionTokenCollection();
+      } catch (e) {
+        debugPrint('[RevenueCat] AdServices attribution error: $e');
+      }
+    }
   }
 
   Future<void> _ensureRevenueCatReady() async {

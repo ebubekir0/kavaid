@@ -1,9 +1,15 @@
+import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../screens/subscription_screen.dart';
 import '../services/auth_service.dart';
+import '../services/purchase_manager.dart';
 import '../services/dictionary_language.dart';
 import '../services/language_service.dart';
 import '../services/learn_language.dart';
@@ -31,6 +37,7 @@ class AppIntroScreen extends StatefulWidget {
   static final GlobalKey inlineKey = GlobalKey();
 
   static const _aiIntroSeenKey = 'ai_intro_seen_v1';
+  static const _trialOfferShownKey = 'onboarding_trial_offer_shown_v1';
 
   static Future<bool> shouldShow() async {
     final prefs = await SharedPreferences.getInstance();
@@ -277,10 +284,44 @@ class _AppIntroScreenState extends State<AppIntroScreen> {
       }
     } catch (_) {}
     if (!mounted) return;
+    await _maybeShowTrialOffer();
+    if (!mounted) return;
     if (widget.onDone != null) {
       widget.onDone!();
     } else {
       Navigator.of(context).pop();
+    }
+  }
+
+  /// Tanıtımın sonunda, yalnız bir kez: yıllık planda ücretsiz deneme varsa abonelik
+  /// ekranı (yıllık önceden seçili, "X gün ücretsiz başla"). Kapatılabilir.
+  /// Premium kullanıcıya, denemeye uygun olmayana ve mobil dışında gösterilmez.
+  Future<void> _maybeShowTrialOffer() async {
+    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
+    final navigator = Navigator.of(context);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(AppIntroScreen._trialOfferShownKey) == true) return;
+      final pm = PurchaseManager();
+      if (pm.isPremium) return;
+      await pm.fetchProducts().timeout(const Duration(seconds: 4));
+      if (pm.isPremium) return;
+      final days = pm.yearlyTrialDays();
+      if (days == null || !mounted) return;
+      await prefs.setBool(AppIntroScreen._trialOfferShownKey, true);
+      unawaited(FirebaseAnalytics.instance.logEvent(
+        name: 'onboarding_paywall_view',
+        parameters: {'trial_days': days},
+      ));
+      await navigator.push(
+        MaterialPageRoute<void>(builder: (_) => const SubscriptionScreen()),
+      );
+      unawaited(FirebaseAnalytics.instance.logEvent(
+        name: 'onboarding_paywall_close',
+        parameters: {'premium': pm.isPremium ? 1 : 0},
+      ));
+    } catch (e) {
+      debugPrint('[Intro] Trial offer skipped: $e');
     }
   }
 

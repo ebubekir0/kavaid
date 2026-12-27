@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # App Store'da yayındaki sürüm "7" (29 Ekim 2026); Apple yeni sürüm adının
 # ondan büyük olmasını istiyor, bu yüzden iki mağaza da 7.x serisinde.
 # Play'deki son versionCode 5019; her yüklemede +1.
-version: 7.3.4+5026
+version: 7.4.0+5028
 
 environment:
   sdk: ^3.8.1
@@ -235,6 +235,22 @@ flutter:
       fonts:
         - asset: assets/fonts/PlayfairDisplay-Italic.ttf
           style: italic
+    # Çıkartma yazıları. Uygulamanın içinde: sonradan inen yazı tipi, yüklenince ekrandaki bütün
+    # yazıları yeniden dizdirip pencereyi takıyordu. Lisans: assets/fonts/OFL-cikartma.txt
+    - family: BalooBhaijaan2
+      fonts:
+        - asset: assets/fonts/BalooBhaijaan2-ExtraBold.ttf
+          weight: 800
+    - family: Lalezar
+      fonts:
+        - asset: assets/fonts/Lalezar-Regular.ttf
+    - family: Rakkas
+      fonts:
+        - asset: assets/fonts/Rakkas-Regular.ttf
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu-Bold.ttf
+          weight: 700
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package

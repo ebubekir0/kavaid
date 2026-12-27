@@ -1789,4 +1789,118 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get learnPreparing => 'Buch wird vorbereitet...';
+
+  @override
+  String get cikartmaYap => 'Sticker erstellen';
+
+  @override
+  String get cikartmaTanitim => 'Verschicke dieses Wort als WhatsApp-Sticker';
+
+  @override
+  String get cikartmaWhatsappaEkle => 'Zu WhatsApp hinzufügen';
+
+  @override
+  String get cikartmaWhatsappiAc => 'WhatsApp öffnen';
+
+  @override
+  String get cikartmaEklendi =>
+      'Hinzugefügt. Du findest ihn in WhatsApp bei den Stickern, im Paket Kavaid.';
+
+  @override
+  String get cikartmaYazisiz => 'Ohne Text';
+
+  @override
+  String get cikartmaOlmadi =>
+      'Der Sticker konnte nicht hinzugefügt werden. Versuche es erneut.';
+
+  @override
+  String get soruBaslik => 'Frag das Wörterbuch';
+
+  @override
+  String soruAnlam(Object word) {
+    return 'Was bedeutet $word?';
+  }
+
+  @override
+  String soruTers(Object meaning) {
+    return 'Wie sagt man „$meaning“ auf Arabisch?';
+  }
+
+  @override
+  String soruCumle(Object word) {
+    return 'Wie verwendet man $word im Satz?';
+  }
+
+  @override
+  String soruKok(Object word) {
+    return 'Von welcher Wurzel kommt $word?';
+  }
+
+  @override
+  String soruKokten(Object root) {
+    return 'Was gehört zur Wurzel $root?';
+  }
+
+  @override
+  String soruCogul(Object word) {
+    return 'Wie lautet der Plural von $word?';
+  }
+
+  @override
+  String soruMuzari(Object word) {
+    return 'Wie lautet die Gegenwart von $word?';
+  }
+
+  @override
+  String soruMastar(Object word) {
+    return 'Wie lautet der Infinitiv von $word?';
+  }
+
+  @override
+  String soruTekil(Object word) {
+    return 'Wie lautet der Singular von $word?';
+  }
+
+  @override
+  String soruEmir(Object word) {
+    return 'Wie lautet der Imperativ von $word?';
+  }
+
+  @override
+  String soruMuzariden(Object word) {
+    return '$word gehört zu welchem Verb?';
+  }
+
+  @override
+  String soruMastardan(Object word) {
+    return '$word gehört zu welchem Verb?';
+  }
+
+  @override
+  String soruCekim(Object word) {
+    return 'Wie wird $word konjugiert?';
+  }
+
+  @override
+  String soruHarfiCer(Object word) {
+    return 'Welche Präposition steht bei $word?';
+  }
+
+  @override
+  String soruCumleAnlam(Object sentence) {
+    return 'Was heißt $sentence?';
+  }
+
+  @override
+  String soruAyniKok(Object word) {
+    return 'Was ist mit $word verwandt?';
+  }
+
+  @override
+  String soruTur(Object word) {
+    return 'Welche Wortart ist $word?';
+  }
+
+  @override
+  String get soruYenile => 'Neu laden';
 }

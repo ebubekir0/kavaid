@@ -21,6 +21,7 @@ import 'widgets/rating_prompt_dialog.dart';
 import 'services/rating_prompt_service.dart';
 import 'services/review_service.dart';
 import 'utils/performance_utils.dart';
+import 'utils/hide_on_scroll.dart';
 import 'utils/perf_log.dart';
 import 'utils/image_cache_manager.dart';
 import 'utils/database_cleanup_utility.dart';
@@ -310,6 +311,7 @@ Future<void> main() async {
     () async {
       WidgetsFlutterBinding.ensureInitialized();
       PerfLog.mark('main');
+      PerfLog.watchFrames();
 
       // Release'de debug log'larını kapat: hem performans hem de log'lara
       // hassas bilgi (API anahtarı uzunluğu, kullanıcı verisi) düşmemesi için.
@@ -1198,6 +1200,7 @@ class _MainScreenState extends State<MainScreen> {
       return; // Seçili sekmeye tekrar tıklamada state değiştirme
     }
 
+    HideOnScroll.navBar.show();
     // Farklı bir sekmeye geçiliyorsa yalnızca index'i değiştir
     setState(() => _currentIndex = realIndex);
 
@@ -1273,6 +1276,11 @@ class _MainScreenState extends State<MainScreen> {
           // Diğer sekmelerdeyken geri tuşu uygulamayı kapatmak yerine Ana sekmeye dönsün
           if (_currentIndex != 0) {
             setState(() => _currentIndex = 0);
+            return;
+          }
+          // Hazır sorudan açılan karttan önce sorulara dönülür.
+          if (HomeScreen.closeQuestion case final close?) {
+            close();
             return;
           }
           // Ana sekmede, sistemin geri tuşu davranışını uygula: uygulamadan
@@ -1432,97 +1440,108 @@ class _MainScreenState extends State<MainScreen> {
                 start: 0,
                 end: 0,
                 height: navBarHeight,
-                child: RepaintBoundary(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: widget.isDarkMode
-                          ? const Color(0xFF1C1C1E)
-                          : Colors.white,
-                      border: Border(
-                        top: BorderSide(
-                          color: widget.isDarkMode
-                              ? const Color(0x1FFFFFFF)
-                              : const Color(0x14000000),
-                          width: 0.7,
+                // Sözlükte aşağı kaydırınca listeye yer açmak için kayıp gider.
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: HideOnScroll.navBar,
+                  builder: (context, hidden, bar) => AnimatedSlide(
+                    // Gölgesi de ekrandan çıksın diye boyundan biraz fazla kayar.
+                    offset: hidden && _currentIndex == 0 && !_showArabicKeyboard ? const Offset(0, 1.3) : Offset.zero,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    child: bar,
+                  ),
+                  child: RepaintBoundary(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: widget.isDarkMode
+                            ? const Color(0xFF1C1C1E)
+                            : Colors.white,
+                        border: Border(
+                          top: BorderSide(
+                            color: widget.isDarkMode
+                                ? const Color(0x1FFFFFFF)
+                                : const Color(0x14000000),
+                            width: 0.7,
+                          ),
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: widget.isDarkMode
+                                ? const Color(0x66000000)
+                                : const Color(0x16000000),
+                            blurRadius: 12,
+                            offset: const Offset(0, -4),
+                          ),
+                        ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: widget.isDarkMode
-                              ? const Color(0x66000000)
-                              : const Color(0x16000000),
-                          blurRadius: 12,
-                          offset: const Offset(0, -4),
-                        ),
-                      ],
-                    ),
-                    child: MediaQuery.removePadding(
-                      context: context,
-                      removeBottom: true,
-                      child: MediaQuery.removeViewPadding(
+                      child: MediaQuery.removePadding(
                         context: context,
                         removeBottom: true,
-                        child: BottomNavigationBar(
-                          currentIndex: _mapStackToNavigationIndex(
-                            _currentIndex,
-                          ),
-                          onTap: _onTabTapped,
-                          type: BottomNavigationBarType.fixed,
-                          backgroundColor: widget.isDarkMode
-                              ? const Color(0xFF1C1C1E)
-                              : Colors.white,
-                          selectedItemColor: const Color(0xFF007AFF),
-                          unselectedItemColor: const Color(0xFF8E8E93),
-                          selectedLabelStyle: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0,
-                          ),
-                          unselectedLabelStyle: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            letterSpacing: 0,
-                          ),
-                          elevation: 0,
-                          iconSize: 26,
-                          items: [
-                            BottomNavigationBarItem(
-                              icon: const Icon(Icons.menu_book_outlined),
-                              activeIcon: const Icon(Icons.menu_book),
-                              label: l10n.sozluk,
+                        child: MediaQuery.removeViewPadding(
+                          context: context,
+                          removeBottom: true,
+                          child: BottomNavigationBar(
+                            currentIndex: _mapStackToNavigationIndex(
+                              _currentIndex,
                             ),
-                            BottomNavigationBarItem(
-                              icon: _withBadge(
-                                const Icon(Icons.translate_outlined),
-                                _showTranslationBadge,
-                              ),
-                              activeIcon: const Icon(Icons.translate),
-                              label: l10n.ceviri,
+                            onTap: _onTabTapped,
+                            type: BottomNavigationBarType.fixed,
+                            backgroundColor: widget.isDarkMode
+                                ? const Color(0xFF1C1C1E)
+                                : Colors.white,
+                            selectedItemColor: const Color(0xFF007AFF),
+                            unselectedItemColor: const Color(0xFF8E8E93),
+                            selectedLabelStyle: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0,
                             ),
-                            if (LearnLanguage.isEnabled)
+                            unselectedLabelStyle: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                              letterSpacing: 0,
+                            ),
+                            elevation: 0,
+                            iconSize: 26,
+                            items: [
                               BottomNavigationBarItem(
-                                icon: Icon(Icons.school_outlined),
-                                activeIcon: Icon(Icons.school),
-                                label: l10n.ogren,
+                                icon: const Icon(Icons.menu_book_outlined),
+                                activeIcon: const Icon(Icons.menu_book),
+                                label: l10n.sozluk,
                               ),
-                            if (_gameTabEnabled)
                               BottomNavigationBarItem(
-                                icon: const Icon(Icons.sports_esports_outlined),
-                                activeIcon: const Icon(Icons.sports_esports),
-                                label: l10n.oyun,
+                                icon: _withBadge(
+                                  const Icon(Icons.translate_outlined),
+                                  _showTranslationBadge,
+                                ),
+                                activeIcon: const Icon(Icons.translate),
+                                label: l10n.ceviri,
                               ),
-                            BottomNavigationBarItem(
-                              icon: const Icon(Icons.person_outline),
-                              activeIcon: const Icon(Icons.person),
-                              label: l10n.profil,
-                            ),
-                            if (_adminService.isAdmin())
-                              const BottomNavigationBarItem(
-                                icon: Icon(Icons.admin_panel_settings_outlined),
-                                activeIcon: Icon(Icons.admin_panel_settings),
-                                label: 'Console',
+                              if (LearnLanguage.isEnabled)
+                                BottomNavigationBarItem(
+                                  icon: Icon(Icons.school_outlined),
+                                  activeIcon: Icon(Icons.school),
+                                  label: l10n.ogren,
+                                ),
+                              if (_gameTabEnabled)
+                                BottomNavigationBarItem(
+                                  icon: const Icon(Icons.sports_esports_outlined),
+                                  activeIcon: const Icon(Icons.sports_esports),
+                                  label: l10n.oyun,
+                                ),
+                              BottomNavigationBarItem(
+                                icon: const Icon(Icons.person_outline),
+                                activeIcon: const Icon(Icons.person),
+                                label: l10n.profil,
                               ),
-                          ],
+                              if (_adminService.isAdmin())
+                                const BottomNavigationBarItem(
+                                  icon: Icon(Icons.admin_panel_settings_outlined),
+                                  activeIcon: Icon(Icons.admin_panel_settings),
+                                  label: 'Console',
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

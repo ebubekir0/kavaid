@@ -3255,6 +3255,162 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kitap içeriği hazırlanıyor...'**
   String get learnPreparing;
+
+  /// Kelime kartında ve çıkartma penceresinde başlık (features/sticker)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkartma yap'**
+  String get cikartmaYap;
+
+  /// Çıkartma özelliğinin tanıtım kartı: kelime detayı açılınca kelimenin çıkartması yanında görünür, altında Çıkartma yap düğmesi vardır
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kelimeyi WhatsApp\'ta çıkartma olarak gönder'**
+  String get cikartmaTanitim;
+
+  /// Çıkartma penceresindeki ana düğme: çıkartma Kavaid paketine girer, paket WhatsApp'a eklenir
+  ///
+  /// In tr, this message translates to:
+  /// **'WhatsApp\'a ekle'**
+  String get cikartmaWhatsappaEkle;
+
+  /// Eklendikten sonraki düğme
+  ///
+  /// In tr, this message translates to:
+  /// **'WhatsApp\'ı aç'**
+  String get cikartmaWhatsappiAc;
+
+  /// Çıkartma pakete eklendi; kullanıcı WhatsApp'ta Kavaid paketinden seçip gönderir
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklendi. WhatsApp\'ta çıkartmalarının arasında, Kavaid paketinde.'**
+  String get cikartmaEklendi;
+
+  /// Çıkartmada kelimenin altına anlam yazılmaması seçeneği
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazısız'**
+  String get cikartmaYazisiz;
+
+  /// Çıkartma hazırlanamadı ya da WhatsApp açılmadı
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkartma eklenemedi. Tekrar dene.'**
+  String get cikartmaOlmadi;
+
+  /// Boş sözlük ekranındaki hazır soruların başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Sözlüğe sor'**
+  String get soruBaslik;
+
+  /// Hazır soru: kelimenin anlamı
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} ne anlama gelir?'**
+  String soruAnlam(Object word);
+
+  /// Hazır soru: verilen anlamın Arapçası
+  ///
+  /// In tr, this message translates to:
+  /// **'“{meaning}” Arapçada nasıl denir?'**
+  String soruTers(Object meaning);
+
+  /// Hazır soru: kelimenin cümlede kullanımı
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} cümlede nasıl kullanılır?'**
+  String soruCumle(Object word);
+
+  /// Hazır soru: kelimenin kökü
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} hangi kökten gelir?'**
+  String soruKok(Object word);
+
+  /// Hazır soru: bir kökten türeyen kelimeler
+  ///
+  /// In tr, this message translates to:
+  /// **'{root} kökünden neler türer?'**
+  String soruKokten(Object root);
+
+  /// Hazır soru: kelimenin çoğulu
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} kelimesinin çoğulu nedir?'**
+  String soruCogul(Object word);
+
+  /// Hazır soru: fiilin müzarisi
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} fiilinin müzarisi nedir?'**
+  String soruMuzari(Object word);
+
+  /// Hazır soru: fiilin mastarı
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} fiilinin mastarı nedir?'**
+  String soruMastar(Object word);
+
+  /// Hazır soru: çoğulu verilen kelimenin tekili
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} kelimesinin tekili nedir?'**
+  String soruTekil(Object word);
+
+  /// Hazır soru: fiilin emri
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} fiilinin emri nedir?'**
+  String soruEmir(Object word);
+
+  /// Hazır soru: müzarisi verilen fiil
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} hangi fiilin müzarisidir?'**
+  String soruMuzariden(Object word);
+
+  /// Hazır soru: mastarı verilen fiil
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} hangi fiilin mastarıdır?'**
+  String soruMastardan(Object word);
+
+  /// Hazır soru: fiilin çekimi
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} fiili nasıl çekilir?'**
+  String soruCekim(Object word);
+
+  /// Hazır soru: fiilin aldığı harf-i cer
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} hangi harf-i cerle kullanılır?'**
+  String soruHarfiCer(Object word);
+
+  /// Hazır soru: kısa bir Arapça cümlenin anlamı
+  ///
+  /// In tr, this message translates to:
+  /// **'{sentence} ne demek?'**
+  String soruCumleAnlam(Object sentence);
+
+  /// Hazır soru: aynı kökten kelimeler
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} ile aynı kökten neler var?'**
+  String soruAyniKok(Object word);
+
+  /// Hazır soru: kelimenin türü
+  ///
+  /// In tr, this message translates to:
+  /// **'{word} ne tür bir kelimedir?'**
+  String soruTur(Object word);
+
+  /// Hazır soruların altındaki yenileme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenile'**
+  String get soruYenile;
 }
 
 class _AppLocalizationsDelegate

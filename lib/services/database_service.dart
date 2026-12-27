@@ -278,12 +278,11 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
     final decodedOrnekler = (ornekRaw is String)
         ? json.decode(ornekRaw.isEmpty ? '[]' : ornekRaw)
         : (ornekRaw ?? []);
-    final ornekCumlelerList = (decodedOrnekler is List)
-        ? decodedOrnekler.map((e) {
-            final ornekMap = Map<String, dynamic>.from(e as Map);
-            return ornekMap;
-          }).toList()
-        : <Map<String, dynamic>>[];
+    // Çiftsiz (yalnız metin) örnek atlanır; tek bozuk kayıt bütün aramayı boşa düşürmesin.
+    final ornekCumlelerList = [
+      if (decodedOrnekler is List)
+        for (final e in decodedOrnekler.whereType<Map>()) Map<String, dynamic>.from(e),
+    ];
 
     // dilbilgiselOzellikler için güvenli dönüştürme
     var ozellikRaw = map['dilbilgiselOzellikler'];
@@ -898,11 +897,11 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
     // HEM words HEM pending_ai_words tablosunda ara (UNION ile)
     final maps = await db.rawQuery(
       '''
-      SELECT * FROM words WHERE harekeliKelime = ?
+      SELECT * FROM words WHERE harekeliKelime = ? COLLATE NOCASE
       UNION
-      SELECT * FROM pending_ai_words WHERE harekeliKelime = ?
+      SELECT * FROM pending_ai_words WHERE harekeliKelime = ? COLLATE NOCASE
       LIMIT 1
-    ''',
+    ''', // NOCASE: dizin bu karşılaştırmayla kurulu; yoksa bütün tablo taranır
       [harekeliKelime, harekeliKelime],
     );
 

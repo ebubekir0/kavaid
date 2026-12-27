@@ -1769,4 +1769,117 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get learnPreparing => 'Menyediakan buku...';
+
+  @override
+  String get cikartmaYap => 'Buat pelekat';
+
+  @override
+  String get cikartmaTanitim => 'Hantar perkataan ini sebagai pelekat WhatsApp';
+
+  @override
+  String get cikartmaWhatsappaEkle => 'Tambah ke WhatsApp';
+
+  @override
+  String get cikartmaWhatsappiAc => 'Buka WhatsApp';
+
+  @override
+  String get cikartmaEklendi =>
+      'Sudah ditambah. Ada dalam pelekat WhatsApp, pek Kavaid.';
+
+  @override
+  String get cikartmaYazisiz => 'Tanpa teks';
+
+  @override
+  String get cikartmaOlmadi => 'Pelekat gagal ditambah. Cuba lagi.';
+
+  @override
+  String get soruBaslik => 'Tanya kamus';
+
+  @override
+  String soruAnlam(Object word) {
+    return 'Apakah maksud $word?';
+  }
+
+  @override
+  String soruTers(Object meaning) {
+    return 'Apakah “$meaning” dalam bahasa Arab?';
+  }
+
+  @override
+  String soruCumle(Object word) {
+    return 'Apakah contoh ayat $word?';
+  }
+
+  @override
+  String soruKok(Object word) {
+    return 'Apakah akar kata $word?';
+  }
+
+  @override
+  String soruKokten(Object root) {
+    return 'Apakah terbitan akar $root?';
+  }
+
+  @override
+  String soruCogul(Object word) {
+    return 'Apakah bentuk jamak $word?';
+  }
+
+  @override
+  String soruMuzari(Object word) {
+    return 'Apakah bentuk mudhari $word?';
+  }
+
+  @override
+  String soruMastar(Object word) {
+    return 'Apakah bentuk masdar $word?';
+  }
+
+  @override
+  String soruTekil(Object word) {
+    return 'Apakah bentuk mufrad $word?';
+  }
+
+  @override
+  String soruEmir(Object word) {
+    return 'Apakah bentuk amar $word?';
+  }
+
+  @override
+  String soruMuzariden(Object word) {
+    return '$word mudhari bagi kata apa?';
+  }
+
+  @override
+  String soruMastardan(Object word) {
+    return '$word masdar bagi kata apa?';
+  }
+
+  @override
+  String soruCekim(Object word) {
+    return 'Bagaimana tasrif $word?';
+  }
+
+  @override
+  String soruHarfiCer(Object word) {
+    return '$word menggunakan harf jar apa?';
+  }
+
+  @override
+  String soruCumleAnlam(Object sentence) {
+    return 'Maksud $sentence?';
+  }
+
+  @override
+  String soruAyniKok(Object word) {
+    return 'Kata apa seakar dengan $word?';
+  }
+
+  @override
+  String soruTur(Object word) {
+    return '$word termasuk jenis kata apa?';
+  }
+
+  @override
+  String get soruYenile => 'Muat semula';
 }

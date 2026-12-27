@@ -141,6 +141,39 @@ class TurkceAnalyticsService {
     }
   }
   
+  /// Kelimenin çıkartması WhatsApp paketine eklendi (features/sticker).
+  static Future<void> cikartmaEklendi(String kelime, String yaziTipi) async {
+    try {
+      await _analytics.logEvent(
+        name: 'cikartma_ekle',
+        parameters: {'kelime': kelime, 'yazi_tipi': yaziTipi},
+      );
+    } catch (e) {
+      debugPrint('❌ [Analytics] Çıkartma olayı hatası: $e');
+    }
+  }
+
+  /// Çıkartma tanıtımı: goruldu, denendi, kapatildi
+  static Future<void> cikartmaTanitimi(String sonuc) async {
+    try {
+      await _analytics.logEvent(name: 'cikartma_tanitimi', parameters: {'sonuc': sonuc});
+    } catch (e) {
+      debugPrint('❌ [Analytics] Çıkartma tanıtımı olayı hatası: $e');
+    }
+  }
+
+  /// Ana ekrandaki hazır soruya dokunuldu
+  static Future<void> hazirSoruSoruldu(String tur, String kelime) async {
+    try {
+      await _analytics.logEvent(
+        name: 'hazir_soru',
+        parameters: {'soru_turu': tur, 'kelime': kelime},
+      );
+    } catch (e) {
+      debugPrint('❌ [Analytics] Hazır soru olayı hatası: $e');
+    }
+  }
+
   /// Kelime paylaşıldı
   static Future<void> kelimePaylasildi(String kelime) async {
     try {

@@ -1759,4 +1759,117 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get learnPreparing => 'جارٍ تجهيز الكتاب...';
+
+  @override
+  String get cikartmaYap => 'اصنع ملصقًا';
+
+  @override
+  String get cikartmaTanitim => 'أرسل هذه الكلمة ملصقًا في واتساب';
+
+  @override
+  String get cikartmaWhatsappaEkle => 'أضف إلى واتساب';
+
+  @override
+  String get cikartmaWhatsappiAc => 'افتح واتساب';
+
+  @override
+  String get cikartmaEklendi =>
+      'تمت الإضافة. تجده في واتساب بين الملصقات، في حزمة قواعد.';
+
+  @override
+  String get cikartmaYazisiz => 'بدون ترجمة';
+
+  @override
+  String get cikartmaOlmadi => 'تعذّرت إضافة الملصق. حاول مرة أخرى.';
+
+  @override
+  String get soruBaslik => 'اسأل القاموس';
+
+  @override
+  String soruAnlam(Object word) {
+    return 'ما معنى $word؟';
+  }
+
+  @override
+  String soruTers(Object meaning) {
+    return 'كيف نقول «$meaning» بالعربية؟';
+  }
+
+  @override
+  String soruCumle(Object word) {
+    return 'كيف نستعمل $word في جملة؟';
+  }
+
+  @override
+  String soruKok(Object word) {
+    return 'ما جذر $word؟';
+  }
+
+  @override
+  String soruKokten(Object root) {
+    return 'ما مشتقات الجذر $root؟';
+  }
+
+  @override
+  String soruCogul(Object word) {
+    return 'ما جمع $word؟';
+  }
+
+  @override
+  String soruMuzari(Object word) {
+    return 'ما مضارع $word؟';
+  }
+
+  @override
+  String soruMastar(Object word) {
+    return 'ما مصدر $word؟';
+  }
+
+  @override
+  String soruTekil(Object word) {
+    return 'ما مفرد $word؟';
+  }
+
+  @override
+  String soruEmir(Object word) {
+    return 'ما فعل الأمر من $word؟';
+  }
+
+  @override
+  String soruMuzariden(Object word) {
+    return 'ما ماضي $word؟';
+  }
+
+  @override
+  String soruMastardan(Object word) {
+    return 'ما فعل المصدر $word؟';
+  }
+
+  @override
+  String soruCekim(Object word) {
+    return 'كيف نصرّف $word؟';
+  }
+
+  @override
+  String soruHarfiCer(Object word) {
+    return 'بأي حرف جر يتعدى $word؟';
+  }
+
+  @override
+  String soruCumleAnlam(Object sentence) {
+    return 'ما معنى $sentence؟';
+  }
+
+  @override
+  String soruAyniKok(Object word) {
+    return 'ما الكلمات من جذر $word؟';
+  }
+
+  @override
+  String soruTur(Object word) {
+    return 'ما نوع الكلمة $word؟';
+  }
+
+  @override
+  String get soruYenile => 'تحديث';
 }

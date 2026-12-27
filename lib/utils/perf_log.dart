@@ -1,4 +1,8 @@
+import 'dart:developer';
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 /// Açılış ve arama süreleri için ölçüm kayıtları. Debug derlemede ya da
 /// `--dart-define=PERF_LOG=true` verilen ölçüm derlemesinde yazılır; mağaza sürümünde susar.
@@ -10,9 +14,26 @@ class PerfLog {
   static final Stopwatch _sinceStart = Stopwatch()..start();
 
   /// main() başında çağrılır; süreler buradan itibaren sayılır.
-  static void start() => _sinceStart
-    ..reset()
-    ..start();
+  static void start() {
+    _clock = Timeline.now;
+    _sinceStart
+      ..reset()
+      ..start();
+  }
+
+  static int _clock = 0;
+
+  /// Geciken kareler: ekran nerede takılıyor? Yalnız ölçüm derlemesinde.
+  static void watchFrames() {
+    if (!const bool.fromEnvironment('PERF_LOG')) return;
+    SchedulerBinding.instance.addTimingsCallback((timings) {
+      for (final t in timings) {
+        if (t.totalSpan.inMilliseconds < 20) continue;
+        final at = (t.timestampInMicroseconds(FramePhase.vsyncStart) - _clock) ~/ 1000;
+        _write('kare ${t.totalSpan.inMilliseconds}ms (kurma ${t.buildDuration.inMilliseconds}, çizim ${t.rasterDuration.inMilliseconds}) +${at}ms');
+      }
+    });
+  }
 
   static void mark(String name) => _write('$name +${_sinceStart.elapsedMilliseconds}ms');
 

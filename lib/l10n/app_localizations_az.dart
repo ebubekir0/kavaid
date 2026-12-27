@@ -1752,4 +1752,117 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get learnPreparing => 'Kitab hazırlanır...';
+
+  @override
+  String get cikartmaYap => 'Stiker hazırla';
+
+  @override
+  String get cikartmaTanitim => 'Bu sözü WhatsApp-da stiker kimi göndər';
+
+  @override
+  String get cikartmaWhatsappaEkle => 'WhatsApp-a əlavə et';
+
+  @override
+  String get cikartmaWhatsappiAc => 'WhatsApp-ı aç';
+
+  @override
+  String get cikartmaEklendi =>
+      'Əlavə olundu. WhatsApp stikerlərində, Kavaid paketindədir.';
+
+  @override
+  String get cikartmaYazisiz => 'Yazısız';
+
+  @override
+  String get cikartmaOlmadi => 'Stiker əlavə olunmadı. Yenidən cəhd et.';
+
+  @override
+  String get soruBaslik => 'Lüğətdən soruş';
+
+  @override
+  String soruAnlam(Object word) {
+    return '$word nə deməkdir?';
+  }
+
+  @override
+  String soruTers(Object meaning) {
+    return '“$meaning” ərəbcə necə deyilir?';
+  }
+
+  @override
+  String soruCumle(Object word) {
+    return '$word cümlədə necə işlənir?';
+  }
+
+  @override
+  String soruKok(Object word) {
+    return '$word hansı kökdən gəlir?';
+  }
+
+  @override
+  String soruKokten(Object root) {
+    return '$root kökündən nələr törəyir?';
+  }
+
+  @override
+  String soruCogul(Object word) {
+    return '$word sözünün cəmi nədir?';
+  }
+
+  @override
+  String soruMuzari(Object word) {
+    return '$word felinin müzarisi nədir?';
+  }
+
+  @override
+  String soruMastar(Object word) {
+    return '$word felinin məsdəri nədir?';
+  }
+
+  @override
+  String soruTekil(Object word) {
+    return '$word sözünün təki nədir?';
+  }
+
+  @override
+  String soruEmir(Object word) {
+    return '$word felinin əmri nədir?';
+  }
+
+  @override
+  String soruMuzariden(Object word) {
+    return '$word hansı felin müzarisidir?';
+  }
+
+  @override
+  String soruMastardan(Object word) {
+    return '$word hansı felin məsdəridir?';
+  }
+
+  @override
+  String soruCekim(Object word) {
+    return '$word feli necə təsriflənir?';
+  }
+
+  @override
+  String soruHarfiCer(Object word) {
+    return '$word hansı harf-i cərlə işlənir?';
+  }
+
+  @override
+  String soruCumleAnlam(Object sentence) {
+    return '$sentence nə deməkdir?';
+  }
+
+  @override
+  String soruAyniKok(Object word) {
+    return '$word ilə eyni kökdən nələr var?';
+  }
+
+  @override
+  String soruTur(Object word) {
+    return '$word hansı nitq hissəsidir?';
+  }
+
+  @override
+  String get soruYenile => 'Yenilə';
 }

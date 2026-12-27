@@ -6,6 +6,7 @@ import android.view.WindowManager
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.app.ActivityManager
 import android.util.Log
@@ -17,6 +18,7 @@ import android.os.PowerManager
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "device_info"
     private val TAG = "KavaidPerformance"
+    private var stickers: StickerBridge? = null
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +51,7 @@ class MainActivity : FlutterActivity() {
     
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        stickers = StickerBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         
         // 🚀 PERFORMANCE MOD: Device info channel'ı kur
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
@@ -68,6 +71,12 @@ class MainActivity : FlutterActivity() {
         }
     }
     
+    /** WhatsApp'tan dönüş StickerBridge'e gider. */
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (stickers?.onActivityResult(requestCode, resultCode, data) == true) return
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     // 🚀 FPS FIX: Refresh rate optimizasyonu
     private fun optimizeRefreshRate() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

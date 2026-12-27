@@ -1788,4 +1788,118 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get learnPreparing => 'Готовим книгу...';
+
+  @override
+  String get cikartmaYap => 'Сделать стикер';
+
+  @override
+  String get cikartmaTanitim => 'Отправьте это слово стикером в WhatsApp';
+
+  @override
+  String get cikartmaWhatsappaEkle => 'Добавить в WhatsApp';
+
+  @override
+  String get cikartmaWhatsappiAc => 'Открыть WhatsApp';
+
+  @override
+  String get cikartmaEklendi =>
+      'Добавлено. Ищите в стикерах WhatsApp, в наборе Kavaid.';
+
+  @override
+  String get cikartmaYazisiz => 'Без текста';
+
+  @override
+  String get cikartmaOlmadi =>
+      'Не удалось добавить стикер. Попробуйте ещё раз.';
+
+  @override
+  String get soruBaslik => 'Спросите словарь';
+
+  @override
+  String soruAnlam(Object word) {
+    return 'Что значит $word?';
+  }
+
+  @override
+  String soruTers(Object meaning) {
+    return 'Как по-арабски «$meaning»?';
+  }
+
+  @override
+  String soruCumle(Object word) {
+    return 'Пример предложения с $word?';
+  }
+
+  @override
+  String soruKok(Object word) {
+    return 'От какого корня слово $word?';
+  }
+
+  @override
+  String soruKokten(Object root) {
+    return 'Что образовано от корня $root?';
+  }
+
+  @override
+  String soruCogul(Object word) {
+    return 'Множественное число $word?';
+  }
+
+  @override
+  String soruMuzari(Object word) {
+    return 'Какая форма мудари у $word?';
+  }
+
+  @override
+  String soruMastar(Object word) {
+    return 'Какой масдар у $word?';
+  }
+
+  @override
+  String soruTekil(Object word) {
+    return 'Единственное число $word?';
+  }
+
+  @override
+  String soruEmir(Object word) {
+    return 'Какой амр у $word?';
+  }
+
+  @override
+  String soruMuzariden(Object word) {
+    return '$word — мудари какого глагола?';
+  }
+
+  @override
+  String soruMastardan(Object word) {
+    return '$word — масдар какого глагола?';
+  }
+
+  @override
+  String soruCekim(Object word) {
+    return 'Как спрягается $word?';
+  }
+
+  @override
+  String soruHarfiCer(Object word) {
+    return 'С каким предлогом идёт $word?';
+  }
+
+  @override
+  String soruCumleAnlam(Object sentence) {
+    return 'Что значит $sentence?';
+  }
+
+  @override
+  String soruAyniKok(Object word) {
+    return 'Однокоренные слова к $word?';
+  }
+
+  @override
+  String soruTur(Object word) {
+    return 'Какая часть речи $word?';
+  }
+
+  @override
+  String get soruYenile => 'Обновить';
 }

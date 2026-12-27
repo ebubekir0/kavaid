@@ -1760,4 +1760,117 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get learnPreparing => 'کتاب تیار ہو رہی ہے...';
+
+  @override
+  String get cikartmaYap => 'اسٹیکر بنائیں';
+
+  @override
+  String get cikartmaTanitim => 'یہ لفظ واٹس ایپ پر اسٹیکر بنا کر بھیجیں';
+
+  @override
+  String get cikartmaWhatsappaEkle => 'واٹس ایپ میں شامل کریں';
+
+  @override
+  String get cikartmaWhatsappiAc => 'واٹس ایپ کھولیں';
+
+  @override
+  String get cikartmaEklendi =>
+      'شامل ہو گیا۔ واٹس ایپ کے اسٹیکرز میں، قواعد پیک میں ہے۔';
+
+  @override
+  String get cikartmaYazisiz => 'بغیر ترجمہ';
+
+  @override
+  String get cikartmaOlmadi => 'اسٹیکر شامل نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get soruBaslik => 'لغت سے پوچھیں';
+
+  @override
+  String soruAnlam(Object word) {
+    return '$word کا کیا مطلب ہے؟';
+  }
+
+  @override
+  String soruTers(Object meaning) {
+    return '“$meaning” کو عربی میں کیا کہتے ہیں؟';
+  }
+
+  @override
+  String soruCumle(Object word) {
+    return '$word جملے میں کیسے استعمال ہوتا ہے؟';
+  }
+
+  @override
+  String soruKok(Object word) {
+    return '$word کا مادہ کیا ہے؟';
+  }
+
+  @override
+  String soruKokten(Object root) {
+    return '$root سے کون سے الفاظ بنتے ہیں؟';
+  }
+
+  @override
+  String soruCogul(Object word) {
+    return '$word کی جمع کیا ہے؟';
+  }
+
+  @override
+  String soruMuzari(Object word) {
+    return '$word کا مضارع کیا ہے؟';
+  }
+
+  @override
+  String soruMastar(Object word) {
+    return '$word کا مصدر کیا ہے؟';
+  }
+
+  @override
+  String soruTekil(Object word) {
+    return '$word کا واحد کیا ہے؟';
+  }
+
+  @override
+  String soruEmir(Object word) {
+    return '$word کا امر کیا ہے؟';
+  }
+
+  @override
+  String soruMuzariden(Object word) {
+    return '$word کس فعل کا مضارع ہے؟';
+  }
+
+  @override
+  String soruMastardan(Object word) {
+    return '$word کس فعل کا مصدر ہے؟';
+  }
+
+  @override
+  String soruCekim(Object word) {
+    return '$word کی گردان کیا ہے؟';
+  }
+
+  @override
+  String soruHarfiCer(Object word) {
+    return '$word کے ساتھ کون سا حرفِ جر آتا ہے؟';
+  }
+
+  @override
+  String soruCumleAnlam(Object sentence) {
+    return '$sentence کا کیا مطلب ہے؟';
+  }
+
+  @override
+  String soruAyniKok(Object word) {
+    return '$word کے ہم مادہ الفاظ کون سے ہیں؟';
+  }
+
+  @override
+  String soruTur(Object word) {
+    return '$word کس قسم کا لفظ ہے؟';
+  }
+
+  @override
+  String get soruYenile => 'تازہ کریں';
 }

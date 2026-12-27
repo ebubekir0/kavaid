@@ -29,10 +29,16 @@ import '../services/auth_service.dart';
 import '../widgets/emsile_view.dart';
 import '../utils/app_theme.dart';
 import '../utils/dictionary_mode_notifier.dart';
+import '../utils/hide_on_scroll.dart';
 import 'subscription_screen.dart';
+import '../features/questions/dictionary_questions.dart';
+import '../features/questions/question_pills.dart';
+import '../features/sticker/sticker_intro.dart';
+import '../features/sticker/sticker_sheet.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../services/language_service.dart';
 import '../widgets/campaign_banner.dart';
+import '../widgets/collapsing_header.dart';
 import '../widgets/ai_intro_banner.dart';
 import '../widgets/app_intro_screen.dart';
 import '../services/global_config_service.dart';
@@ -49,6 +55,10 @@ class HomeScreen extends StatefulWidget {
   final bool isFirstOpen;
   final VoidCallback? onKeyboardOpened;
   final bool isActive; // Sekmenin aktif olup olmadığını kontrol eder
+
+  /// Hazır sorudan açılan sonucu kapatıp sorulara döner; böyle bir sonuç yoksa null.
+  /// Geri tuşu uygulamadan çıkmadan önce buna bakar (main.dart).
+  static VoidCallback? closeQuestion;
 
   const HomeScreen({
     super.key,
@@ -83,6 +93,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
+  final _headerKey = GlobalKey();
   final DatabaseService _dbService =
       DatabaseService.instance; // YEREL DB SERVİSİ
   final CreditsService _creditsService = CreditsService();
@@ -108,6 +119,8 @@ class _HomeScreenState extends State<HomeScreen>
   // AI asistanını tanıtan tek seferlik bilgi kartı
   static const _aiIntroSeenKey = 'ai_intro_seen_v1';
   bool _showAiIntro = false;
+
+  final StickerIntro _stickerIntro = StickerIntro();
   Timer? _debounceTimer;
   Timer? _interstitialTimer;
   StreamSubscription? _searchSubscription;
@@ -465,6 +478,8 @@ class _HomeScreenState extends State<HomeScreen>
       return;
     }
     _modeFade.forward(from: 0);
+    _listToTop();
+    _stickerIntro.hide();
 
     final cleanText = _searchController.text.trim();
     var shouldSearchAfterModeChange = false;
@@ -748,6 +763,8 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   void dispose() {
+    _setAsked(null);
+    _stickerIntro.dispose();
     _modeFade.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _searchController.removeListener(_onSearchChanged);
@@ -786,6 +803,14 @@ class _HomeScreenState extends State<HomeScreen>
     // AdMob kaldırıldı - no-op
   }
 
+  /// Yeni aramada ve sekme değişince liste baştan başlar; sekme satırı ve alt çubuk da görünür.
+  void _listToTop() {
+    HideOnScroll.navBar.show();
+    final header = _headerKey.currentContext;
+    final position = header == null ? null : Scrollable.maybeOf(header)?.position;
+    if (position != null && position.hasPixels && position.pixels > 0) position.jumpTo(0);
+  }
+
   void _onSearchChanged() {
     final text = _searchController.text;
     final cleanText = text.trim();
@@ -801,8 +826,12 @@ class _HomeScreenState extends State<HomeScreen>
       return;
     }
 
+    _listToTop();
+
     // Son arama metnini güncelle
     _lastSearchText = text;
+    _setAsked(null);
+    _stickerIntro.hide();
 
     // Gizli kod kontrolü - DEBUG
     if (cleanText.toLowerCase() == 'hxpruatksj7v') {
@@ -968,6 +997,26 @@ class _HomeScreenState extends State<HomeScreen>
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.databaseReloadHatasiE(e))));
     }
+  }
+
+  /// Hazır sorudan gelen, kartı açık gösterilecek kelime.
+  String? _askedWord;
+
+  void _setAsked(DictionaryQuestion? question) {
+    _askedWord = question != null && question.opensCard ? question.word : null;
+    HomeScreen.closeQuestion = question == null ? null : _searchController.clear;
+  }
+
+  /// Hazır soruya dokunuldu: cevap sözlük kartındadır, kelime aranıp kartı açılır.
+  void _askDictionary(DictionaryQuestion question) {
+    unawaited(TurkceAnalyticsService.hazirSoruSoruldu(question.kind.name, question.query));
+    _dismissKeyboard();
+    _debounceTimer?.cancel();
+    _lastSearchText = question.query; // Dinleyici aynı aramayı ikinci kez başlatmasın
+    _searchController.text = question.query;
+    _setAsked(question);
+    _listToTop();
+    _performSearch(question.query);
   }
 
   Future<void> _performSearch(String query) async {
@@ -1251,9 +1300,15 @@ class _HomeScreenState extends State<HomeScreen>
                     if (notification is ScrollStartNotification) {
                       _onScrollStart();
                     }
+                    HideOnScroll.navBar.onScroll(notification);
                     return false;
                   },
-                  child: RepaintBoundary(
+                  child: NotificationListener<ScrollMetricsNotification>(
+                    onNotification: (notification) {
+                      HideOnScroll.navBar.onMetricsChanged(notification);
+                      return false;
+                    },
+                    child: RepaintBoundary(
                     child: CustomScrollView(
                       physics: const ClampingScrollPhysics(),
                       keyboardDismissBehavior:
@@ -1269,8 +1324,9 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       key: const PageStorageKey<String>('home_scroll'),
                       slivers: <Widget>[
-                        SliverAppBar(
-                          backgroundColor: _isEmsileMode
+                        CollapsingHeader(
+                          key: _headerKey,
+                          color: _isEmsileMode
                               ? (widget.isDarkMode
                                     ? const Color(0xFF1C1C1E)
                                     : const Color(0xFF384D75))
@@ -1279,926 +1335,890 @@ class _HomeScreenState extends State<HomeScreen>
                               : (widget.isDarkMode
                                     ? const Color(0xFF1C1C1E)
                                     : const Color(0xFF007AFF)),
-                          elevation: 0,
-                          pinned: true,
-                          floating: true,
-                          snap: true,
-                          toolbarHeight: 0,
-                          expandedHeight: 0,
-                          bottom: PreferredSize(
-                            preferredSize: Size.fromHeight(
-                              (LanguageService().isEnglish ||
-                                      LanguageService().isArabic)
-                                  ? 58
-                                  : 108,
-                            ),
-                            child: GestureDetector(
-                              onTap: () {},
-                              child: Container(
-                                width: double.infinity,
-                                color: _isEmsileMode
-                                    ? (widget.isDarkMode
-                                          ? const Color(0xFF1C1C1E)
-                                          : const Color(0xFF384D75))
-                                    : _isQuranMode
-                                    ? const Color(0xFF2D4720)
-                                    : (widget.isDarkMode
-                                          ? const Color(0xFF1C1C1E)
-                                          : const Color(0xFF007AFF)),
-                                child: Container(
-                                  padding: const EdgeInsetsDirectional.fromSTEB(
-                                    8,
-                                    8,
-                                    8,
-                                    8,
+                          search: GestureDetector(
+                            onTap: () {},
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Row(
+                                textDirection:
+                                    LanguageService().isRtl
+                                    ? TextDirection.rtl
+                                    : TextDirection.ltr,
+                                children: [
+                                  // Kelime Listelerim Butonu
+                                  Material(
+                                    color: Colors.transparent,
+                                    child: InkWell(
+                                      onTap: () {
+                                        // Giriş kontrolü
+                                        final auth = AuthService();
+                                        if (!auth.isSignedIn) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                l10n.lutfenOnceKayitOlunGiris,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                              backgroundColor:
+                                                  Colors.black87,
+                                              duration: const Duration(
+                                                seconds: 2,
+                                              ),
+                                              behavior: SnackBarBehavior
+                                                  .fixed,
+                                            ),
+                                          );
+                                          return;
+                                        }
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                CustomWordsScreen(
+                                                  isDarkMode:
+                                                      widget.isDarkMode,
+                                                ),
+                                          ),
+                                        );
+                                      },
+                                      borderRadius:
+                                          BorderRadius.circular(10),
+                                      child: Container(
+                                        width: 42,
+                                        height: 42,
+                                        decoration: BoxDecoration(
+                                          color: widget.isDarkMode
+                                              ? const Color(0xFF2C2C2E)
+                                              : const Color(0xFFE5E5EA),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        child: Icon(
+                                          Icons.bookmark_rounded,
+                                          color: _isEmsileMode
+                                              ? const Color(0xFF384D75)
+                                              : _isQuranMode
+                                              ? const Color(0xFF4A5729)
+                                              : const Color(0xFF007AFF),
+                                          size: 24,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Row(
-                                        textDirection:
-                                            LanguageService().isRtl
-                                            ? TextDirection.rtl
-                                            : TextDirection.ltr,
+                                  const SizedBox(width: 10),
+                                  // Ana arama alanı
+                                  Expanded(
+                                    child: Container(
+                                      height: 42,
+                                      decoration: BoxDecoration(
+                                        color: widget.isDarkMode
+                                            ? const Color(0xFF2C2C2E)
+                                            : const Color(0xFFE5E5EA),
+                                        borderRadius:
+                                            BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: Colors.transparent,
+                                          width: 0.5,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
                                         children: [
-                                          // Kelime Listelerim Butonu
-                                          Material(
-                                            color: Colors.transparent,
-                                            child: InkWell(
-                                              onTap: () {
-                                                // Giriş kontrolü
-                                                final auth = AuthService();
-                                                if (!auth.isSignedIn) {
-                                                  ScaffoldMessenger.of(
-                                                    context,
-                                                  ).showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                        l10n.lutfenOnceKayitOlunGiris,
-                                                        style: const TextStyle(
-                                                          color: Colors.white,
-                                                        ),
-                                                      ),
-                                                      backgroundColor:
-                                                          Colors.black87,
-                                                      duration: const Duration(
-                                                        seconds: 2,
-                                                      ),
-                                                      behavior: SnackBarBehavior
-                                                          .fixed,
-                                                    ),
-                                                  );
-                                                  return;
-                                                }
-                                                Navigator.push(
+                                          // Büyüteç (Arama) İkonu - En solda
+                                          Padding(
+                                            padding:
+                                                const EdgeInsetsDirectional.only(
+                                                  start: 4,
+                                                  end: 0,
+                                                ),
+                                            child: GestureDetector(
+                                              onLongPress: () {
+                                                Navigator.of(
                                                   context,
+                                                ).push(
                                                   MaterialPageRoute(
                                                     builder: (_) =>
-                                                        CustomWordsScreen(
-                                                          isDarkMode:
-                                                              widget.isDarkMode,
-                                                        ),
+                                                        const LogScreen(),
                                                   ),
                                                 );
                                               },
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
                                               child: Container(
-                                                width: 42,
-                                                height: 42,
-                                                decoration: BoxDecoration(
-                                                  color: widget.isDarkMode
-                                                      ? const Color(0xFF2C2C2E)
-                                                      : const Color(0xFFE5E5EA),
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                ),
+                                                width: 36,
+                                                height: 36,
+                                                alignment:
+                                                    Alignment.center,
                                                 child: Icon(
-                                                  Icons.bookmark_rounded,
-                                                  color: _isEmsileMode
-                                                      ? const Color(0xFF384D75)
-                                                      : _isQuranMode
-                                                      ? const Color(0xFF4A5729)
-                                                      : const Color(0xFF007AFF),
-                                                  size: 24,
+                                                  Icons.search_rounded,
+                                                  color:
+                                                      widget.isDarkMode
+                                                      ? const Color(
+                                                          0xFF8E8E93,
+                                                        )
+                                                      : const Color(
+                                                          0xFF8E8E93,
+                                                        ),
+                                                  size: 22,
                                                 ),
                                               ),
                                             ),
                                           ),
-                                          const SizedBox(width: 10),
-                                          // Ana arama alanı
-                                          Expanded(
-                                            child: Container(
-                                              height: 42,
-                                              decoration: BoxDecoration(
-                                                color: widget.isDarkMode
-                                                    ? const Color(0xFF2C2C2E)
-                                                    : const Color(0xFFE5E5EA),
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                  color: Colors.transparent,
-                                                  width: 0.5,
-                                                ),
-                                              ),
-                                              child: Row(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.center,
-                                                children: [
-                                                  // Büyüteç (Arama) İkonu - En solda
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsetsDirectional.only(
-                                                          start: 4,
-                                                          end: 0,
-                                                        ),
-                                                    child: GestureDetector(
-                                                      onLongPress: () {
-                                                        Navigator.of(
-                                                          context,
-                                                        ).push(
-                                                          MaterialPageRoute(
-                                                            builder: (_) =>
-                                                                const LogScreen(),
-                                                          ),
+                                          // Arapça dil modunda Klavye Butonu (solda gösteriliyor)
+                                          if (LanguageService()
+                                              .isArabic) ...[
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsetsDirectional.only(
+                                                    start: 4,
+                                                    end: 0,
+                                                  ),
+                                              child: Material(
+                                                color:
+                                                    Colors.transparent,
+                                                child: InkWell(
+                                                  onTap: () {
+                                                    // Kuran modunda limit aşılmışsa girişi engelle
+                                                    if (_isQuranMode &&
+                                                        _isQuranUsageExceeded) {
+                                                      return;
+                                                    }
+                                                    setState(() {
+                                                      _showArabicKeyboard =
+                                                          !_showArabicKeyboard;
+                                                      if (_showArabicKeyboard) {
+                                                        _searchFocusNode
+                                                            .unfocus();
+                                                        TurkceAnalyticsService.arapcaKlavyeKullanildi();
+                                                      }
+                                                    });
+                                                    widget
+                                                        .onArabicKeyboardStateChanged
+                                                        ?.call(
+                                                          _showArabicKeyboard,
                                                         );
-                                                      },
-                                                      child: Container(
-                                                        width: 36,
-                                                        height: 36,
-                                                        alignment:
-                                                            Alignment.center,
-                                                        child: Icon(
-                                                          Icons.search_rounded,
-                                                          color:
-                                                              widget.isDarkMode
-                                                              ? const Color(
-                                                                  0xFF8E8E93,
-                                                                )
-                                                              : const Color(
-                                                                  0xFF8E8E93,
-                                                                ),
-                                                          size: 22,
-                                                        ),
+                                                  },
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        20,
                                                       ),
+                                                  child: Container(
+                                                    width: 36,
+                                                    height: 36,
+                                                    decoration: BoxDecoration(
+                                                      color:
+                                                          (_isQuranMode &&
+                                                              _isQuranUsageExceeded)
+                                                          ? (widget.isDarkMode
+                                                                ? Colors
+                                                                      .white10
+                                                                : Colors
+                                                                      .black12)
+                                                          : (_showArabicKeyboard
+                                                                ? (_isQuranMode
+                                                                      ? const Color(
+                                                                          0xFF4A5729,
+                                                                        )
+                                                                      : const Color(
+                                                                          0xFF007AFF,
+                                                                        ))
+                                                                : (widget.isDarkMode
+                                                                      ? const Color(
+                                                                          0x803A3A3C,
+                                                                        ) // 0.5 opacity
+                                                                      : const Color(0x80E5E5EA))), // 0.5 opacity
+                                                      shape: BoxShape
+                                                          .circle,
+                                                    ),
+                                                    child: Icon(
+                                                      Icons
+                                                          .keyboard_alt_outlined,
+                                                      color:
+                                                          (_isQuranMode &&
+                                                              _isQuranUsageExceeded)
+                                                          ? (widget.isDarkMode
+                                                                ? Colors
+                                                                      .white24
+                                                                : Colors
+                                                                      .black26)
+                                                          : (_showArabicKeyboard
+                                                                ? Colors
+                                                                      .white
+                                                                : (widget.isDarkMode
+                                                                      ? const Color(
+                                                                          0xFF8E8E93,
+                                                                        )
+                                                                      : const Color(0xFF636366))),
+                                                      size: 22,
                                                     ),
                                                   ),
-                                                  // Arapça dil modunda Klavye Butonu (solda gösteriliyor)
-                                                  if (LanguageService()
-                                                      .isArabic) ...[
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsetsDirectional.only(
-                                                            start: 4,
-                                                            end: 0,
-                                                          ),
-                                                      child: Material(
-                                                        color:
-                                                            Colors.transparent,
-                                                        child: InkWell(
-                                                          onTap: () {
-                                                            // Kuran modunda limit aşılmışsa girişi engelle
-                                                            if (_isQuranMode &&
-                                                                _isQuranUsageExceeded) {
-                                                              return;
-                                                            }
-                                                            setState(() {
-                                                              _showArabicKeyboard =
-                                                                  !_showArabicKeyboard;
-                                                              if (_showArabicKeyboard) {
-                                                                _searchFocusNode
-                                                                    .unfocus();
-                                                                TurkceAnalyticsService.arapcaKlavyeKullanildi();
-                                                              }
-                                                            });
-                                                            widget
-                                                                .onArabicKeyboardStateChanged
-                                                                ?.call(
-                                                                  _showArabicKeyboard,
-                                                                );
-                                                          },
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                20,
-                                                              ),
-                                                          child: Container(
-                                                            width: 36,
-                                                            height: 36,
-                                                            decoration: BoxDecoration(
-                                                              color:
-                                                                  (_isQuranMode &&
-                                                                      _isQuranUsageExceeded)
-                                                                  ? (widget.isDarkMode
-                                                                        ? Colors
-                                                                              .white10
-                                                                        : Colors
-                                                                              .black12)
-                                                                  : (_showArabicKeyboard
-                                                                        ? (_isQuranMode
-                                                                              ? const Color(
-                                                                                  0xFF4A5729,
-                                                                                )
-                                                                              : const Color(
-                                                                                  0xFF007AFF,
-                                                                                ))
-                                                                        : (widget.isDarkMode
-                                                                              ? const Color(
-                                                                                  0x803A3A3C,
-                                                                                ) // 0.5 opacity
-                                                                              : const Color(0x80E5E5EA))), // 0.5 opacity
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                            ),
-                                                            child: Icon(
-                                                              Icons
-                                                                  .keyboard_alt_outlined,
-                                                              color:
-                                                                  (_isQuranMode &&
-                                                                      _isQuranUsageExceeded)
-                                                                  ? (widget.isDarkMode
-                                                                        ? Colors
-                                                                              .white24
-                                                                        : Colors
-                                                                              .black26)
-                                                                  : (_showArabicKeyboard
-                                                                        ? Colors
-                                                                              .white
-                                                                        : (widget.isDarkMode
-                                                                              ? const Color(
-                                                                                  0xFF8E8E93,
-                                                                                )
-                                                                              : const Color(0xFF636366))),
-                                                              size: 22,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                  Expanded(
-                                                    child: GestureDetector(
-                                                      behavior: HitTestBehavior
-                                                          .opaque,
-                                                      onTap: () {
-                                                        // Kuran modunda limit aşılmışsa girişi engelle
-                                                        if (_isQuranMode &&
-                                                            _isQuranUsageExceeded) {
-                                                          return;
-                                                        }
-                                                        // Tıklama boşluğa gelse bile focus ver
-                                                        if (!_searchFocusNode
-                                                            .hasFocus) {
-                                                          _searchFocusNode
-                                                              .requestFocus();
-                                                        }
-                                                      },
-                                                      child: Container(
-                                                        alignment:
-                                                            Alignment.center,
-                                                        child: TextField(
-                                                          controller:
-                                                              _searchController,
-                                                          focusNode:
-                                                              _searchFocusNode,
-                                                          enabled:
-                                                              !(_isQuranMode &&
-                                                                  _isQuranUsageExceeded),
-                                                          autofocus: false,
-                                                          textAlignVertical:
-                                                              TextAlignVertical
-                                                                  .center,
-                                                          textDirection:
-                                                              (LanguageService()
-                                                                      .isRtl ||
-                                                                  _containsArabic(
-                                                                    _searchController
-                                                                        .text,
-                                                                  ))
-                                                              ? TextDirection
-                                                                    .rtl
-                                                              : TextDirection
-                                                                    .ltr,
-                                                          textAlign:
-                                                              (LanguageService()
-                                                                      .isRtl ||
-                                                                  _containsArabic(
-                                                                    _searchController
-                                                                        .text,
-                                                                  ))
-                                                              ? TextAlign.right
-                                                              : TextAlign.left,
-                                                          keyboardType:
-                                                              TextInputType
-                                                                  .text,
-                                                          keyboardAppearance:
-                                                              widget.isDarkMode
-                                                              ? Brightness.dark
-                                                              : Brightness
-                                                                    .light,
-                                                          cursorColor:
-                                                              _isEmsileMode
-                                                              ? const Color(
-                                                                  0xFF384D75,
-                                                                )
-                                                              : _isQuranMode
-                                                              ? const Color(
-                                                                  0xFF8BC34A,
-                                                                )
-                                                              : const Color(
-                                                                  0xFF007AFF,
-                                                                ),
-                                                          showCursor: true,
-                                                          enableInteractiveSelection:
-                                                              true,
-                                                          enableIMEPersonalizedLearning:
-                                                              true,
-                                                          autofillHints: null,
-                                                          style: TextStyle(
-                                                            fontSize:
-                                                                _containsArabic(
-                                                                  _searchController
-                                                                      .text,
-                                                                )
-                                                                ? 19
-                                                                : 15,
-                                                            height: 1.15,
-                                                            letterSpacing: 0.0,
-                                                            color:
-                                                                widget
-                                                                    .isDarkMode
-                                                                ? Colors.white
-                                                                : const Color(
-                                                                    0xFF1C1C1E,
-                                                                  ),
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                            decoration:
-                                                                TextDecoration
-                                                                    .none,
-                                                          ),
-                                                          decoration: InputDecoration(
-                                                            hintText:
-                                                                l10n.kelimeAra,
-                                                            hintStyle: TextStyle(
-                                                              color:
-                                                                  widget
-                                                                      .isDarkMode
-                                                                  ? const Color(
-                                                                      0xCC8E8E93,
-                                                                    ) // 0.8 opacity
-                                                                  : const Color(
-                                                                      0xFF8E8E93,
-                                                                    ),
-                                                              fontSize: 13,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w400,
-                                                            ),
-                                                            border: InputBorder
-                                                                .none,
-                                                            enabledBorder:
-                                                                InputBorder
-                                                                    .none,
-                                                            focusedBorder:
-                                                                InputBorder
-                                                                    .none,
-                                                            isDense: true,
-                                                            contentPadding:
-                                                                EdgeInsets.zero,
-                                                            fillColor: Colors
-                                                                .transparent, // Beyazlık hatasını engellemek için
-                                                            filled: false,
-                                                          ),
-                                                          textInputAction:
-                                                              TextInputAction
-                                                                  .search,
-                                                          // Arama yazarken yapılır; tuş klavyeyi kapatır.
-                                                          onSubmitted: (_) =>
-                                                              _dismissKeyboard(),
-                                                          readOnly:
-                                                              _showArabicKeyboard,
-                                                          onTap: () {
-                                                            // Arapça klavye açıkken inputa dokununca kapatma (Kullanıcı talebi)
-                                                            if (_showArabicKeyboard) {
-                                                              // Sadece focus'u yönet, klavyeyi kapatma
-                                                              return;
-                                                            }
-                                                          },
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  // Mikrofon Butonu (Sesli Arama) - Klavye ikonunun solunda
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsetsDirectional.only(
-                                                          end: 0,
-                                                        ),
-                                                    child: Material(
-                                                      color: Colors.transparent,
-                                                      child: InkWell(
-                                                        onTap: () {
-                                                          if (_isQuranMode &&
-                                                              _isQuranUsageExceeded) {
-                                                            return;
-                                                          }
-
-                                                          if (_isListening) {
-                                                            _stopListening();
-                                                          } else {
-                                                            _startListening();
-                                                          }
-                                                        },
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              20,
-                                                            ),
-                                                        child: Container(
-                                                          width: 36,
-                                                          height: 36,
-                                                          decoration: BoxDecoration(
-                                                            color:
-                                                                (_isQuranMode &&
-                                                                    _isQuranUsageExceeded)
-                                                                ? (widget.isDarkMode
-                                                                      ? Colors
-                                                                            .white10
-                                                                      : Colors
-                                                                            .black12)
-                                                                : (_isListening
-                                                                      ? Colors
-                                                                            .red
-                                                                      : (widget.isDarkMode
-                                                                            ? const Color(
-                                                                                0x803A3A3C,
-                                                                              ) // 0.5 opacity
-                                                                            : const Color(
-                                                                                0x80E5E5EA,
-                                                                              ))), // 0.5 opacity
-                                                            shape:
-                                                                BoxShape.circle,
-                                                          ),
-                                                          child: Icon(
-                                                            _isListening
-                                                                ? Icons.mic
-                                                                : Icons
-                                                                      .mic_none_outlined,
-                                                            color:
-                                                                (_isQuranMode &&
-                                                                    _isQuranUsageExceeded)
-                                                                ? (widget.isDarkMode
-                                                                      ? Colors
-                                                                            .white24
-                                                                      : Colors
-                                                                            .black26)
-                                                                : (_isListening
-                                                                      ? Colors
-                                                                            .white
-                                                                      : (widget.isDarkMode
-                                                                            ? const Color(
-                                                                                0xFF8E8E93,
-                                                                              )
-                                                                            : const Color(
-                                                                                0xFF636366,
-                                                                              ))),
-                                                            size: 22,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  // Arapça Klavye Butonu - Arapça dil dışında sağda gösteriliyor
-                                                  if (!LanguageService()
-                                                      .isArabic)
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsetsDirectional.only(
-                                                            end: 4,
-                                                          ),
-                                                      child: Material(
-                                                        color:
-                                                            Colors.transparent,
-                                                        child: InkWell(
-                                                          onTap: () {
-                                                            // Kuran modunda limit aşılmışsa girişi engelle
-                                                            if (_isQuranMode &&
-                                                                _isQuranUsageExceeded) {
-                                                              return;
-                                                            }
-                                                            setState(() {
-                                                              _showArabicKeyboard =
-                                                                  !_showArabicKeyboard;
-                                                              if (_showArabicKeyboard) {
-                                                                _searchFocusNode
-                                                                    .unfocus();
-                                                                TurkceAnalyticsService.arapcaKlavyeKullanildi();
-                                                              }
-                                                            });
-                                                            widget
-                                                                .onArabicKeyboardStateChanged
-                                                                ?.call(
-                                                                  _showArabicKeyboard,
-                                                                );
-                                                          },
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                20,
-                                                              ),
-                                                          child: Container(
-                                                            width: 36,
-                                                            height: 36,
-                                                            decoration: BoxDecoration(
-                                                              color:
-                                                                  (_isQuranMode &&
-                                                                      _isQuranUsageExceeded)
-                                                                  ? (widget.isDarkMode
-                                                                        ? Colors
-                                                                              .white10
-                                                                        : Colors
-                                                                              .black12)
-                                                                  : (_showArabicKeyboard
-                                                                        ? (_isQuranMode
-                                                                              ? const Color(
-                                                                                  0xFF4A5729,
-                                                                                )
-                                                                              : const Color(
-                                                                                  0xFF007AFF,
-                                                                                ))
-                                                                        : (widget.isDarkMode
-                                                                              ? const Color(
-                                                                                  0x803A3A3C,
-                                                                                ) // 0.5 opacity
-                                                                              : const Color(0x80E5E5EA))), // 0.5 opacity
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                            ),
-                                                            child: Icon(
-                                                              Icons
-                                                                  .keyboard_alt_outlined,
-                                                              color:
-                                                                  (_isQuranMode &&
-                                                                      _isQuranUsageExceeded)
-                                                                  ? (widget.isDarkMode
-                                                                        ? Colors
-                                                                              .white24
-                                                                        : Colors
-                                                                              .black26)
-                                                                  : (_showArabicKeyboard
-                                                                        ? Colors
-                                                                              .white
-                                                                        : (widget.isDarkMode
-                                                                              ? const Color(
-                                                                                  0xFF8E8E93,
-                                                                                )
-                                                                              : const Color(0xFF636366))),
-                                                              size: 22,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  if (_searchController
-                                                      .text
-                                                      .isNotEmpty)
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsetsDirectional.only(
-                                                            end: 6,
-                                                          ),
-                                                      child: Material(
-                                                        color:
-                                                            Colors.transparent,
-                                                        child: InkWell(
-                                                          onTap: () {
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                          Expanded(
+                                            child: GestureDetector(
+                                              behavior: HitTestBehavior
+                                                  .opaque,
+                                              onTap: () {
+                                                // Kuran modunda limit aşılmışsa girişi engelle
+                                                if (_isQuranMode &&
+                                                    _isQuranUsageExceeded) {
+                                                  return;
+                                                }
+                                                // Tıklama boşluğa gelse bile focus ver
+                                                if (!_searchFocusNode
+                                                    .hasFocus) {
+                                                  _searchFocusNode
+                                                      .requestFocus();
+                                                }
+                                              },
+                                              child: Container(
+                                                alignment:
+                                                    Alignment.center,
+                                                child: TextField(
+                                                  controller:
+                                                      _searchController,
+                                                  focusNode:
+                                                      _searchFocusNode,
+                                                  enabled:
+                                                      !(_isQuranMode &&
+                                                          _isQuranUsageExceeded),
+                                                  autofocus: false,
+                                                  textAlignVertical:
+                                                      TextAlignVertical
+                                                          .center,
+                                                  textDirection:
+                                                      (LanguageService()
+                                                              .isRtl ||
+                                                          _containsArabic(
                                                             _searchController
-                                                                .clear();
-                                                            _lastSearchText =
-                                                                '';
-                                                            setState(() {
-                                                              _searchResults =
-                                                                  [];
-                                                              _quranSearchResults =
-                                                                  [];
-                                                              _selectedWord =
-                                                                  null;
-                                                              _selectedQuranWord =
-                                                                  null;
-                                                              _isSearching =
-                                                                  false;
-                                                              _showNotFound =
-                                                                  false;
-                                                            });
-                                                          },
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                14,
-                                                              ),
-                                                          child: Container(
-                                                            width: 28,
-                                                            height: 28,
-                                                            decoration: BoxDecoration(
-                                                              color:
-                                                                  widget
-                                                                      .isDarkMode
-                                                                  ? const Color(
-                                                                      0x14FFFFFF,
-                                                                    ) // white @ 0.08
-                                                                  : const Color(
-                                                                      0x148E8E93,
-                                                                    ), // grey @ 0.08
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                            ),
-                                                            child: Icon(
-                                                              Icons.clear,
-                                                              color:
-                                                                  widget
-                                                                      .isDarkMode
-                                                                  ? const Color(
-                                                                      0xCC8E8E93,
-                                                                    ) // 0.8 opacity
-                                                                  : const Color(
-                                                                      0xFF8E8E93,
-                                                                    ),
-                                                              size: 14,
-                                                            ),
-                                                          ),
+                                                                .text,
+                                                          ))
+                                                      ? TextDirection
+                                                            .rtl
+                                                      : TextDirection
+                                                            .ltr,
+                                                  textAlign:
+                                                      (LanguageService()
+                                                              .isRtl ||
+                                                          _containsArabic(
+                                                            _searchController
+                                                                .text,
+                                                          ))
+                                                      ? TextAlign.right
+                                                      : TextAlign.left,
+                                                  keyboardType:
+                                                      TextInputType
+                                                          .text,
+                                                  keyboardAppearance:
+                                                      widget.isDarkMode
+                                                      ? Brightness.dark
+                                                      : Brightness
+                                                            .light,
+                                                  cursorColor:
+                                                      _isEmsileMode
+                                                      ? const Color(
+                                                          0xFF384D75,
+                                                        )
+                                                      : _isQuranMode
+                                                      ? const Color(
+                                                          0xFF8BC34A,
+                                                        )
+                                                      : const Color(
+                                                          0xFF007AFF,
                                                         ),
-                                                      ),
+                                                  showCursor: true,
+                                                  enableInteractiveSelection:
+                                                      true,
+                                                  enableIMEPersonalizedLearning:
+                                                      true,
+                                                  autofillHints: null,
+                                                  style: TextStyle(
+                                                    fontSize:
+                                                        _containsArabic(
+                                                          _searchController
+                                                              .text,
+                                                        )
+                                                        ? 19
+                                                        : 15,
+                                                    height: 1.15,
+                                                    letterSpacing: 0.0,
+                                                    color:
+                                                        widget
+                                                            .isDarkMode
+                                                        ? Colors.white
+                                                        : const Color(
+                                                            0xFF1C1C1E,
+                                                          ),
+                                                    fontWeight:
+                                                        FontWeight.w500,
+                                                    decoration:
+                                                        TextDecoration
+                                                            .none,
+                                                  ),
+                                                  decoration: InputDecoration(
+                                                    hintText:
+                                                        l10n.kelimeAra,
+                                                    hintStyle: TextStyle(
+                                                      color:
+                                                          widget
+                                                              .isDarkMode
+                                                          ? const Color(
+                                                              0xCC8E8E93,
+                                                            ) // 0.8 opacity
+                                                          : const Color(
+                                                              0xFF8E8E93,
+                                                            ),
+                                                      fontSize: 13,
+                                                      fontWeight:
+                                                          FontWeight
+                                                              .w400,
                                                     ),
-                                                ],
+                                                    border: InputBorder
+                                                        .none,
+                                                    enabledBorder:
+                                                        InputBorder
+                                                            .none,
+                                                    focusedBorder:
+                                                        InputBorder
+                                                            .none,
+                                                    isDense: true,
+                                                    contentPadding:
+                                                        EdgeInsets.zero,
+                                                    fillColor: Colors
+                                                        .transparent, // Beyazlık hatasını engellemek için
+                                                    filled: false,
+                                                  ),
+                                                  textInputAction:
+                                                      TextInputAction
+                                                          .search,
+                                                  // Arama yazarken yapılır; tuş klavyeyi kapatır.
+                                                  onSubmitted: (_) =>
+                                                      _dismissKeyboard(),
+                                                  readOnly:
+                                                      _showArabicKeyboard,
+                                                  onTap: () {
+                                                    // Arapça klavye açıkken inputa dokununca kapatma (Kullanıcı talebi)
+                                                    if (_showArabicKeyboard) {
+                                                      // Sadece focus'u yönet, klavyeyi kapatma
+                                                      return;
+                                                    }
+                                                  },
+                                                ),
                                               ),
                                             ),
                                           ),
+                                          // Mikrofon Butonu (Sesli Arama) - Klavye ikonunun solunda
+                                          Padding(
+                                            padding:
+                                                const EdgeInsetsDirectional.only(
+                                                  end: 0,
+                                                ),
+                                            child: Material(
+                                              color: Colors.transparent,
+                                              child: InkWell(
+                                                onTap: () {
+                                                  if (_isQuranMode &&
+                                                      _isQuranUsageExceeded) {
+                                                    return;
+                                                  }
+
+                                                  if (_isListening) {
+                                                    _stopListening();
+                                                  } else {
+                                                    _startListening();
+                                                  }
+                                                },
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      20,
+                                                    ),
+                                                child: Container(
+                                                  width: 36,
+                                                  height: 36,
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        (_isQuranMode &&
+                                                            _isQuranUsageExceeded)
+                                                        ? (widget.isDarkMode
+                                                              ? Colors
+                                                                    .white10
+                                                              : Colors
+                                                                    .black12)
+                                                        : (_isListening
+                                                              ? Colors
+                                                                    .red
+                                                              : (widget.isDarkMode
+                                                                    ? const Color(
+                                                                        0x803A3A3C,
+                                                                      ) // 0.5 opacity
+                                                                    : const Color(
+                                                                        0x80E5E5EA,
+                                                                      ))), // 0.5 opacity
+                                                    shape:
+                                                        BoxShape.circle,
+                                                  ),
+                                                  child: Icon(
+                                                    _isListening
+                                                        ? Icons.mic
+                                                        : Icons
+                                                              .mic_none_outlined,
+                                                    color:
+                                                        (_isQuranMode &&
+                                                            _isQuranUsageExceeded)
+                                                        ? (widget.isDarkMode
+                                                              ? Colors
+                                                                    .white24
+                                                              : Colors
+                                                                    .black26)
+                                                        : (_isListening
+                                                              ? Colors
+                                                                    .white
+                                                              : (widget.isDarkMode
+                                                                    ? const Color(
+                                                                        0xFF8E8E93,
+                                                                      )
+                                                                    : const Color(
+                                                                        0xFF636366,
+                                                                      ))),
+                                                    size: 22,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          // Arapça Klavye Butonu - Arapça dil dışında sağda gösteriliyor
+                                          if (!LanguageService()
+                                              .isArabic)
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsetsDirectional.only(
+                                                    end: 4,
+                                                  ),
+                                              child: Material(
+                                                color:
+                                                    Colors.transparent,
+                                                child: InkWell(
+                                                  onTap: () {
+                                                    // Kuran modunda limit aşılmışsa girişi engelle
+                                                    if (_isQuranMode &&
+                                                        _isQuranUsageExceeded) {
+                                                      return;
+                                                    }
+                                                    setState(() {
+                                                      _showArabicKeyboard =
+                                                          !_showArabicKeyboard;
+                                                      if (_showArabicKeyboard) {
+                                                        _searchFocusNode
+                                                            .unfocus();
+                                                        TurkceAnalyticsService.arapcaKlavyeKullanildi();
+                                                      }
+                                                    });
+                                                    widget
+                                                        .onArabicKeyboardStateChanged
+                                                        ?.call(
+                                                          _showArabicKeyboard,
+                                                        );
+                                                  },
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        20,
+                                                      ),
+                                                  child: Container(
+                                                    width: 36,
+                                                    height: 36,
+                                                    decoration: BoxDecoration(
+                                                      color:
+                                                          (_isQuranMode &&
+                                                              _isQuranUsageExceeded)
+                                                          ? (widget.isDarkMode
+                                                                ? Colors
+                                                                      .white10
+                                                                : Colors
+                                                                      .black12)
+                                                          : (_showArabicKeyboard
+                                                                ? (_isQuranMode
+                                                                      ? const Color(
+                                                                          0xFF4A5729,
+                                                                        )
+                                                                      : const Color(
+                                                                          0xFF007AFF,
+                                                                        ))
+                                                                : (widget.isDarkMode
+                                                                      ? const Color(
+                                                                          0x803A3A3C,
+                                                                        ) // 0.5 opacity
+                                                                      : const Color(0x80E5E5EA))), // 0.5 opacity
+                                                      shape: BoxShape
+                                                          .circle,
+                                                    ),
+                                                    child: Icon(
+                                                      Icons
+                                                          .keyboard_alt_outlined,
+                                                      color:
+                                                          (_isQuranMode &&
+                                                              _isQuranUsageExceeded)
+                                                          ? (widget.isDarkMode
+                                                                ? Colors
+                                                                      .white24
+                                                                : Colors
+                                                                      .black26)
+                                                          : (_showArabicKeyboard
+                                                                ? Colors
+                                                                      .white
+                                                                : (widget.isDarkMode
+                                                                      ? const Color(
+                                                                          0xFF8E8E93,
+                                                                        )
+                                                                      : const Color(0xFF636366))),
+                                                      size: 22,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          if (_searchController
+                                              .text
+                                              .isNotEmpty)
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsetsDirectional.only(
+                                                    end: 6,
+                                                  ),
+                                              child: Material(
+                                                color:
+                                                    Colors.transparent,
+                                                child: InkWell(
+                                                  onTap: () {
+                                                    _searchController
+                                                        .clear();
+                                                    _lastSearchText =
+                                                        '';
+                                                    setState(() {
+                                                      _searchResults =
+                                                          [];
+                                                      _quranSearchResults =
+                                                          [];
+                                                      _selectedWord =
+                                                          null;
+                                                      _selectedQuranWord =
+                                                          null;
+                                                      _isSearching =
+                                                          false;
+                                                      _showNotFound =
+                                                          false;
+                                                    });
+                                                  },
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        14,
+                                                      ),
+                                                  child: Container(
+                                                    width: 28,
+                                                    height: 28,
+                                                    decoration: BoxDecoration(
+                                                      color:
+                                                          widget
+                                                              .isDarkMode
+                                                          ? const Color(
+                                                              0x14FFFFFF,
+                                                            ) // white @ 0.08
+                                                          : const Color(
+                                                              0x148E8E93,
+                                                            ), // grey @ 0.08
+                                                      shape: BoxShape
+                                                          .circle,
+                                                    ),
+                                                    child: Icon(
+                                                      Icons.clear,
+                                                      color:
+                                                          widget
+                                                              .isDarkMode
+                                                          ? const Color(
+                                                              0xCC8E8E93,
+                                                            ) // 0.8 opacity
+                                                          : const Color(
+                                                              0xFF8E8E93,
+                                                            ),
+                                                      size: 14,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
                                         ],
                                       ),
-                                      if (!LanguageService().isEnglish &&
-                                          !LanguageService().isArabic)
-                                        const SizedBox(height: 10),
-                                      // Genişletilmiş Segmented Control - Sözlük / Kuran / Emsile Geçişi (KAYMA ANİMASYONLU)
-                                      if (!LanguageService().isEnglish &&
-                                          !LanguageService().isArabic)
-                                        Container(
-                                          height: 40,
-                                          padding: const EdgeInsets.all(3),
-                                          margin: const EdgeInsets.symmetric(
-                                            horizontal: 0,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: widget.isDarkMode
-                                                ? const Color(0xFF1C1C1E)
-                                                : const Color(0xFFEBEBEB),
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            border: widget.isDarkMode
-                                                ? Border.all(
-                                                    color: const Color(
-                                                      0xFF38383A,
-                                                    ),
-                                                    width: 1,
-                                                  )
-                                                : null,
-                                          ),
-                                          child: LayoutBuilder(
-                                            builder: (context, constraints) {
-                                              // Kuran sözlüğü yalnız Türkçe arayüzde
-                                              final showQuran =
-                                                  LanguageService().isTurkishUi;
-                                              final double tabWidth =
-                                                  constraints.maxWidth /
-                                                  (showQuran ? 3 : 2);
-                                              // Sıra: Emsile(0) Sözlük(1) Kuran(2)
-                                              final int selectedIdx =
-                                                  _isEmsileMode
-                                                  ? 0
-                                                  : (_isQuranMode ? 2 : 1);
-
-                                              Color activeColor;
-                                              if (_isEmsileMode) {
-                                                activeColor = widget.isDarkMode
-                                                    ? const Color(0xFF1E3562)
-                                                    : const Color(0xFF384D75);
-                                              } else if (_isQuranMode) {
-                                                activeColor = widget.isDarkMode
-                                                    ? const Color(0xFF2C3E18)
-                                                    : const Color(0xFF4A5729);
-                                              } else {
-                                                activeColor = widget.isDarkMode
-                                                    ? const Color(
-                                                        0xFF007AFF,
-                                                      ).withValues(alpha: 0.8)
-                                                    : const Color(0xFF007AFF);
-                                              }
-
-                                              return Stack(
-                                                children: [
-                                                  // Kayan arka plan göstergesi
-                                                  AnimatedPositionedDirectional(
-                                                    duration: const Duration(
-                                                      milliseconds: 250,
-                                                    ),
-                                                    curve: Curves.easeOutCubic,
-                                                    start:
-                                                        selectedIdx * tabWidth,
-                                                    top: 0,
-                                                    bottom: 0,
-                                                    width: tabWidth,
-                                                    child: AnimatedContainer(
-                                                      duration: const Duration(
-                                                        milliseconds: 250,
-                                                      ),
-                                                      decoration: BoxDecoration(
-                                                        color: activeColor,
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              9,
-                                                            ),
-                                                        boxShadow: [
-                                                          BoxShadow(
-                                                            color: activeColor
-                                                                .withValues(
-                                                                  alpha: 0.3,
-                                                                ),
-                                                            blurRadius: 4,
-                                                            offset:
-                                                                const Offset(
-                                                                  0,
-                                                                  1,
-                                                                ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  // Tab butonları
-                                                  Row(
-                                                    children: [
-                                                      // Emsile tab
-                                                      Expanded(
-                                                        child: GestureDetector(
-                                                          behavior:
-                                                              HitTestBehavior
-                                                                  .opaque,
-                                                          onTap: () {
-                                                            if (dictionaryModeNotifier
-                                                                    .value !=
-                                                                DictionaryMode
-                                                                    .emsile) {
-                                                              dictionaryModeNotifier
-                                                                      .value =
-                                                                  DictionaryMode
-                                                                      .emsile;
-                                                            }
-                                                          },
-                                                          child: Center(
-                                                            child: AnimatedDefaultTextStyle(
-                                                              duration:
-                                                                  const Duration(
-                                                                    milliseconds:
-                                                                        200,
-                                                                  ),
-                                                              style: TextStyle(
-                                                                fontSize: 12,
-                                                                fontFamily:
-                                                                    'Inter',
-                                                                fontWeight:
-                                                                    _isEmsileMode
-                                                                    ? FontWeight
-                                                                          .w600
-                                                                    : FontWeight
-                                                                          .w500,
-                                                                color:
-                                                                    _isEmsileMode
-                                                                    ? Colors
-                                                                          .white
-                                                                    : const Color(
-                                                                        0xFF8E8E93,
-                                                                      ),
-                                                              ),
-                                                              child: Text(
-                                                                l10n.emsile,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      // Sözlük tab
-                                                      Expanded(
-                                                        child: GestureDetector(
-                                                          behavior:
-                                                              HitTestBehavior
-                                                                  .opaque,
-                                                          onTap: () {
-                                                            if (dictionaryModeNotifier
-                                                                    .value !=
-                                                                DictionaryMode
-                                                                    .sozluk) {
-                                                              dictionaryModeNotifier
-                                                                      .value =
-                                                                  DictionaryMode
-                                                                      .sozluk;
-                                                            }
-                                                          },
-                                                          child: Center(
-                                                            child: AnimatedDefaultTextStyle(
-                                                              duration:
-                                                                  const Duration(
-                                                                    milliseconds:
-                                                                        200,
-                                                                  ),
-                                                              style: TextStyle(
-                                                                fontSize: 12,
-                                                                fontFamily:
-                                                                    'Inter',
-                                                                fontWeight:
-                                                                    (!_isQuranMode &&
-                                                                        !_isEmsileMode)
-                                                                    ? FontWeight
-                                                                          .w600
-                                                                    : FontWeight
-                                                                          .w500,
-                                                                color:
-                                                                    (!_isQuranMode &&
-                                                                        !_isEmsileMode)
-                                                                    ? Colors
-                                                                          .white
-                                                                    : const Color(
-                                                                        0xFF8E8E93,
-                                                                      ),
-                                                              ),
-                                                              child: Text(
-                                                                l10n.sozluk,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      // Kuran Sözlüğü tab
-                                                      if (showQuran)
-                                                      Expanded(
-                                                        child: GestureDetector(
-                                                          behavior:
-                                                              HitTestBehavior
-                                                                  .opaque,
-                                                          onTap: () {
-                                                            if (dictionaryModeNotifier
-                                                                    .value !=
-                                                                DictionaryMode
-                                                                    .kuranSozluk) {
-                                                              dictionaryModeNotifier
-                                                                      .value =
-                                                                  DictionaryMode
-                                                                      .kuranSozluk;
-                                                            }
-                                                          },
-                                                          child: Center(
-                                                            child: AnimatedDefaultTextStyle(
-                                                              duration:
-                                                                  const Duration(
-                                                                    milliseconds:
-                                                                        200,
-                                                                  ),
-                                                              style: TextStyle(
-                                                                fontSize: 12,
-                                                                fontFamily:
-                                                                    'Inter',
-                                                                fontWeight:
-                                                                    (_isQuranMode &&
-                                                                        !_isEmsileMode)
-                                                                    ? FontWeight
-                                                                          .w600
-                                                                    : FontWeight
-                                                                          .w500,
-                                                                color:
-                                                                    (_isQuranMode &&
-                                                                        !_isEmsileMode)
-                                                                    ? Colors
-                                                                          .white
-                                                                    : const Color(
-                                                                        0xFF8E8E93,
-                                                                      ),
-                                                              ),
-                                                              child: Text(
-                                                                l10n.kuranSozlugu,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                    ],
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                           ),
+                          // Genişletilmiş Segmented Control - Sözlük / Kuran / Emsile Geçişi (KAYMA ANİMASYONLU)
+                          tabs: (LanguageService().isEnglish || LanguageService().isArabic)
+                              ? null
+                              : Padding(
+                                  padding: const EdgeInsets.fromLTRB(8, 2, 8, 8),
+                                  child: Container(
+                                    height: 40,
+                                    padding: const EdgeInsets.all(3),
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 0,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: widget.isDarkMode
+                                          ? const Color(0xFF1C1C1E)
+                                          : const Color(0xFFEBEBEB),
+                                      borderRadius: BorderRadius.circular(
+                                        12,
+                                      ),
+                                      border: widget.isDarkMode
+                                          ? Border.all(
+                                              color: const Color(
+                                                0xFF38383A,
+                                              ),
+                                              width: 1,
+                                            )
+                                          : null,
+                                    ),
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        // Kuran sözlüğü yalnız Türkçe arayüzde
+                                        final showQuran =
+                                            LanguageService().isTurkishUi;
+                                        final double tabWidth =
+                                            constraints.maxWidth /
+                                            (showQuran ? 3 : 2);
+                                        // Sıra: Emsile(0) Sözlük(1) Kuran(2)
+                                        final int selectedIdx =
+                                            _isEmsileMode
+                                            ? 0
+                                            : (_isQuranMode ? 2 : 1);
+
+                                        Color activeColor;
+                                        if (_isEmsileMode) {
+                                          activeColor = widget.isDarkMode
+                                              ? const Color(0xFF1E3562)
+                                              : const Color(0xFF384D75);
+                                        } else if (_isQuranMode) {
+                                          activeColor = widget.isDarkMode
+                                              ? const Color(0xFF2C3E18)
+                                              : const Color(0xFF4A5729);
+                                        } else {
+                                          activeColor = widget.isDarkMode
+                                              ? const Color(
+                                                  0xFF007AFF,
+                                                ).withValues(alpha: 0.8)
+                                              : const Color(0xFF007AFF);
+                                        }
+
+                                        return Stack(
+                                          children: [
+                                            // Kayan arka plan göstergesi
+                                            AnimatedPositionedDirectional(
+                                              duration: const Duration(
+                                                milliseconds: 250,
+                                              ),
+                                              curve: Curves.easeOutCubic,
+                                              start:
+                                                  selectedIdx * tabWidth,
+                                              top: 0,
+                                              bottom: 0,
+                                              width: tabWidth,
+                                              child: AnimatedContainer(
+                                                duration: const Duration(
+                                                  milliseconds: 250,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: activeColor,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        9,
+                                                      ),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: activeColor
+                                                          .withValues(
+                                                            alpha: 0.3,
+                                                          ),
+                                                      blurRadius: 4,
+                                                      offset:
+                                                          const Offset(
+                                                            0,
+                                                            1,
+                                                          ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                            // Tab butonları
+                                            Row(
+                                              children: [
+                                                // Emsile tab
+                                                Expanded(
+                                                  child: GestureDetector(
+                                                    behavior:
+                                                        HitTestBehavior
+                                                            .opaque,
+                                                    onTap: () {
+                                                      if (dictionaryModeNotifier
+                                                              .value !=
+                                                          DictionaryMode
+                                                              .emsile) {
+                                                        dictionaryModeNotifier
+                                                                .value =
+                                                            DictionaryMode
+                                                                .emsile;
+                                                      }
+                                                    },
+                                                    child: Center(
+                                                      child: AnimatedDefaultTextStyle(
+                                                        duration:
+                                                            const Duration(
+                                                              milliseconds:
+                                                                  200,
+                                                            ),
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          fontFamily:
+                                                              'Inter',
+                                                          fontWeight:
+                                                              _isEmsileMode
+                                                              ? FontWeight
+                                                                    .w600
+                                                              : FontWeight
+                                                                    .w500,
+                                                          color:
+                                                              _isEmsileMode
+                                                              ? Colors
+                                                                    .white
+                                                              : const Color(
+                                                                  0xFF8E8E93,
+                                                                ),
+                                                        ),
+                                                        child: Text(
+                                                          l10n.emsile,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                // Sözlük tab
+                                                Expanded(
+                                                  child: GestureDetector(
+                                                    behavior:
+                                                        HitTestBehavior
+                                                            .opaque,
+                                                    onTap: () {
+                                                      if (dictionaryModeNotifier
+                                                              .value !=
+                                                          DictionaryMode
+                                                              .sozluk) {
+                                                        dictionaryModeNotifier
+                                                                .value =
+                                                            DictionaryMode
+                                                                .sozluk;
+                                                      }
+                                                    },
+                                                    child: Center(
+                                                      child: AnimatedDefaultTextStyle(
+                                                        duration:
+                                                            const Duration(
+                                                              milliseconds:
+                                                                  200,
+                                                            ),
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          fontFamily:
+                                                              'Inter',
+                                                          fontWeight:
+                                                              (!_isQuranMode &&
+                                                                  !_isEmsileMode)
+                                                              ? FontWeight
+                                                                    .w600
+                                                              : FontWeight
+                                                                    .w500,
+                                                          color:
+                                                              (!_isQuranMode &&
+                                                                  !_isEmsileMode)
+                                                              ? Colors
+                                                                    .white
+                                                              : const Color(
+                                                                  0xFF8E8E93,
+                                                                ),
+                                                        ),
+                                                        child: Text(
+                                                          l10n.sozluk,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                // Kuran Sözlüğü tab
+                                                if (showQuran)
+                                                Expanded(
+                                                  child: GestureDetector(
+                                                    behavior:
+                                                        HitTestBehavior
+                                                            .opaque,
+                                                    onTap: () {
+                                                      if (dictionaryModeNotifier
+                                                              .value !=
+                                                          DictionaryMode
+                                                              .kuranSozluk) {
+                                                        dictionaryModeNotifier
+                                                                .value =
+                                                            DictionaryMode
+                                                                .kuranSozluk;
+                                                      }
+                                                    },
+                                                    child: Center(
+                                                      child: AnimatedDefaultTextStyle(
+                                                        duration:
+                                                            const Duration(
+                                                              milliseconds:
+                                                                  200,
+                                                            ),
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          fontFamily:
+                                                              'Inter',
+                                                          fontWeight:
+                                                              (_isQuranMode &&
+                                                                  !_isEmsileMode)
+                                                              ? FontWeight
+                                                                    .w600
+                                                              : FontWeight
+                                                                    .w500,
+                                                          color:
+                                                              (_isQuranMode &&
+                                                                  !_isEmsileMode)
+                                                              ? Colors
+                                                                    .white
+                                                              : const Color(
+                                                                  0xFF8E8E93,
+                                                                ),
+                                                        ),
+                                                        child: Text(
+                                                          l10n.kuranSozlugu,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
                         ),
                         SliverFadeTransition(
                           opacity: _modeFadeCurve,
@@ -2208,10 +2228,34 @@ class _HomeScreenState extends State<HomeScreen>
                         ),
                       ],
                     ),
+                    ),
                   ),
                 ),
               ),
             ),
+
+            // Detayı açılan kelimenin çıkartmasıyla özelliğin tanıtımı; alt çubuk gizlenince onunla iner
+            if (StickerSheet.isSupported &&
+                _isSearching &&
+                !hasKeyboard &&
+                !_showArabicKeyboard &&
+                !_isQuranMode &&
+                !_isEmsileMode)
+              ValueListenableBuilder<bool>(
+                valueListenable: HideOnScroll.navBar,
+                builder: (context, navBarHidden, bar) => AnimatedPositionedDirectional(
+                  start: 10,
+                  end: 10,
+                  bottom: navBarHidden ? 12 : widget.bottomPadding + 10,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  child: bar!,
+                ),
+                child: StickerIntroBar(
+                  intro: _stickerIntro,
+                  onTry: (word) => StickerSheet.show(context, word),
+                ),
+              ),
 
             // Arapça klavye
             if (_showArabicKeyboard)
@@ -2433,6 +2477,9 @@ class _HomeScreenState extends State<HomeScreen>
         // Eşleşme tipine göre gruplanmış sonuç listesi (sonuç değişmedikçe
         // yeniden hesaplanmaz)
         final groupedResults = _groupedSearchResults();
+        final asked = _askedWord == null
+            ? -1
+            : groupedResults.indexWhere((e) => e is WordModel && e.harekeliKelime == _askedWord);
         if (_showAiIntro) {
           slivers.add(
             SliverToBoxAdapter(
@@ -2494,6 +2541,7 @@ class _HomeScreenState extends State<HomeScreen>
                   return SearchResultCard(
                     key: _groupedKeys[index],
                     word: word,
+                    initiallyExpanded: index == asked,
                     // Karta dokunulduğunda klavyeleri kapat + kelimeyi seç
                     onTap: () {
                       _dismissKeyboard();
@@ -2505,6 +2553,8 @@ class _HomeScreenState extends State<HomeScreen>
                       // Kart genişlerken de klavyeleri kapat (normal + Arapça)
                       _dismissKeyboard();
                     },
+                    onOpenChanged: (open) =>
+                        open && !_showAiIntro ? _stickerIntro.cardOpened(word) : _stickerIntro.hide(),
                   );
                 },
                 childCount: groupedResults.length,
@@ -2740,7 +2790,7 @@ class _HomeScreenState extends State<HomeScreen>
       slivers.add(
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 25, 20, 10),
+            padding: EdgeInsetsDirectional.fromSTEB(20, 25, 20, widget.bottomPadding + 10),
             child: Column(
               children: [
                 // 🎁 KAMPANYA BANNER'I - Hesap bazlı: kampanya aktif + promo kullanmamış hesaplar
@@ -2761,37 +2811,7 @@ class _HomeScreenState extends State<HomeScreen>
                       return CampaignBanner(isDarkMode: widget.isDarkMode);
                     },
                   ),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    color: widget.isDarkMode
-                        ? Colors.white.withValues(alpha: 0.03)
-                        : Colors.black.withValues(alpha: 0.02),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: widget.isDarkMode
-                          ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.black.withValues(alpha: 0.05),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      // Emsile kartıyla aynı sade yazı: başlık ve tek cümle.
-                      Text(
-                        l10n.kavaidArapcaSozluk2,
-                        textAlign: TextAlign.center,
-                        style: _introTitleStyle(),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.yeniNesilYapayZekaDestekli,
-                        textAlign: TextAlign.center,
-                        style: _introTextStyle(),
-                      ),
-                    ],
-                  ),
-                ),
+                QuestionPills(isDarkMode: widget.isDarkMode, onAsk: _askDictionary),
                 // Sözlükteki mavi premium bandı ve eski değerlendirme kartı kaldırıldı
                 // (değerlendirme artık 10 dk kullanımdan sonra açılan pencerede).
               ],

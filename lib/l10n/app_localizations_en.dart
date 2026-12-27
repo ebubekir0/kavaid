@@ -1782,4 +1782,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnPreparing => 'Preparing the book...';
+
+  @override
+  String get cikartmaYap => 'Make a sticker';
+
+  @override
+  String get cikartmaTanitim => 'Send this word as a WhatsApp sticker';
+
+  @override
+  String get cikartmaWhatsappaEkle => 'Add to WhatsApp';
+
+  @override
+  String get cikartmaWhatsappiAc => 'Open WhatsApp';
+
+  @override
+  String get cikartmaEklendi =>
+      'Added. Find it in WhatsApp under stickers, in the Kavaid pack.';
+
+  @override
+  String get cikartmaYazisiz => 'No text';
+
+  @override
+  String get cikartmaOlmadi => 'Couldn\'t add the sticker. Try again.';
+
+  @override
+  String get soruBaslik => 'Ask the dictionary';
+
+  @override
+  String soruAnlam(Object word) {
+    return 'What does $word mean?';
+  }
+
+  @override
+  String soruTers(Object meaning) {
+    return 'How do you say “$meaning” in Arabic?';
+  }
+
+  @override
+  String soruCumle(Object word) {
+    return 'How is $word used in a sentence?';
+  }
+
+  @override
+  String soruKok(Object word) {
+    return 'What is the root of $word?';
+  }
+
+  @override
+  String soruKokten(Object root) {
+    return 'What comes from the root $root?';
+  }
+
+  @override
+  String soruCogul(Object word) {
+    return 'What is the plural of $word?';
+  }
+
+  @override
+  String soruMuzari(Object word) {
+    return 'What is the present form of $word?';
+  }
+
+  @override
+  String soruMastar(Object word) {
+    return 'What is the infinitive of $word?';
+  }
+
+  @override
+  String soruTekil(Object word) {
+    return 'What is the singular of $word?';
+  }
+
+  @override
+  String soruEmir(Object word) {
+    return 'What is the imperative of $word?';
+  }
+
+  @override
+  String soruMuzariden(Object word) {
+    return '$word is the present of which verb?';
+  }
+
+  @override
+  String soruMastardan(Object word) {
+    return '$word is the infinitive of which verb?';
+  }
+
+  @override
+  String soruCekim(Object word) {
+    return 'How is $word conjugated?';
+  }
+
+  @override
+  String soruHarfiCer(Object word) {
+    return 'Which preposition goes with $word?';
+  }
+
+  @override
+  String soruCumleAnlam(Object sentence) {
+    return 'Translate $sentence';
+  }
+
+  @override
+  String soruAyniKok(Object word) {
+    return 'What shares a root with $word?';
+  }
+
+  @override
+  String soruTur(Object word) {
+    return 'What type of word is $word?';
+  }
+
+  @override
+  String get soruYenile => 'Refresh';
 }

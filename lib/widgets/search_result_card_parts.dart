@@ -501,6 +501,7 @@ class ExampleSentences extends StatelessWidget {
     required this.word,
     required this.isDarkMode,
     this.onSpeak,
+    this.onMore,
   });
 
   final WordModel word;
@@ -509,6 +510,9 @@ class ExampleSentences extends StatelessWidget {
   /// Verilirse her örneğin solunda seslendirme simgesi çıkar; dokununca
   /// Arapça cümle okunur.
   final void Function(String arabic)? onSpeak;
+
+  /// Verilirse kutunun son satırı "daha fazla örnek" olur.
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -522,10 +526,8 @@ class ExampleSentences extends StatelessWidget {
       color: c.hairline,
     );
 
-    return Container(
-      margin: const EdgeInsets.only(top: 4),
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 12),
-      decoration: _sectionDecoration(c),
+    final list = Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(12, 8, 12, onMore == null ? 12 : 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -540,7 +542,48 @@ class ExampleSentences extends StatelessWidget {
         ],
       ),
     );
+
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      decoration: _sectionDecoration(c),
+      clipBehavior: Clip.antiAlias,
+      child: onMore == null
+          ? list
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                list,
+                Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: 12), color: c.hairline),
+                _moreRow(c, onMore!),
+              ],
+            ),
+    );
   }
+
+  /// Örneklerin devamı gibi duran son satır.
+  Widget _moreRow(WordCardColors c, VoidCallback onTap) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey('more-examples'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.auto_awesome_rounded, size: 14, color: c.accent),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    l10n.dahaFazlaOrnek,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.accentText),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 
   List<Widget> _buildExample(WordCardColors c, Map<String, dynamic> example) {
     final arabic =
@@ -614,60 +657,53 @@ class ExampleSentences extends StatelessWidget {
   }
 }
 
-/// Genişleyen kartın altındaki AI asistanı satırı: iki küçük, yumuşak
-/// mavi hap. Büyük dolu butonlar yerine kartın dilini taşır.
-class AiAssistPills extends StatelessWidget {
-  const AiAssistPills({
+/// Açık kartın düğmeleri (tüm fiil çekimleri, çıkartma, AI asistanı): kartın kutularıyla aynı zemin,
+/// ortada vurgu renginde yazı.
+class CardActionButton extends StatelessWidget {
+  const CardActionButton({
     super.key,
+    required this.label,
     required this.isDarkMode,
-    required this.onAsk,
-    required this.onMoreExamples,
-    this.showMoreExamples = true,
+    required this.onTap,
+    this.icon,
   });
 
+  final String label;
+  final IconData? icon;
   final bool isDarkMode;
-  final VoidCallback onAsk;
-  final VoidCallback onMoreExamples;
-  final bool showMoreExamples;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final ask = l10n.aiAsistanASor2;
-    final more = l10n.dahaFazlaOrnek;
     final c = WordCardColors.of(context, isDarkMode);
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        _pill(c, ask, onAsk),
-        if (showMoreExamples) _pill(c, more, onMoreExamples),
-      ],
-    );
-  }
-
-  Widget _pill(WordCardColors c, String label, VoidCallback onTap) {
     return Material(
-      color: c.accentSoft(0.08, 0.16),
-      borderRadius: BorderRadius.circular(16),
+      color: c.section,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: c.sectionBorder, width: 0.8),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.auto_awesome_rounded, size: 14, color: c.accent),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: c.accentText,
+        child: Container(
+          height: 42,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          // Uzun çeviriler yarım genişlikte kesilmek yerine sığacak kadar küçülür.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              children: [
+                if (icon case final icon?) ...[
+                  Icon(icon, size: 17, color: c.accent),
+                  const SizedBox(width: 7),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.accentText),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

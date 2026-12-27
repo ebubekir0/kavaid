@@ -165,23 +165,27 @@ void main() {
     });
   });
 
-  testWidgets('AI hapları iki eylemi tetikler', (tester) async {
+  testWidgets('Kartın düğmeleri ve örneklerin son satırı eylemlerini tetikler', (tester) async {
     var asked = 0;
     var more = 0;
+    var sticker = 0;
     await tester.pumpWidget(
       _wrap(
-        AiAssistPills(
-          isDarkMode: false,
-          onAsk: () => asked++,
-          onMoreExamples: () => more++,
+        Column(
+          children: [
+            ExampleSentences(word: _kitap, isDarkMode: false, onMore: () => more++),
+            CardActionButton(label: 'Çıkartma yap', isDarkMode: false, onTap: () => sticker++),
+            CardActionButton(label: "AI Asistan'a sor", icon: Icons.auto_awesome_rounded, isDarkMode: false, onTap: () => asked++),
+          ],
         ),
       ),
     );
 
     await tester.tap(find.text("AI Asistan'a sor"));
     await tester.tap(find.text('Daha fazla örnek'));
+    await tester.tap(find.text('Çıkartma yap'));
 
-    expect([asked, more], [1, 1]);
+    expect([asked, more, sticker], [1, 1, 1]);
   });
 
   testWidgets('örnek cümlenin Türkçesi de sağa yaslı', (tester) async {

@@ -18,6 +18,7 @@ import 'search_result_card_parts.dart';
 import '../services/arabic_definitions.dart';
 import '../services/word_share_service.dart';
 import 'package:kavaid/l10n/l10n.dart';
+import '../features/sticker/sticker_sheet.dart';
 
 // Global expanded card controller sınıfı ve ilgili mantık kaldırıldı.
 // Artık bir kart açıldığında diğeri kapanmayacak.
@@ -26,6 +27,9 @@ class SearchResultCard extends StatefulWidget {
   final WordModel word;
   final VoidCallback onTap;
   final VoidCallback? onExpand;
+
+  /// Detay açıldı (dokununca ya da açık başlayınca) ya da kapandı.
+  final ValueChanged<bool>? onOpenChanged;
   // Optional controls for consumers
   final bool showExpandButton;
   final bool enableExpand; // controls tap-to-expand behavior
@@ -34,12 +38,14 @@ class SearchResultCard extends StatefulWidget {
   final bool showRemoveButton;
   final VoidCallback? onRemove;
   final bool showAiTeacherButton;
+  final bool initiallyExpanded;
 
   const SearchResultCard({
     super.key,
     required this.word,
     required this.onTap,
     this.onExpand,
+    this.onOpenChanged,
     this.showExpandButton = true,
     this.enableExpand = true,
     this.searchQuery, // Arama kelimesi parametresi
@@ -47,6 +53,7 @@ class SearchResultCard extends StatefulWidget {
     this.showRemoveButton = false,
     this.onRemove,
     this.showAiTeacherButton = true,
+    this.initiallyExpanded = false,
   });
 
   @override
@@ -89,6 +96,13 @@ class _SearchResultCardState extends State<SearchResultCard>
     super.initState();
     if (!ArabicDefinitions.instance.loaded.value) {
       ArabicDefinitions.instance.loaded.addListener(_onArabicLoaded);
+    }
+    if (widget.initiallyExpanded) {
+      _ensureEmsileLookup();
+      _initializeAnimation();
+      _animationController!.value = 1;
+      _isExpanded = _hasEverExpanded = true;
+      widget.onOpenChanged?.call(true);
     }
   }
 
@@ -199,6 +213,7 @@ class _SearchResultCardState extends State<SearchResultCard>
 
       // Animasyonu anında başlat
       _animationController!.forward();
+      widget.onOpenChanged?.call(true);
 
       // Arka plan işlemleri (analytics) kullanıcıyı bekletmeden yapılır
       Future.microtask(() {
@@ -214,6 +229,7 @@ class _SearchResultCardState extends State<SearchResultCard>
 
     if (_headerExpanded) {
       setState(() => _isCollapsing = true);
+      widget.onOpenChanged?.call(false);
       _animationController!.reverse().then((_) {
         if (mounted && _isCollapsing) {
           setState(() {
@@ -554,22 +570,38 @@ class _SearchResultCardState extends State<SearchResultCard>
               word: widget.word,
               isDarkMode: isDarkMode,
               onSpeak: _ttsService.speak,
+              onMore: _shouldShowAiTeacherButton
+                  ? () => _showAiChatSheet(openingMessage: l10n.buKelimeyleSeviyemeUygun5)
+                  : null,
             ),
 
-          // Alt satır: AI asistanı hapları (paylaş düğmesi başlıkta, AI'ın solunda)
-          if (_shouldShowAiTeacherButton)
+          // Alt satır: çıkartma ve AI asistanı (paylaş düğmesi başlıkta, AI'ın solunda)
+          if (StickerSheet.isSupported || _shouldShowAiTeacherButton)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: AiAssistPills(
-                isDarkMode: isDarkMode,
-                showMoreExamples:
-                    !LanguageService().isArabic &&
-                    _arabicEntry == null &&
-                    widget.word.ornekCumleler?.isNotEmpty == true,
-                onAsk: () => _showAiChatSheet(),
-                onMoreExamples: () => _showAiChatSheet(
-                  openingMessage: l10n.buKelimeyleSeviyemeUygun5,
-                ),
+              child: Row(
+                spacing: 8,
+                children: [
+                  if (StickerSheet.isSupported)
+                    Expanded(
+                      child: CardActionButton(
+                        key: const ValueKey('sticker-button'),
+                        label: l10n.cikartmaYap,
+                        icon: Icons.emoji_emotions_outlined,
+                        isDarkMode: isDarkMode,
+                        onTap: () => StickerSheet.show(context, widget.word),
+                      ),
+                    ),
+                  if (_shouldShowAiTeacherButton)
+                    Expanded(
+                      child: CardActionButton(
+                        label: l10n.aiAsistanASor2,
+                        icon: Icons.auto_awesome_rounded,
+                        isDarkMode: isDarkMode,
+                        onTap: () => _showAiChatSheet(),
+                      ),
+                    ),
+                ],
               ),
             ),
         ],
@@ -662,59 +694,16 @@ class _SearchResultCardState extends State<SearchResultCard>
           return const SizedBox.shrink();
         }
 
-        const emsileBlue = Color(0xFF1558D6);
-
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                emsileSearchNotifier.value =
-                    "$maziForm|${DateTime.now().millisecondsSinceEpoch}";
-                dictionaryModeNotifier.value = DictionaryMode.emsile;
-              },
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: emsileBlue.withValues(alpha: isDarkMode ? 0.12 : 0.07),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: isDarkMode
-                        ? emsileBlue.withValues(alpha: 0.4)
-                        : emsileBlue.withValues(alpha: 0.3),
-                    width: 0.8,
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.menu_book_rounded, size: 16, color: emsileBlue),
-                    const SizedBox(width: 8),
-                    Text(
-                      l10n.tumFiilCekimleri,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: emsileBlue,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 12,
-                      color: emsileBlue.withValues(alpha: 0.6),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          child: CardActionButton(
+            label: l10n.tumFiilCekimleri,
+            isDarkMode: isDarkMode,
+            onTap: () {
+              emsileSearchNotifier.value =
+                  "$maziForm|${DateTime.now().millisecondsSinceEpoch}";
+              dictionaryModeNotifier.value = DictionaryMode.emsile;
+            },
           ),
         );
       },

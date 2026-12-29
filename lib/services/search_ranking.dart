@@ -24,10 +24,13 @@ enum WordMatchType {
 
 /// Arama sonucundaki bir kelime ve eşleşme türü.
 class RankedWord {
-  const RankedWord(this.word, this.matchType);
+  const RankedWord(this.word, this.matchType, {this.usage = 0});
 
   final WordModel word;
   final WordMatchType matchType;
+
+  /// Örnek cümlelerde kullanılma sıklığı: 2·log₂(1 + cümle sayısı) (word_usage.dart).
+  final int usage;
 }
 
 /// Gruplanmış sonuç listesinde kök eşleşmelerinden önce gelen başlık.
@@ -716,8 +719,8 @@ String? sameSenseKey(WordModel word) {
 /// Aynı kelimenin kopyalarını tek sonuçta toplar: isimlerde hal/takı farkı
 /// (بَيْتٌ, بَيْتٍ, الْبَيْتُ); [turkishQuery] ise ayrıca aynı kökten aynı
 /// anlamdaki varyantlar ([sameSenseKey]). Grup, en iyi sıralanan üyesinin
-/// yerinde durur ve onun eşleşme türünü alır. Türkçe aramada gösterilen
-/// kayıt varsa yalın biçimdir; Arapça aramada kullanıcının yazdığı biçim kalır.
+/// yerinde durur ve onun eşleşme türünü alır. Türkçe aramada gösterilen kaydı
+/// [_shownVariant] seçer; Arapça aramada kullanıcının yazdığı biçim kalır.
 List<RankedWord> collapseVariants(
   List<RankedWord> results, {
   required bool turkishQuery,
@@ -753,28 +756,48 @@ List<RankedWord> collapseVariants(
     }
   }
   if (turkishQuery) {
-    for (final entry in groups.entries) {
-      final members = entry.value;
+    for (final MapEntry(key: slot, value: members) in groups.entries) {
       if (members.length < 2) continue;
-      final best = members.first;
-      // Grupta tekili olan çoğul yalın biçim sayılmaz: Malaycada مَاءٌ ve
-      // مِيَاهٌ ikisi de "air"; "air" yazana çoğul gösterilmesin.
-      final plurals = {
-        for (final m in members)
-          if (m.word.dilbilgiselOzellikler?['cogulForm'] case final String p
-              when p.isNotEmpty)
-            p.trim(),
-      };
-      final canonical = members.firstWhere(
-        (m) =>
-            _isCanonicalNounForm(m.word) &&
-            !plurals.contains((m.word.harekeliKelime ?? '').trim()),
-        orElse: () => best,
-      );
-      if (!identical(canonical, best)) {
-        out[entry.key] = RankedWord(canonical.word, best.matchType);
+      final shown = _shownVariant(members);
+      if (!identical(shown, members.first)) {
+        out[slot] = RankedWord(shown.word, members.first.matchType, usage: shown.usage);
       }
     }
   }
   return out;
+}
+
+// Mecrur ya da "el-" takılı biçim: yaygın diye yalın biçimin yerine geçmez
+final RegExp _obliqueRx = RegExp('^اَ?ل|(?:[ٍِ]|ِينَ)\$');
+
+// İki kullanım değeri arasında yaklaşık dört katlık fark
+const _fourTimes = 4;
+
+/// Aynı kelimenin kayıtlarından gösterilecek olan: en iyi sıralanan yalın biçim; ama aynı türden bir
+/// başkası çok daha yaygınsa o (uçak: طَيَّارَةٌ değil طَائِرَةٌ; verdi: عَطَا değil أَعْطَى).
+RankedWord _shownVariant(List<RankedWord> members) {
+  String text(RankedWord m) => (m.word.harekeliKelime ?? '').trim();
+  // Grupta tekili olan çoğul yalın biçim sayılmaz: Malaycada مَاءٌ ve
+  // مِيَاهٌ ikisi de "air"; "air" yazana çoğul gösterilmesin.
+  final plurals = {
+    for (final m in members)
+      if (m.word.dilbilgiselOzellikler?['cogulForm'] case final String p when p.isNotEmpty) p.trim(),
+  };
+  final canonical = [
+    for (final m in members)
+      if (_isCanonicalNounForm(m.word) && !plurals.contains(text(m))) m,
+  ];
+  final first = canonical.firstOrNull ?? members.first;
+  final texts = {for (final m in members) text(m)};
+  // Müzekkeri de grupta olan müennes sıfat: مُتَعَدِّدٌ yerine مُتَعَدِّدَةٌ gösterilmez
+  bool feminine(RankedWord m) =>
+      turkishLower(_typeText(m.word) ?? '').contains('sıfat') &&
+      text(m).endsWith('َةٌ') &&
+      texts.contains(text(m).replaceFirst(RegExp(r'َةٌ$'), 'ٌ'));
+
+  var shown = first;
+  for (final m in canonical.isEmpty ? members.where((m) => !_obliqueRx.hasMatch(text(m))) : canonical) {
+    if (m.usage >= first.usage + _fourTimes && m.usage > shown.usage && !feminine(m)) shown = m;
+  }
+  return shown;
 }

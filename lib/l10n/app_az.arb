@@ -550,5 +550,7 @@
   "soruCumleAnlam": "{sentence} nə deməkdir?",
   "soruAyniKok": "{word} ilə eyni kökdən nələr var?",
   "soruTur": "{word} hansı nitq hissəsidir?",
-  "soruYenile": "Yenilə"
+  "soruYenile": "Yenilə",
+  "englishFormOf": "{form}: {base} sözünün forması",
+  "otherEnglishWords": "Digər ingilis sözləri"
 }

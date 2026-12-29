@@ -1873,4 +1873,12 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get soruYenile => 'Yenilə';
+
+  @override
+  String englishFormOf(Object form, Object base) {
+    return '$form: $base sözünün forması';
+  }
+
+  @override
+  String get otherEnglishWords => 'Digər ingilis sözləri';
 }

@@ -550,5 +550,7 @@
   "soruCumleAnlam": "ما معنى {sentence}؟",
   "soruAyniKok": "ما الكلمات من جذر {word}؟",
   "soruTur": "ما نوع الكلمة {word}؟",
-  "soruYenile": "تحديث"
+  "soruYenile": "تحديث",
+  "englishFormOf": "{form}: صيغة من {base}",
+  "otherEnglishWords": "كلمات إنجليزية أخرى"
 }

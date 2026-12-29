@@ -550,5 +550,7 @@
   "soruCumleAnlam": "Что значит {sentence}?",
   "soruAyniKok": "Однокоренные слова к {word}?",
   "soruTur": "Какая часть речи {word}?",
-  "soruYenile": "Обновить"
+  "soruYenile": "Обновить",
+  "englishFormOf": "{form}: форма слова {base}",
+  "otherEnglishWords": "Другие английские слова"
 }

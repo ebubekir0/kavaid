@@ -2271,5 +2271,9 @@
   "soruTur": "{word} ne tür bir kelimedir?",
   "@soruTur": {"description": "Hazır soru: kelimenin türü", "placeholders": {"word": {"type": "Object"}}},
   "soruYenile": "Yenile",
-  "@soruYenile": {"description": "Hazır soruların altındaki yenileme düğmesi"}
+  "@soruYenile": {"description": "Hazır soruların altındaki yenileme düğmesi"},
+  "englishFormOf": "{form}: {base} kelimesinin bir biçimi",
+  "@englishFormOf": {"description": "İngilizce madde kartı: aranan çekimli biçim (went) bu maddenin (go) biçimi", "placeholders": {"form": {"type": "Object"}, "base": {"type": "Object"}}},
+  "otherEnglishWords": "Diğer İngilizce kelimeler",
+  "@otherEnglishWords": {"description": "İngilizce aramada aynı harflerle başlayan başka maddelerin başlığı"}
 }

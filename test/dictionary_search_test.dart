@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kavaid/data/embedded_words.dart';
 import 'package:kavaid/services/database_service.dart';
 import 'package:kavaid/services/search_ranking.dart';
+import 'package:kavaid/services/word_usage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -30,6 +31,19 @@ void main() {
       final results = await DatabaseService.instance.searchWords('kitap');
 
       expect(results.map((w) => w.harekeliKelime), contains('كِتَابٌ'));
+    });
+
+    test('aynı kelimenin hatalı ya da nadir kopyası değil yaygın olanı gösterilir', () async {
+      final usage = await WordUsage.load();
+      expect(usage.length, embeddedWordsCount);
+      const expected = {
+        'havaalanı': 'مَطَارٌ', 'uçak': 'طَائِرَةٌ', 'hastane': 'مُسْتَشْفَى', 'başkan': 'رَئِيسٌ', 'anahtar': 'مِفْتَاحٌ', //
+        'yedi': 'أَكَلَ', 'verdi': 'أَعْطَى',
+      };
+      for (final MapEntry(key: query, value: word) in expected.entries) {
+        final results = await DatabaseService.instance.searchWords(query);
+        expect(results.first.harekeliKelime, word, reason: query);
+      }
     });
 
     test('eşleşmeyen sorgu boş liste döner', () async {

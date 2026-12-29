@@ -11,6 +11,7 @@ import '../data/embedded_words.dart';
 import '../utils/perf_log.dart';
 import 'search_ranking.dart';
 import 'search_store.dart';
+import 'word_usage.dart';
 
 export 'search_ranking.dart' show RankedWord, WordMatchType;
 
@@ -377,6 +378,12 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
     return _prewarmFuture;
   }
 
+  /// Sıra numaraları [indexes] olan kayıtlar (Isolate-safe).
+  static List<Map<String, dynamic>> _recordsAt(List<int> indexes) {
+    final store = _store;
+    return store == null ? [] : [for (final i in indexes) store.record(i)];
+  }
+
   // ─── Fihristte arama (Isolate-safe, bu izoledeki _store'u okur) ──────────
   static List<Map<String, dynamic>> _runIsolateSearch(
     Map<String, dynamic> args,
@@ -480,6 +487,7 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
       m['sec'] = r.sec;
       m['fam'] = familyOf(r.idx);
       m['matchType'] = r.type.index;
+      m['record'] = r.idx;
       return m;
     }).toList();
   }
@@ -629,6 +637,7 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
     });
 
     // Uzun ifadeleri (örnek cümleler) çıkar ve aynı kelimeyi tekrar gösterme
+    final usage = await WordUsage.load();
     final seen = <String>{};
     final results = <RankedWord>[];
     for (final c in candidates) {
@@ -640,7 +649,8 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
       final dedupeKey = hk.isNotEmpty ? hk : (c.map['kelime'] as String? ?? '');
       if (dedupeKey.isNotEmpty && !seen.add(dedupeKey)) continue;
 
-      results.add(RankedWord(_dbMapToWord(c.map), c.type));
+      final record = c.map['record'] as int? ?? usage.length; // yapay zekâ ile bulunan kelimenin kaydı yok
+      results.add(RankedWord(_dbMapToWord(c.map), c.type, usage: record < usage.length ? usage[record] : 0));
     }
 
     // Aynı kelimenin kopyaları tek sonuçta: isimlerde hal/takı farkı
@@ -649,6 +659,14 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
     final collapsed = collapseVariants(results, turkishQuery: !query.isArabic);
     PerfLog.took('search "$raw" (${collapsed.length})', sw);
     return collapsed;
+  }
+
+  /// Sözlük verisindeki sıra numaraları [records] olan kayıtlar, aynı sırayla.
+  /// Sözlük henüz hazır değilse null'lar döner.
+  Future<List<WordModel?>> wordsAt(List<int> records) async {
+    if (kIsWeb || records.isEmpty) return List.filled(records.length, null);
+    final maps = await _worker.records(records);
+    return [for (var i = 0; i < records.length; i++) i < maps.length ? _dbMapToWord(maps[i]) : null];
   }
 
   /// [searchWordsRanked] sonucundaki kelimeler (eşleşme türü olmadan).
@@ -1262,7 +1280,18 @@ class SearchIsolateWorker {
     if (!_cacheReadyCompleter.isCompleted) _cacheReadyCompleter.complete();
   }
 
-  Future<List<Map<String, dynamic>>> search(Map<String, dynamic> args) async {
+  Future<List<Map<String, dynamic>>> search(Map<String, dynamic> args) =>
+      _ask({'args': args}, () => DatabaseService._runIsolateSearch(args));
+
+  /// Sıra numaraları [indexes] olan sözlük kayıtları.
+  Future<List<Map<String, dynamic>>> records(List<int> indexes) =>
+      _ask({'records': indexes}, () => DatabaseService._recordsAt(indexes));
+
+  /// [message]'ı izoleye sorar; izole başlatılamadıysa [onMainIsolate] ile bu izolede cevaplar.
+  Future<List<Map<String, dynamic>>> _ask(
+    Map<String, dynamic> message,
+    List<Map<String, dynamic>> Function() onMainIsolate,
+  ) async {
     if (!_isInitialized && !_hasError) {
       // ANR: isolate hazır değilken sonsuza kadar bekleme.
       try {
@@ -1288,10 +1317,10 @@ class SearchIsolateWorker {
         return <Map<String, dynamic>>[];
       }
       // Cache zaten kuruluysa senkron arama makul (10-30ms).
-      return DatabaseService._runIsolateSearch(args);
+      return onMainIsolate();
     }
     final responsePort = ReceivePort();
-    _sendPort!.send({'args': args, 'replyPort': responsePort.sendPort});
+    _sendPort!.send({...message, 'replyPort': responsePort.sendPort});
     // ANR: isolate cevap vermezse UI await'te takılı kalmasın, boş dön.
     try {
       final response = await responsePort.first.timeout(
@@ -1342,11 +1371,13 @@ class SearchIsolateWorker {
         return;
       }
       final msg = message as Map<String, dynamic>;
-      final args = msg['args'] as Map<String, dynamic>;
       final replyPort = msg['replyPort'] as SendPort;
-
-      final results = DatabaseService._runIsolateSearch(args);
-      replyPort.send(results);
+      final records = msg['records'] as List<int>?;
+      replyPort.send(
+        records != null
+            ? DatabaseService._recordsAt(records)
+            : DatabaseService._runIsolateSearch(msg['args'] as Map<String, dynamic>),
+      );
     });
   }
 

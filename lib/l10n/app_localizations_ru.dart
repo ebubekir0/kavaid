@@ -1909,4 +1909,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get soruYenile => 'Обновить';
+
+  @override
+  String englishFormOf(Object form, Object base) {
+    return '$form: форма слова $base';
+  }
+
+  @override
+  String get otherEnglishWords => 'Другие английские слова';
 }

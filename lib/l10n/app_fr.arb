@@ -550,5 +550,7 @@
   "soruCumleAnlam": "Traduire {sentence}",
   "soruAyniKok": "Quels mots ont la racine de {word} ?",
   "soruTur": "Quelle est la nature de {word} ?",
-  "soruYenile": "Actualiser"
+  "soruYenile": "Actualiser",
+  "englishFormOf": "{form} : forme de {base}",
+  "otherEnglishWords": "Autres mots anglais"
 }

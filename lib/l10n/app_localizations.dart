@@ -3423,6 +3423,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yenile'**
   String get soruYenile;
+
+  /// İngilizce madde kartı: aranan çekimli biçim (went) bu maddenin (go) biçimi
+  ///
+  /// In tr, this message translates to:
+  /// **'{form}: {base} kelimesinin bir biçimi'**
+  String englishFormOf(Object form, Object base);
+
+  /// İngilizce aramada aynı harflerle başlayan başka maddelerin başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer İngilizce kelimeler'**
+  String get otherEnglishWords;
 }
 
 class _AppLocalizationsDelegate

@@ -1875,4 +1875,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get soruYenile => 'রিফ্রেশ';
+
+  @override
+  String englishFormOf(Object form, Object base) {
+    return '$form: $base-এর একটি রূপ';
+  }
+
+  @override
+  String get otherEnglishWords => 'অন্যান্য ইংরেজি শব্দ';
 }

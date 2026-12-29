@@ -1,7 +1,8 @@
 # Arapça mağaza metinleri: Arapça–İngilizce sözlük (29 Aralık 2026)
 
 `play_ar.txt` Google Play'in Arapça, `ios_ar-SA.txt` App Store'un Arapça (ar-SA) metinleridir.
-Uygulamada Arapça–Arapça sözlük kaldırıldı; Arapça kullananlar Arapça–İngilizce sözlük görüyor.
+Uygulamada Arapça–Arapça sözlük kaldırıldı; Arapça kullananlar Arapça–İngilizce sözlük görüyor. İngilizce
+kelime yazınca da İngilizce–Arapça madde açılıyor: üstte İngilizce kelime ve okunuşu, altında Arapça karşılıkları.
 
 ## Önce bunu bil
 
@@ -22,12 +23,12 @@ kalırsa da aynı sorun olur.
 |---|---|---|---|
 | play_ar.txt | TITLE | 25 | 30 |
 | play_ar.txt | SHORT | 80 | 80 |
-| play_ar.txt | FULL | 2068 | 4000 |
+| play_ar.txt | FULL | 2342 | 4000 |
 | ios_ar-SA.txt | NAME | 25 | 30 |
 | ios_ar-SA.txt | SUBTITLE | 30 | 30 |
 | ios_ar-SA.txt | KEYWORDS | 97 | 100 |
 | ios_ar-SA.txt | PROMO | 165 | 170 |
-| ios_ar-SA.txt | DESCRIPTION | 2270 | 4000 |
+| ios_ar-SA.txt | DESCRIPTION | 2558 | 4000 |
 
 SHORT ve SUBTITLE tam sınırda: bir harf eklenirse sığmaz.
 
@@ -56,10 +57,20 @@ Puanlar arama puanıdır, Suudi Arabistan / Mısır (5 = en düşük, – = bili
 - **Yazım:** aranan ifadelerde halkın yazdığı hemzesiz biçim (انجليزي، انترنت), cümlelerde doğru yazım
   (الإنجليزية، الإنترنت) kullanıldı.
 
+## İngilizce–Arapça bölümü (sonradan eklendi)
+
+Açıklamalardaki "إنجليزي عربي" bölümü yeni İngilizce madde kartını anlatır. Sayılar üretim aracından:
+
+- 18.892 İngilizce madde (2.110'u öbek) → "18 binden fazla kelime ve ifade".
+- Okunuş işaretleri maddelerin %89'unda var → "kelimelerin çoğu için". Seslendirme hepsinde var, telefonun
+  Amerikan İngilizcesi sesiyle.
+- İlk görev notundaki "İngilizce seslendirme yok, yazma" uyarısı bu kartla geçerliliğini yitirdi.
+
 ## Bilerek yazılmayanlar
 
 - Arapça–Arapça sözlük ve معجم kelimesi.
-- İngilizce seslendirme (yok) ve internetsiz çeviri (çeviri internet ister; metinde açıkça yazıyor).
+- İngiliz (Britanya) okunuşu ve İngilizce dilbilgisi: yok.
+- İnternetsiz çeviri: çeviri internet ister, metinde açıkça yazıyor.
 - Sesli arama yalnız Arapça dinliyor; metinde "Arapça sesli arama" diye geçiyor.
 - Kur'an sözlüğü: yalnız Türkçe arayüzde var.
 - Hikâyeler (Öğren sekmesi): Arapça kullananlara bu sürümle İngilizce anlamlarla açılıyor. Kalmasına karar
@@ -71,12 +82,12 @@ Arapça–Arapça sözlüğü kullananlar değişikliği görecek; önceden söy
 
 ```
 • أصبح القاموس عربي–إنجليزي: معانٍ بالإنجليزية وجمل مترجمة
-• ابحث بالعربية أو بالإنجليزية
+• اكتب كلمة إنجليزية لترى نطقها ومقابلها العربي وأمثلة عليها
 • لم يعد القاموس العربي–العربي متوفرًا. قوائمك وكلماتك المحفوظة باقية كما هي
 ```
 
-(Sözlük artık Arapça–İngilizce: İngilizce anlamlar ve çevrili cümleler. Arapça ya da İngilizce ara.
-Arapça–Arapça sözlük artık yok. Listelerin ve kayıtlı kelimelerin olduğu gibi duruyor.)
+(Sözlük artık Arapça–İngilizce: İngilizce anlamlar ve çevrili cümleler. İngilizce kelime yaz; okunuşunu,
+Arapça karşılığını ve örneklerini gör. Arapça–Arapça sözlük artık yok. Listelerin ve kayıtlı kelimelerin olduğu gibi duruyor.)
 
 ## Geri dönüş: eski metinler
 

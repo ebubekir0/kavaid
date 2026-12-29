@@ -550,5 +550,7 @@
   "soruCumleAnlam": "Was heißt {sentence}?",
   "soruAyniKok": "Was ist mit {word} verwandt?",
   "soruTur": "Welche Wortart ist {word}?",
-  "soruYenile": "Neu laden"
+  "soruYenile": "Neu laden",
+  "englishFormOf": "{form}: Form von {base}",
+  "otherEnglishWords": "Weitere englische Wörter"
 }

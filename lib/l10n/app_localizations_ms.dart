@@ -1890,4 +1890,12 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get soruYenile => 'Muat semula';
+
+  @override
+  String englishFormOf(Object form, Object base) {
+    return '$form: bentuk bagi $base';
+  }
+
+  @override
+  String get otherEnglishWords => 'Perkataan Inggeris lain';
 }

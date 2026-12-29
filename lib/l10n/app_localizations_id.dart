@@ -1907,4 +1907,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get soruYenile => 'Segarkan';
+
+  @override
+  String englishFormOf(Object form, Object base) {
+    return '$form: bentuk dari $base';
+  }
+
+  @override
+  String get otherEnglishWords => 'Kata bahasa Inggris lainnya';
 }

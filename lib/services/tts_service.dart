@@ -115,7 +115,9 @@ class TTSService {
           );
         }
       } else {
-        // FlutterTts ile oku
+        // FlutterTts ile oku. Telefondaki okuyucu tektir: İngilizce okunuş ve çeviri ekranı
+        // (DialectTTSService) dilini değiştirmiş olabilir.
+        await _flutterTts.setLanguage("ar");
         await _flutterTts.setSpeechRate(_playbackRate * 0.4); // Orantıla
         if (wait) {
           await _flutterTts.awaitSpeakCompletion(true);

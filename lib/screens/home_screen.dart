@@ -38,6 +38,8 @@ import '../features/sticker/sticker_intro.dart';
 import '../features/sticker/sticker_sheet.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../services/language_service.dart';
+import '../services/english_dictionary.dart';
+import '../widgets/english_result_view.dart';
 import '../widgets/campaign_banner.dart';
 import '../widgets/collapsing_header.dart';
 import '../widgets/ai_intro_banner.dart';
@@ -107,6 +109,7 @@ class _HomeScreenState extends State<HomeScreen>
   bool _isSearchInProgress = false; // Arama işlemi devam ediyor mu
   int _searchGeneration = 0;
   List<WordModel> _searchResults = []; // Arama sonuçları
+  EnglishResult? _english; // Arapça arayüzde İngilizce aramanın maddesi (_searchResults ile birlikte)
   // Son aramadaki kelimelerin eşleşme türleri (gruplama için). AI sonucu gibi
   // aramadan gelmeyen kelimelerde kayıt yoktur, bunlar tam eşleşme sayılır.
   final Expando<WordMatchType> _matchTypes = Expando('matchType');
@@ -199,13 +202,19 @@ class _HomeScreenState extends State<HomeScreen>
   List<Object> _groupedSearchResults() {
     if (!identical(_groupedSource, _searchResults)) {
       _groupedSource = _searchResults;
-      _groupedCache = groupSearchResults(_searchResults, (w) => _matchTypes[w]);
+      final english = _english;
+      _groupedCache = [
+        ?english,
+        ...groupSearchResults(english?.without(_searchResults) ?? _searchResults, (w) => _matchTypes[w]),
+      ];
       final keys = <Key>[];
       final seen = <String, int>{};
       for (final item in _groupedCache) {
-        final base = item is WordModel
-            ? 'w:${item.kelime}|${item.harekeliKelime}|${item.anlam}'
-            : 'h:${(item as SearchGroupHeader).title}';
+        final base = switch (item) {
+          WordModel() => 'w:${item.kelime}|${item.harekeliKelime}|${item.anlam}',
+          EnglishResult() => 'e:${item.cards.map((c) => c.entry.word).join(',')}',
+          _ => 'h:${(item as SearchGroupHeader).title}',
+        };
         final n = seen[base] = (seen[base] ?? 0) + 1;
         keys.add(ValueKey('$base#$n'));
       }
@@ -248,6 +257,7 @@ class _HomeScreenState extends State<HomeScreen>
         if (mounted && _isQuranMode) {
           _quranService.initialize();
         }
+        if (mounted) EnglishDictionary.warmUp();
       });
 
       if (_isEmsileMode) {
@@ -1020,6 +1030,16 @@ class _HomeScreenState extends State<HomeScreen>
     _performSearch(question.query);
   }
 
+  /// Sonuçlardaki başka bir İngilizce kelimeye dokunuldu.
+  void _searchEnglish(String word) {
+    _dismissKeyboard();
+    _debounceTimer?.cancel();
+    _lastSearchText = word; // Dinleyici aynı aramayı ikinci kez başlatmasın
+    _searchController.text = word;
+    _listToTop();
+    _performSearch(word);
+  }
+
   Future<void> _performSearch(String query) async {
     // Query'yi temizle - başındaki ve sonundaki boşlukları kaldır
     final cleanQuery = query.trim();
@@ -1093,7 +1113,10 @@ class _HomeScreenState extends State<HomeScreen>
           });
         }
       } else {
-        final ranked = await _dbService.searchWordsRanked(cleanQuery);
+        final (ranked, english) = await (
+          _dbService.searchWordsRanked(cleanQuery),
+          EnglishDictionary.search(cleanQuery),
+        ).wait;
         final results = <WordModel>[];
         for (final r in ranked) {
           _matchTypes[r.word] = r.matchType;
@@ -1109,10 +1132,11 @@ class _HomeScreenState extends State<HomeScreen>
           }
           setState(() {
             _searchResults = results;
+            _english = english;
             _isLoading = false;
             _isSearchInProgress = false;
             // Sonuç yoksa boş ekran yerine "Kelime bulunamadı" göster.
-            _showNotFound = results.isEmpty;
+            _showNotFound = results.isEmpty && english == null;
           });
         }
       }
@@ -1132,6 +1156,7 @@ class _HomeScreenState extends State<HomeScreen>
             _emsileSearchResults = [];
           } else {
             _searchResults = [];
+            _english = null;
           }
           _isLoading = false;
           _isQuranDictionaryLoading = false;
@@ -1141,6 +1166,25 @@ class _HomeScreenState extends State<HomeScreen>
       }
     }
   }
+
+  Widget _resultCard(WordModel word, {required Key key, required bool open}) => SearchResultCard(
+        key: key,
+        word: word,
+        initiallyExpanded: open,
+        // Karta dokunulduğunda klavyeleri kapat + kelimeyi seç
+        onTap: () {
+          _dismissKeyboard();
+          _selectWord(word);
+        },
+        searchQuery: _searchController.text.trim(),
+        onExpand: () {
+          _removeTapHintOverlay();
+          // Kart genişlerken de klavyeleri kapat (normal + Arapça)
+          _dismissKeyboard();
+        },
+        onOpenChanged: (open) =>
+            open && !_showAiIntro ? _stickerIntro.cardOpened(word) : _stickerIntro.hide(),
+      );
 
   void _selectWord(WordModel word) {
     // Arapça klavye açıksa kapat
@@ -2441,25 +2485,16 @@ class _HomeScreenState extends State<HomeScreen>
                     );
                   }
 
-                  final word = item as WordModel;
-                  return SearchResultCard(
-                    key: _groupedKeys[index],
-                    word: word,
-                    initiallyExpanded: index == asked,
-                    // Karta dokunulduğunda klavyeleri kapat + kelimeyi seç
-                    onTap: () {
-                      _dismissKeyboard();
-                      _selectWord(word);
-                    },
-                    searchQuery: _searchController.text.trim(),
-                    onExpand: () {
-                      _removeTapHintOverlay();
-                      // Kart genişlerken de klavyeleri kapat (normal + Arapça)
-                      _dismissKeyboard();
-                    },
-                    onOpenChanged: (open) =>
-                        open && !_showAiIntro ? _stickerIntro.cardOpened(word) : _stickerIntro.hide(),
-                  );
+                  if (item is EnglishResult) {
+                    return EnglishResultView(
+                      key: _groupedKeys[index],
+                      result: item,
+                      isDarkMode: widget.isDarkMode,
+                      cardBuilder: _resultCard,
+                      onWord: _searchEnglish,
+                    );
+                  }
+                  return _resultCard(item as WordModel, key: _groupedKeys[index], open: index == asked);
                 },
                 childCount: groupedResults.length,
                 findChildIndexCallback: (key) => _groupedKeyIndex[key],

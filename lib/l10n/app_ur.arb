@@ -550,5 +550,7 @@
   "soruCumleAnlam": "{sentence} کا کیا مطلب ہے؟",
   "soruAyniKok": "{word} کے ہم مادہ الفاظ کون سے ہیں؟",
   "soruTur": "{word} کس قسم کا لفظ ہے؟",
-  "soruYenile": "تازہ کریں"
+  "soruYenile": "تازہ کریں",
+  "englishFormOf": "{form}: {base} کی ایک شکل",
+  "otherEnglishWords": "دیگر انگریزی الفاظ"
 }

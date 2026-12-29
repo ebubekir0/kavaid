@@ -456,6 +456,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hesabimiSil => 'Удалить аккаунт';
 
   @override
+  String get evetSil => 'Да, удалить';
+
+  @override
   String get hesabiniziVeHesabinizaBagliTum =>
       'Вы уверены, что хотите навсегда удалить свой аккаунт и все связанные с ним данные? Это действие нельзя отменить.';
 
@@ -624,7 +627,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get harekeAc => 'Огласовки';
 
   @override
+  String get harekeKapat => 'Без огласовок';
+
+  @override
   String get kopyala => 'Копировать';
+
+  @override
+  String get durdur => 'Остановить';
 
   @override
   String get kopyalandi => 'Скопировано';
@@ -634,6 +643,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get suDileCevir => 'Перевести на язык';
+
+  @override
+  String get suDildenCevir => 'Перевести с языка';
 
   @override
   String get premiumAGecin => 'Перейти на Premium';
@@ -811,7 +823,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiAsistan => 'AI-ассистент';
 
   @override
-  String get hakkinda => ' о';
+  String hakkinda(Object word) {
+    return 'О слове $word';
+  }
 
   @override
   String get arapcaSozlukYardimcin => 'Ваш помощник по арабскому';
@@ -873,6 +887,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ornekSorular => 'Примеры вопросов';
+
+  @override
+  String get hizliSorular => 'Быстрые вопросы';
 
   @override
   String get buKelimeHakkindaKisaVe =>
@@ -1767,6 +1784,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get learnShowHarakat => 'Показывать огласовки';
+
+  @override
+  String get learnReadOnTap => 'Озвучивать по нажатию';
 
   @override
   String learnReadingSpeed(String speed) {

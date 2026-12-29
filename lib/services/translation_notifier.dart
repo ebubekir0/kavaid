@@ -15,7 +15,7 @@ class TranslationNotifier extends ChangeNotifier {
   final DialectTTSService _ttsService = DialectTTSService();
 
   DialectLanguage _leftLang = _defaultSource();
-  DialectLanguage _rightLang = DialectLanguage.supportedLanguages.firstWhere((l) => l.code == 'ar_syrian');
+  DialectLanguage _rightLang = _defaultTarget();
   bool _isLeftToRight = true;
 
   String _inputText = '';
@@ -45,14 +45,21 @@ class TranslationNotifier extends ChangeNotifier {
     _loadSavedLanguages();
   }
 
-  /// Kaynak dil kullanıcının arayüz dili; Arapça arayüzde Fusha.
+  /// Arapça arayüzde çeviri sözlük gibi İngilizce–Arapça (Fusha) açılır, Arapçadan Arapçaya değil.
+  static bool get _arabicUi => LanguageService().uiLocale.languageCode == 'ar';
+
+  /// Kaynak dil kullanıcının arayüz dili; Arapça arayüzde İngilizce.
   static DialectLanguage _defaultSource() {
-    final ui = LanguageService().uiLocale.languageCode;
-    final code = ui == 'ar' ? 'ar_standard' : ui;
+    final code = _arabicUi ? 'en' : LanguageService().uiLocale.languageCode;
     return DialectLanguage.supportedLanguages.firstWhere(
       (l) => l.code == code,
       orElse: () => DialectLanguage.supportedLanguages.firstWhere((l) => l.code == 'en'),
     );
+  }
+
+  static DialectLanguage _defaultTarget() {
+    final code = _arabicUi ? 'ar_standard' : 'ar_syrian';
+    return DialectLanguage.supportedLanguages.firstWhere((l) => l.code == code);
   }
 
   Future<void> _loadSavedLanguages() async {

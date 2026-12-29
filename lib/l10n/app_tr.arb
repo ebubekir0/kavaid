@@ -506,6 +506,10 @@
   "@hesabimiSil": {
     "description": "lib/screens/profile_screen.dart:1332"
   },
+  "evetSil": "Evet, Sil",
+  "@evetSil": {
+    "description": "lib/screens/profile_screen.dart: hesap silme onayı"
+  },
   "hesabiniziVeHesabinizaBagliTum": "Hesabınızı ve hesabınıza bağlı tüm verileri kalıcı olarak silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
   "@hesabiniziVeHesabinizaBagliTum": {
     "description": "lib/screens/profile_screen.dart:1373"
@@ -731,9 +735,17 @@
   "@harekeAc": {
     "description": "lib/screens/translation_screen.dart:601"
   },
+  "harekeKapat": "Hareke kapat",
+  "@harekeKapat": {
+    "description": "lib/screens/translation_screen.dart: hareke düğmesinin ipucu"
+  },
   "kopyala": "Kopyala",
   "@kopyala": {
     "description": "lib/screens/translation_screen.dart:610"
+  },
+  "durdur": "Durdur",
+  "@durdur": {
+    "description": "lib/screens/translation_screen.dart: seslendirme sürerken ipucu"
   },
   "kopyalandi": "Kopyalandı",
   "@kopyalandi": {
@@ -746,6 +758,10 @@
   "suDileCevir": "Şu Dile Çevir",
   "@suDileCevir": {
     "description": "lib/screens/translation_screen.dart:747"
+  },
+  "suDildenCevir": "Şu Dilden Çevir",
+  "@suDildenCevir": {
+    "description": "lib/screens/translation_screen.dart: kaynak dil seçimi"
   },
   "premiumAGecin": "Premium'a geçin",
   "@premiumAGecin": {
@@ -968,9 +984,12 @@
   "@aiAsistan": {
     "description": "lib/widgets/ai_chat_sheet.dart:263"
   },
-  "hakkinda": " hakkında",
+  "hakkinda": "{word} hakkında",
   "@hakkinda": {
-    "description": "lib/widgets/ai_chat_sheet.dart:288"
+    "description": "lib/widgets/ai_chat_sheet.dart: sohbet başlığı, {word} Arapça kelime",
+    "placeholders": {
+      "word": {}
+    }
   },
   "arapcaSozlukYardimcin": "Arapça sözlük yardımcın",
   "@arapcaSozlukYardimcin": {
@@ -1044,6 +1063,10 @@
   "ornekSorular": "Örnek sorular",
   "@ornekSorular": {
     "description": "lib/widgets/ai_chat_sheet.dart:658"
+  },
+  "hizliSorular": "Hızlı sorular",
+  "@hizliSorular": {
+    "description": "lib/widgets/ai_chat_sheet.dart: kelimeyle açılan sohbetin hazır soruları"
   },
   "buKelimeHakkindaKisaVe": "Bu kelime hakkında kısa ve net cevap alırsın.",
   "@buKelimeHakkindaKisaVe": {
@@ -2189,6 +2212,10 @@
   "@learnFontSize": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
   "learnShowHarakat": "Harekeleri Göster",
   "@learnShowHarakat": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)"},
+  "learnReadOnTap": "Dokununca Oku",
+  "@learnReadOnTap": {
+    "description": "lib/screens/interactive_book_screen.dart: dokunulan kelime seslendirilsin mi"
+  },
   "learnReadingSpeed": "Okuma Hızı: {speed}x",
   "@learnReadingSpeed": {"description": "Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)", "placeholders": {"speed": {"type": "String"}}},
   "learnPreparing": "Kitap içeriği hazırlanıyor...",

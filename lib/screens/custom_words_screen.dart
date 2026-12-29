@@ -11,6 +11,7 @@ import '../models/word_model.dart';
 import '../services/tts_service.dart';
 import '../services/purchase_manager.dart';
 import '../services/language_service.dart';
+import '../utils/text_direction.dart';
 import 'subscription_screen.dart';
 import 'package:kavaid/l10n/l10n.dart';
 
@@ -1314,6 +1315,7 @@ class _WordListDetailScreenState extends State<WordListDetailScreen> {
                                                 child: Text(
                                                   turkceCeviri,
                                                   textAlign: TextAlign.center,
+                                                  textDirection: textDirectionOf(turkceCeviri),
                                                   style: TextStyle(
                                                     fontSize: 16,
                                                     color: subTextColor,
@@ -1475,6 +1477,7 @@ class _WordListDetailScreenState extends State<WordListDetailScreen> {
         anlam,
         key: const ValueKey('meaning'),
         textAlign: TextAlign.center,
+        textDirection: textDirectionOf(anlam),
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w600,
@@ -1526,6 +1529,7 @@ class _WordListDetailScreenState extends State<WordListDetailScreen> {
     return RichText(
       key: const ValueKey('meaning'),
       textAlign: TextAlign.center,
+      textDirection: textDirectionOf(anlam),
       text: TextSpan(children: spans),
     );
   }

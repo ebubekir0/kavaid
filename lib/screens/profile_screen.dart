@@ -231,7 +231,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // İnternet kontrolü
     bool hasInternet = await _checkInternetConnection();
     if (!hasInternet) {
-      _showInternetRequiredDialog('Profil resmi yüklemek için internet bağlantısı gereklidir.');
+      _showInternetRequiredDialog();
       return;
     }
     
@@ -1421,7 +1421,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Evet, Sil'),
+            child: Text(l10n.evetSil),
           ),
         ],
       ),
@@ -1582,12 +1582,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // Sade internet uyarısı göster
-  void _showInternetRequiredDialog([String? message]) {
+  void _showInternetRequiredDialog() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.internetGerekli),
-        content: Text(message ?? l10n.buIslemIcinInternetBaglantisi),
+        content: Text(l10n.buIslemIcinInternetBaglantisi),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -1603,7 +1603,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // İnternet kontrolü
     bool hasInternet = await _checkInternetConnection();
     if (!hasInternet) {
-      _showInternetRequiredDialog('Kullanıcı adı değiştirmek için internet bağlantısı gereklidir.');
+      _showInternetRequiredDialog();
       return;
     }
     

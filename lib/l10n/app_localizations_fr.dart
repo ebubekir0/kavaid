@@ -453,6 +453,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hesabimiSil => 'Supprimer mon compte';
 
   @override
+  String get evetSil => 'Oui, supprimer';
+
+  @override
   String get hesabiniziVeHesabinizaBagliTum =>
       'Êtes-vous sûr de vouloir supprimer définitivement votre compte et toutes les données qui y sont associées ? Cette action est irréversible.';
 
@@ -622,7 +625,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get harekeAc => 'Activer les voyelles';
 
   @override
+  String get harekeKapat => 'Désactiver les voyelles';
+
+  @override
   String get kopyala => 'Copier';
+
+  @override
+  String get durdur => 'Arrêter';
 
   @override
   String get kopyalandi => 'Copié';
@@ -632,6 +641,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get suDileCevir => 'Traduire en';
+
+  @override
+  String get suDildenCevir => 'Traduire depuis';
 
   @override
   String get premiumAGecin => 'Passer à Premium';
@@ -814,7 +826,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiAsistan => 'Assistant IA';
 
   @override
-  String get hakkinda => ' à propos de';
+  String hakkinda(Object word) {
+    return 'À propos de $word';
+  }
 
   @override
   String get arapcaSozlukYardimcin => 'Ton assistant de dictionnaire arabe';
@@ -872,6 +886,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ornekSorular => 'Exemples de questions';
+
+  @override
+  String get hizliSorular => 'Questions rapides';
 
   @override
   String get buKelimeHakkindaKisaVe =>
@@ -1766,6 +1783,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get learnShowHarakat => 'Afficher les voyelles';
+
+  @override
+  String get learnReadOnTap => 'Lire au toucher';
 
   @override
   String learnReadingSpeed(String speed) {

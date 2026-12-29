@@ -8,6 +8,7 @@ import 'package:kavaid/screens/interactive_book_screen.dart';
 import 'package:kavaid/services/purchase_manager.dart';
 import 'package:kavaid/screens/subscription_screen.dart';
 import 'package:kavaid/services/learn_language.dart';
+import 'package:kavaid/utils/text_direction.dart';
 import 'package:kavaid/l10n/l10n.dart';
 
 // Ana Model - Raf (Shelf) ve Kitap (Content)
@@ -976,6 +977,8 @@ class _ContentDetailSheet extends StatelessWidget {
                     child: SingleChildScrollView(
                       child: Text(
                         content.localizedDescription,
+                        textDirection: textDirectionOf(content.localizedDescription),
+                        textAlign: uiStartAlign(context),
                         style: GoogleFonts.outfit(
                           fontSize: 15,
                           color: textColor.withValues(alpha: 0.8),

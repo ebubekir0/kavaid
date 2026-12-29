@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show Unicode;
 import 'package:flutter/material.dart';
 
+import '../utils/text_direction.dart';
 import 'search_result_card_parts.dart' show ArabicTextStyles;
 
 /// AI cevabındaki bir satır.
@@ -66,6 +68,18 @@ List<InlineSpan> answerSpans(String text, TextStyle arabic) {
   return spans;
 }
 
+/// "Arapça cümle — çevirisi." satırındaki Latin harfli çeviri.
+final RegExp _translationTail = RegExp(
+  '(—\\s*)([^$_arabicClass]*[A-Za-z][^$_arabicClass]*)\$',
+);
+
+/// Sağdan sola arayüzde örnek cümlenin çevirisini kendi yönünde ayrı tutar; yoksa çevirinin
+/// sonundaki nokta ya da soru işareti başına geçiyor.
+String isolateTranslation(String line) => line.replaceFirstMapped(
+  _translationTail,
+  (m) => '${m[1]}${Unicode.LRI}${m[2]}${Unicode.PDI}',
+);
+
 /// AI asistan cevabı: maddeler hizalı, Arapça kısımlar Arapça fontla ve
 /// okunur büyüklükte.
 class AiAnswerText extends StatelessWidget {
@@ -89,6 +103,15 @@ class AiAnswerText extends StatelessWidget {
       color: color,
     );
 
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    Widget lineText(String line) => Text.rich(
+      TextSpan(
+        style: base,
+        children: answerSpans(rtl ? isolateTranslation(line) : line, arabic),
+      ),
+      textDirection: lineDirectionOf(line),
+    );
+
     final lines = parseAnswer(text);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,21 +133,12 @@ class AiAnswerText extends StatelessWidget {
                       style: base.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ),
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        style: base,
-                        children: answerSpans(line.text, arabic),
-                      ),
-                    ),
-                  ),
+                  Expanded(child: lineText(line.text)),
                 ],
               ),
             )
           else
-            Text.rich(
-              TextSpan(style: base, children: answerSpans(line.text, arabic)),
-            ),
+            lineText(line.text),
       ],
     );
   }

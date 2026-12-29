@@ -271,7 +271,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                       Text("Dokununca Oku", style: TextStyle(fontSize: 16, color: textColor)),
+                       Text(l10n.learnReadOnTap, style: TextStyle(fontSize: 16, color: textColor)),
                        Switch(
                          value: _autoReadOnTap,
                          activeThumbColor: isDark ? const Color(0xFF64B5F6) : const Color(0xFF1976D2),

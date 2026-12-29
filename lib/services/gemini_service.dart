@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_database/firebase_database.dart';
+import '../data/embedded_words.dart';
 import '../models/ai_teacher_model.dart';
 import '../models/word_model.dart';
 import 'language_service.dart';
@@ -813,13 +814,21 @@ Kullanicinin kelimesini sozluk mantigina gore yorumla: koku, kalip, harf-i cer.
 
   /// İstemler Türkçe yazılı; cevap arayüz dilinde gelsin diye sona eklenen kural.
   /// Türkçe arayüzde boştur, istemler eskisi gibi çalışır.
-  String _answerLanguageRule() {
-    final code = LanguageService().uiLocale.languageCode;
+  String _answerLanguageRule() => answerLanguageRule(
+        LanguageService().uiLocale.languageCode,
+        EmbeddedWords.currentLang,
+      );
+
+  @visibleForTesting
+  static String answerLanguageRule(String code, String dictionary) {
     if (code == 'tr') return '';
     if (code == 'ar') {
-      return '\n\nLANGUAGE (overrides the rules above): the user speaks Arabic, not Turkish. '
-          'Write everything in clear Modern Standard Arabic. Where the rules ask for a Turkish '
-          'translation of an example, give a short Arabic explanation instead. JSON keys stay as they are.\n';
+      // Arapça arayüzün sözlüğü Arapça–İngilizce: açıklama Arapça, karşılıklar sözlük dilinde
+      final meanings = LanguageService.englishNames[dictionary] ?? 'English';
+      return '\n\nLANGUAGE (overrides the rules above): the user speaks Arabic, not Turkish, and uses '
+          'an Arabic–$meanings dictionary. Write every explanation, note and question in clear Modern '
+          'Standard Arabic. Wherever the rules ask for a Turkish meaning or a Turkish translation of a '
+          'word or sentence, give it in $meanings. JSON keys stay as they are.\n';
     }
     final name = LanguageService.englishNames[code] ?? 'English';
     return '\n\nLANGUAGE (overrides the rules above): the user speaks $name, not Turkish. '

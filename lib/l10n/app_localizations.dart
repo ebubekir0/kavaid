@@ -898,6 +898,12 @@ abstract class AppLocalizations {
   /// **'Hesabımı Sil'**
   String get hesabimiSil;
 
+  /// lib/screens/profile_screen.dart: hesap silme onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Evet, Sil'**
+  String get evetSil;
+
   /// lib/screens/profile_screen.dart:1373
   ///
   /// In tr, this message translates to:
@@ -1168,11 +1174,23 @@ abstract class AppLocalizations {
   /// **'Hareke aç'**
   String get harekeAc;
 
+  /// lib/screens/translation_screen.dart: hareke düğmesinin ipucu
+  ///
+  /// In tr, this message translates to:
+  /// **'Hareke kapat'**
+  String get harekeKapat;
+
   /// lib/screens/translation_screen.dart:610
   ///
   /// In tr, this message translates to:
   /// **'Kopyala'**
   String get kopyala;
+
+  /// lib/screens/translation_screen.dart: seslendirme sürerken ipucu
+  ///
+  /// In tr, this message translates to:
+  /// **'Durdur'**
+  String get durdur;
 
   /// lib/screens/translation_screen.dart:615
   ///
@@ -1191,6 +1209,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Şu Dile Çevir'**
   String get suDileCevir;
+
+  /// lib/screens/translation_screen.dart: kaynak dil seçimi
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu Dilden Çevir'**
+  String get suDildenCevir;
 
   /// lib/screens/translation_screen.dart:868
   ///
@@ -1486,11 +1510,11 @@ abstract class AppLocalizations {
   /// **'AI Asistan'**
   String get aiAsistan;
 
-  /// lib/widgets/ai_chat_sheet.dart:288
+  /// lib/widgets/ai_chat_sheet.dart: sohbet başlığı, {word} Arapça kelime
   ///
   /// In tr, this message translates to:
-  /// **' hakkında'**
-  String get hakkinda;
+  /// **'{word} hakkında'**
+  String hakkinda(Object word);
 
   /// lib/widgets/ai_chat_sheet.dart:300
   ///
@@ -1593,6 +1617,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Örnek sorular'**
   String get ornekSorular;
+
+  /// lib/widgets/ai_chat_sheet.dart: kelimeyle açılan sohbetin hazır soruları
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı sorular'**
+  String get hizliSorular;
 
   /// lib/widgets/ai_chat_sheet.dart:705
   ///
@@ -3219,6 +3249,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Harekeleri Göster'**
   String get learnShowHarakat;
+
+  /// lib/screens/interactive_book_screen.dart: dokunulan kelime seslendirilsin mi
+  ///
+  /// In tr, this message translates to:
+  /// **'Dokununca Oku'**
+  String get learnReadOnTap;
 
   /// Öğren ekranı (lib/screens/learning_screen.dart, interactive_book_screen.dart)
   ///

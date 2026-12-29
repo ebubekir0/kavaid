@@ -458,6 +458,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hesabimiSil => 'Konto löschen';
 
   @override
+  String get evetSil => 'Ja, löschen';
+
+  @override
   String get hesabiniziVeHesabinizaBagliTum =>
       'Sind Sie sicher, dass Sie Ihr Konto und alle damit verbundenen Daten dauerhaft löschen möchten? Dieser Vorgang kann nicht rückgängig gemacht werden.';
 
@@ -627,7 +630,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get harekeAc => 'Vokalisierung anzeigen';
 
   @override
+  String get harekeKapat => 'Vokalisierung ausblenden';
+
+  @override
   String get kopyala => 'Kopieren';
+
+  @override
+  String get durdur => 'Stoppen';
 
   @override
   String get kopyalandi => 'Kopiert';
@@ -637,6 +646,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get suDileCevir => 'In diese Sprache übersetzen';
+
+  @override
+  String get suDildenCevir => 'Aus dieser Sprache übersetzen';
 
   @override
   String get premiumAGecin => 'Zu Premium wechseln';
@@ -816,7 +828,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiAsistan => 'KI-Assistent';
 
   @override
-  String get hakkinda => ' über';
+  String hakkinda(Object word) {
+    return 'Über $word';
+  }
 
   @override
   String get arapcaSozlukYardimcin => 'Dein Arabisch-Wörterbuch-Assistent';
@@ -874,6 +888,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ornekSorular => 'Beispielfragen';
+
+  @override
+  String get hizliSorular => 'Schnelle Fragen';
 
   @override
   String get buKelimeHakkindaKisaVe =>
@@ -1768,6 +1785,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get learnShowHarakat => 'Vokalzeichen anzeigen';
+
+  @override
+  String get learnReadOnTap => 'Beim Antippen vorlesen';
 
   @override
   String learnReadingSpeed(String speed) {

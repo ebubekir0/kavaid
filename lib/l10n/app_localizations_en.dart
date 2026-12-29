@@ -455,6 +455,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hesabimiSil => 'Delete Account';
 
   @override
+  String get evetSil => 'Yes, Delete';
+
+  @override
   String get hesabiniziVeHesabinizaBagliTum =>
       'Are you sure you want to permanently delete your account and all associated data? This action cannot be undone.';
 
@@ -623,7 +626,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get harekeAc => 'Show diacritics';
 
   @override
+  String get harekeKapat => 'Hide diacritics';
+
+  @override
   String get kopyala => 'Copy';
+
+  @override
+  String get durdur => 'Stop';
 
   @override
   String get kopyalandi => 'Copied';
@@ -633,6 +642,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suDileCevir => 'Translate to';
+
+  @override
+  String get suDildenCevir => 'Translate from';
 
   @override
   String get premiumAGecin => 'Go Premium';
@@ -809,7 +821,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAsistan => 'AI Assistant';
 
   @override
-  String get hakkinda => ' about';
+  String hakkinda(Object word) {
+    return 'About $word';
+  }
 
   @override
   String get arapcaSozlukYardimcin => 'Your Arabic dictionary assistant';
@@ -872,6 +886,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ornekSorular => 'Example questions';
+
+  @override
+  String get hizliSorular => 'Quick questions';
 
   @override
   String get buKelimeHakkindaKisaVe =>
@@ -1761,6 +1778,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnShowHarakat => 'Show Harakat';
+
+  @override
+  String get learnReadOnTap => 'Read Aloud on Tap';
 
   @override
   String learnReadingSpeed(String speed) {

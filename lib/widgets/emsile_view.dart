@@ -4,6 +4,7 @@ import '../models/custom_word.dart';
 import 'save_button.dart';
 import 'package:kavaid/l10n/l10n.dart';
 import '../services/emsile_meanings.dart';
+import '../utils/text_direction.dart';
 
 /// Emsile Ekran\u0131
 /// - Kapal\u0131 sat\u0131r: RTL  [G\u0130TMEK ............. \u0630\u064e\u0647\u064e\u0628\u064e  \u064a\u064e\u0630\u0652\u0647\u064e\u0628\u0640\u064f  \u203a]
@@ -393,6 +394,8 @@ class _EmsileViewState extends State<EmsileView> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
               child: Row(
+                // Sağdan sola arayüzde de aynı: fiil sağda ve önce mâzi okunur, anlam solda
+                textDirection: ui.TextDirection.ltr,
                 children: [
                   // 1. En Sol: Ok ikonu veya Kilit ikonu
                   locked
@@ -423,6 +426,7 @@ class _EmsileViewState extends State<EmsileView> {
                         color: _ccAnlam,
                       ),
                       textAlign: TextAlign.start,
+                      textDirection: textDirectionOf(anlam),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 2,
                     ),
@@ -509,6 +513,7 @@ class _EmsileViewState extends State<EmsileView> {
                   ),
                 ),
                 child: Text(a.toString(),
+                    textDirection: textDirectionOf(a.toString()),
                     style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 13, color: _labelClr,
@@ -569,7 +574,8 @@ class _EmsileViewState extends State<EmsileView> {
                       final hasData = conjKey != null && _cekim(verb, conjKey).isNotEmpty;
                       
                       return Padding(
-                        padding: EdgeInsetsDirectional.only(start: col < 3 ? gap : 0),
+                        // Satır her dilde sağdan sola dizilir: aralık hep kartın solunda
+                        padding: EdgeInsets.only(left: col < 3 ? gap : 0),
                         child: SizedBox(
                           width: cardW,
                           child: _sigaCard(

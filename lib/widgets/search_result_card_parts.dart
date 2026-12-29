@@ -8,8 +8,9 @@ import 'package:flutter/material.dart';
 
 import '../models/word_model.dart';
 import '../services/language_service.dart';
-import '../services/search_ranking.dart' show containsArabic, foldTurkishChar;
+import '../services/search_ranking.dart' show foldTurkishChar;
 import 'package:kavaid/l10n/l10n.dart';
+import '../utils/text_direction.dart';
 import '../utils/word_type_label.dart';
 import 'word_card_colors.dart';
 
@@ -233,16 +234,15 @@ class MeaningText extends StatelessWidget {
   final String? searchQuery;
 
   static const _fontSize = 14.5;
-  static final _latinLetter = RegExp('[A-Za-z]');
 
   @override
   Widget build(BuildContext context) {
     final c = WordCardColors.of(context, isDarkMode);
     final textColor = c.secondary;
     final text = word.sadeAnlam ?? '';
-    // Arap yazılı anlam (Urduca): Latin boyunda küçük görünüyordu; Arapça şerh
-    // satırı gibi büyük ve kapalı kartta tek satır (kart boyu değişmesin).
-    final arabicScript = containsArabic(text) && !_latinLetter.hasMatch(text);
+    // Arap yazılı anlam (Urduca) Latin boyunda küçük görünüyordu: daha büyük yazılır ve
+    // kapalı kartta tek satırdır (kart boyu değişmesin).
+    final arabicScript = isArabicScript(text);
     final fontSize = arabicScript ? 17.0 : _fontSize;
     final lineHeight = arabicScript ? 1.5 : 1.35;
     final baseStyle = TextStyle(
@@ -301,9 +301,11 @@ class MeaningText extends StatelessWidget {
 
     // Kapalı kart en çok iki satır: uzun anlamlı dillerde (Endonezce, Urduca)
     // kartlar birbirinden çok uzun olmasın; tamamı açılınca görünür.
+    // Arapça arayüzde İngilizce anlam: satırlar kelimenin altında sağa yaslı, yazı soldan sağa.
     return RichText(
       text: TextSpan(children: spans),
-      textDirection: arabicScript ? TextDirection.rtl : null,
+      textDirection: textDirectionOf(text),
+      textAlign: arabicScript ? TextAlign.start : uiStartAlign(context),
       maxLines: expanded ? null : (arabicScript ? 1 : 2),
       overflow: expanded ? TextOverflow.visible : TextOverflow.ellipsis,
     );
@@ -587,6 +589,7 @@ class ExampleSentences extends StatelessWidget {
         Text(
           turkish,
           textAlign: TextAlign.right,
+          textDirection: textDirectionOf(turkish),
           style: TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w500,

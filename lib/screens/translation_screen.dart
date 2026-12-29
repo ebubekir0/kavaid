@@ -598,7 +598,7 @@ class _TranslationScreenState extends State<TranslationScreen> {
             icon: notifier.showDiacritics
                 ? Icons.text_fields
                 : Icons.text_format,
-            tooltip: notifier.showDiacritics ? 'Hareke kapat' : l10n.harekeAc,
+            tooltip: notifier.showDiacritics ? l10n.harekeKapat : l10n.harekeAc,
             onTap: notifier.toggleDiacritics,
           ),
           const SizedBox(width: 8),
@@ -629,7 +629,7 @@ class _TranslationScreenState extends State<TranslationScreen> {
           icon: notifier.isSpeaking
               ? Icons.stop_rounded
               : Icons.volume_up_rounded,
-          tooltip: notifier.isSpeaking ? 'Durdur' : 'Seslendir',
+          tooltip: notifier.isSpeaking ? l10n.durdur : l10n.dinle,
           active: notifier.isSpeaking,
           onTap: notifier.speakTarget,
         ),
@@ -744,7 +744,7 @@ class _TranslationScreenState extends State<TranslationScreen> {
           onSel(l);
           FocusScope.of(context).unfocus();
         },
-        title: isSource ? 'Şu Dilden Çevir' : l10n.suDileCevir,
+        title: isSource ? l10n.suDildenCevir : l10n.suDileCevir,
         isSource: isSource,
       ),
     );

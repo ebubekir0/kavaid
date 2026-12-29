@@ -9,6 +9,7 @@ import '../screens/subscription_screen.dart';
 import '../services/ai_chat_service.dart';
 import '../services/ai_teacher_service.dart';
 import '../services/tts_service.dart';
+import '../utils/text_direction.dart';
 import 'ai_answer_text.dart';
 import 'search_result_card_parts.dart' show ArabicTextStyles;
 import 'package:kavaid/l10n/l10n.dart';
@@ -270,32 +271,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
                   ),
                 ),
                 if (word != null)
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          _head(word),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textDirection: TextDirection.rtl,
-                          style: ArabicTextStyles.form.copyWith(
-                            fontSize: 16,
-                            height: 1.25,
-                            color: _Palette.blue,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        l10n.hakkinda,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: p.sub,
-                        ),
-                      ),
-                    ],
-                  )
+                  _wordTitle(_head(word), p)
                 else
                   Text(
                     l10n.arapcaSozlukYardimcin,
@@ -365,6 +341,36 @@ class _AiChatSheetState extends State<AiChatSheet> {
     );
   }
 
+  /// "كَتَبَ hakkında": kelimenin yeri dile göre değişir ("حول كَتَبَ", "About كَتَبَ").
+  Widget _wordTitle(String head, _Palette p) {
+    const slot = '\uFFFC';
+    final parts = l10n.hakkinda(slot).split(slot);
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: parts.first),
+          TextSpan(
+            text: head,
+            style: ArabicTextStyles.form.copyWith(
+              fontSize: 16,
+              height: 1.25,
+              color: _Palette.blue,
+            ),
+          ),
+          TextSpan(text: parts.last),
+        ],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: p.sub,
+      ),
+    );
+  }
+
   Widget _buildConversation(_Palette p) {
     final messages = _service.messages;
     if (messages.isEmpty && _service.error == null && !_service.isSending) {
@@ -403,6 +409,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
           ),
           child: Text(
             text,
+            textDirection: lineDirectionOf(text),
             style: TextStyle(
               fontFamily: 'Inter',
               fontSize: 14,
@@ -449,7 +456,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
                   children: [
                     _miniAction(
                       Icons.copy_rounded,
-                      'Kopyala',
+                      l10n.kopyala,
                       () => _copy(text),
                       p,
                     ),
@@ -656,7 +663,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
                   ),
           ),
         ),
-        _sectionLabel(word != null ? 'Hızlı sorular' : l10n.ornekSorular, p),
+        _sectionLabel(word != null ? l10n.hizliSorular : l10n.ornekSorular, p),
         for (final q in starters)
           _suggestionRow(Icons.north_east_rounded, q, p),
       ],
@@ -693,6 +700,8 @@ class _AiChatSheetState extends State<AiChatSheet> {
               meaning,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
+              textDirection: textDirectionOf(meaning),
+              textAlign: uiStartAlign(context),
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 13,
@@ -786,6 +795,8 @@ class _AiChatSheetState extends State<AiChatSheet> {
                     question,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                    textDirection: lineDirectionOf(question),
+                    textAlign: uiStartAlign(context),
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 13.5,

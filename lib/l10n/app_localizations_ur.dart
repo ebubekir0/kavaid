@@ -449,6 +449,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get hesabimiSil => 'میرا اکاؤنٹ ڈیلیٹ کریں';
 
   @override
+  String get evetSil => 'ہاں، حذف کریں';
+
+  @override
   String get hesabiniziVeHesabinizaBagliTum =>
       'کیا آپ واقعی اپنا اکاؤنٹ اور اس سے منسلک تمام ڈیٹا مستقل طور پر حذف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں کیا جا سکتا۔';
 
@@ -613,7 +616,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get harekeAc => 'اعراب آن';
 
   @override
+  String get harekeKapat => 'اعراب آف';
+
+  @override
   String get kopyala => 'کاپی کریں';
+
+  @override
+  String get durdur => 'روکیں';
 
   @override
   String get kopyalandi => 'کاپی ہو گیا';
@@ -623,6 +632,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get suDileCevir => 'اس زبان میں ترجمہ کریں';
+
+  @override
+  String get suDildenCevir => 'اس زبان سے ترجمہ کریں';
 
   @override
   String get premiumAGecin => 'پریمیم حاصل کریں';
@@ -801,7 +813,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get aiAsistan => 'AI اسسٹنٹ';
 
   @override
-  String get hakkinda => ' کے بارے میں';
+  String hakkinda(Object word) {
+    return '$word کے بارے میں';
+  }
 
   @override
   String get arapcaSozlukYardimcin => 'آپ کا عربی لغت کا ساتھی';
@@ -856,6 +870,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get ornekSorular => 'نمونے کے سوالات';
+
+  @override
+  String get hizliSorular => 'فوری سوالات';
 
   @override
   String get buKelimeHakkindaKisaVe =>
@@ -1740,6 +1757,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get learnShowHarakat => 'اعراب دکھائیں';
+
+  @override
+  String get learnReadOnTap => 'چھونے پر پڑھ کر سنائیں';
 
   @override
   String learnReadingSpeed(String speed) {

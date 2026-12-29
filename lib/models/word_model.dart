@@ -303,6 +303,8 @@ class WordModel {
       // 3 nokta (...) ve türevlerini kaldır
       cleaned = cleaned.replaceAll(RegExp(r'\.{2,}'), '');
     }
+    // Silinen parantezden kalan boşluk: "yellow (f.), pale (f.)" → "yellow, pale"
+    cleaned = cleaned.replaceAll(RegExp(r'\s+(?=[,،;])'), '');
     // Fazla boşlukları temizle
     cleaned = cleaned.replaceAll(RegExp(r'\s{2,}'), ' ').trim();
     return cleaned;

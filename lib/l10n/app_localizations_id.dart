@@ -453,6 +453,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get hesabimiSil => 'Hapus Akun Saya';
 
   @override
+  String get evetSil => 'Ya, Hapus';
+
+  @override
   String get hesabiniziVeHesabinizaBagliTum =>
       'Apakah Anda yakin ingin menghapus akun Anda dan semua data terkait secara permanen? Tindakan ini tidak dapat dibatalkan.';
 
@@ -620,7 +623,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get harekeAc => 'Tampilkan harakat';
 
   @override
+  String get harekeKapat => 'Sembunyikan harakat';
+
+  @override
   String get kopyala => 'Salin';
+
+  @override
+  String get durdur => 'Hentikan';
 
   @override
   String get kopyalandi => 'Tersalin';
@@ -630,6 +639,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suDileCevir => 'Terjemahkan ke';
+
+  @override
+  String get suDildenCevir => 'Terjemahkan dari';
 
   @override
   String get premiumAGecin => 'Upgrade ke Premium';
@@ -808,7 +820,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get aiAsistan => 'Asisten AI';
 
   @override
-  String get hakkinda => ' tentang';
+  String hakkinda(Object word) {
+    return 'Tentang $word';
+  }
 
   @override
   String get arapcaSozlukYardimcin => 'Asisten kamus bahasa Arab Anda';
@@ -874,6 +888,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ornekSorular => 'Contoh pertanyaan';
+
+  @override
+  String get hizliSorular => 'Pertanyaan cepat';
 
   @override
   String get buKelimeHakkindaKisaVe =>
@@ -1766,6 +1783,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get learnShowHarakat => 'Tampilkan Harakat';
+
+  @override
+  String get learnReadOnTap => 'Bacakan Saat Disentuh';
 
   @override
   String learnReadingSpeed(String speed) {

@@ -17,6 +17,7 @@ import '../widgets/word_card.dart';
 import '../widgets/search_result_card.dart';
 import '../widgets/quran_word_card.dart';
 import '../widgets/arabic_keyboard.dart';
+import '../utils/text_direction.dart';
 import '../utils/performance_utils.dart';
 import '../utils/quran_mode_notifier.dart';
 import 'package:kavaid/services/connectivity_service.dart';
@@ -1500,16 +1501,13 @@ class _HomeScreenState extends State<HomeScreen>
                                                       TextAlignVertical
                                                           .center,
                                                   textDirection:
-                                                      (LanguageService()
-                                                              .isRtl ||
-                                                          _containsArabic(
-                                                            _searchController
-                                                                .text,
-                                                          ))
-                                                      ? TextDirection
-                                                            .rtl
-                                                      : TextDirection
-                                                            .ltr,
+                                                      inputDirectionOf(
+                                                        _searchController
+                                                            .text,
+                                                        rtlUi:
+                                                            LanguageService()
+                                                                .isRtl,
+                                                      ),
                                                   textAlign:
                                                       (LanguageService()
                                                               .isRtl ||

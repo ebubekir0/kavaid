@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/custom_word.dart';
 import '../services/emsile_database_service.dart';
+import '../utils/text_direction.dart';
 import 'emsile_view.dart';
 
 /// Kayıtlı listede bir emsile fiilini, emsile sayfasındaki satırın aynısıyla
@@ -70,6 +71,7 @@ class _SavedEmsileItemState extends State<SavedEmsileItem> {
   Widget _fallback() {
     final data = widget.word.wordData ?? const {};
     final dark = widget.isDarkMode;
+    final meaning = (data['anlam'] ?? widget.word.turkish).toString().toUpperCase();
     return Container(
       margin: const EdgeInsets.only(bottom: 3),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -85,7 +87,8 @@ class _SavedEmsileItemState extends State<SavedEmsileItem> {
         children: [
           Expanded(
             child: Text(
-              (data['anlam'] ?? widget.word.turkish).toString().toUpperCase(),
+              meaning,
+              textDirection: textDirectionOf(meaning),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

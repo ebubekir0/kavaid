@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show Unicode;
 import 'package:flutter/services.dart';
 import 'package:kavaid/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/embedded_words.dart';
 import '../../models/word_model.dart';
 import '../../services/database_service.dart';
+import '../../services/language_service.dart';
+import '../../utils/text_direction.dart';
 
 /// Soru çeşitleri.
 enum QuestionKind {
@@ -73,7 +76,7 @@ class DictionaryQuestion {
 
   String template(AppLocalizations t) => switch (kind) {
     QuestionKind.meaning || QuestionKind.phrase => t.soruAnlam(slot),
-    QuestionKind.reverse || QuestionKind.sentenceReverse => t.soruTers(meaning),
+    QuestionKind.reverse || QuestionKind.sentenceReverse => t.soruTers(_shownMeaning),
     QuestionKind.plural => t.soruCogul(slot),
     QuestionKind.singular => t.soruTekil(slot),
     QuestionKind.present => t.soruMuzari(slot),
@@ -90,6 +93,12 @@ class DictionaryQuestion {
     QuestionKind.family => t.soruKokten(slot),
     QuestionKind.wordType => t.soruTur(slot),
   };
+
+  /// Arapça soru içindeki İngilizce karşılık kendi yönünde ayrı tutulur; yoksa cümlenin sonundaki
+  /// "?" ya da "!" başına geçiyor («What is your name?»).
+  String get _shownMeaning => LanguageService().isRtl && !isArabicScript(meaning)
+      ? '${Unicode.LRI}$meaning${Unicode.PDI}'
+      : meaning;
 
   /// Ekranda okunan düz metin.
   String text(AppLocalizations t) => template(t).replaceFirst(slot, arabic);

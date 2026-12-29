@@ -939,8 +939,9 @@ class _PhoneShowcase extends StatelessWidget {
                                   ),
                                 ),
                                 for (var i = 0; i < rects.length; i++)
-                                  PositionedDirectional(
-                                    start: (rects[i].left - 9).clamp(
+                                  // Ekran görüntüsündeki yer: sağdan sola dilde de soldan ölçülür
+                                  Positioned(
+                                    left: (rects[i].left - 9).clamp(
                                       2.0,
                                       imageWidth - 22,
                                     ),

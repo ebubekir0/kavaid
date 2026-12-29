@@ -452,6 +452,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get hesabimiSil => 'আমার অ্যাকাউন্ট মুছে ফেলুন';
 
   @override
+  String get evetSil => 'হ্যাঁ, মুছে ফেলুন';
+
+  @override
   String get hesabiniziVeHesabinizaBagliTum =>
       'আপনি কি নিশ্চিত যে আপনি আপনার অ্যাকাউন্ট এবং এর সাথে সম্পর্কিত সমস্ত ডেটা স্থায়ীভাবে মুছে ফেলতে চান? এটি আর ফেরানো যাবে না।';
 
@@ -620,7 +623,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get harekeAc => 'হারাকাত চালু';
 
   @override
+  String get harekeKapat => 'হারাকাত বন্ধ';
+
+  @override
   String get kopyala => 'কপি করুন';
+
+  @override
+  String get durdur => 'থামান';
 
   @override
   String get kopyalandi => 'কপি করা হয়েছে';
@@ -630,6 +639,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get suDileCevir => 'এই ভাষায় অনুবাদ করুন';
+
+  @override
+  String get suDildenCevir => 'এই ভাষা থেকে অনুবাদ করুন';
 
   @override
   String get premiumAGecin => 'প্রিমিয়ামে আপগ্রেড করুন';
@@ -803,7 +815,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get aiAsistan => 'AI অ্যাসিস্ট্যান্ট';
 
   @override
-  String get hakkinda => ' সম্পর্কে';
+  String hakkinda(Object word) {
+    return '$word সম্পর্কে';
+  }
 
   @override
   String get arapcaSozlukYardimcin => 'আপনার আরবি অভিধান সহযোগী';
@@ -858,6 +872,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get ornekSorular => 'নমুনা প্রশ্ন';
+
+  @override
+  String get hizliSorular => 'দ্রুত প্রশ্ন';
 
   @override
   String get buKelimeHakkindaKisaVe =>
@@ -1734,6 +1751,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get learnShowHarakat => 'হরকত দেখান';
+
+  @override
+  String get learnReadOnTap => 'স্পর্শ করলে পড়ে শোনান';
 
   @override
   String learnReadingSpeed(String speed) {

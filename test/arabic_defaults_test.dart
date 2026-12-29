@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kavaid/models/dialect_language.dart';
 import 'package:kavaid/services/gemini_service.dart';
 import 'package:kavaid/services/language_service.dart';
 import 'package:kavaid/services/translation_notifier.dart';
@@ -35,6 +36,23 @@ void main() {
       final again = await open('ar', saved);
       expect(again.sourceLanguage.code, 'ar_standard');
       expect(again.targetLanguage.code, 'en');
+    });
+
+    test('açıkken uygulama dili değişince çeviri de yeni dile geçer', () async {
+      final t = await open('ar');
+      await LanguageService().changeLanguage('bn');
+      await pumpEventQueue();
+      expect(t.sourceLanguage.code, 'bn');
+      expect(t.targetLanguage.code, 'ar_syrian');
+    });
+
+    test('açıkken uygulama dili değişince kullanıcının seçimi korunur', () async {
+      final t = await open('en');
+      t.setLeftLanguage(DialectLanguage.supportedLanguages.firstWhere((l) => l.code == 'de'));
+      await pumpEventQueue();
+      await LanguageService().changeLanguage('fr');
+      await pumpEventQueue();
+      expect(t.sourceLanguage.code, 'de');
     });
 
     test('diğer arayüzler değişmedi', () async {

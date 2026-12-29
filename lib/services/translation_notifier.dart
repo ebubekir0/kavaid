@@ -41,7 +41,22 @@ class TranslationNotifier extends ChangeNotifier {
   bool get showDiacritics => _showDiacritics;
   bool get hasOutput => _outputText.isNotEmpty;
 
+  String _uiLang = LanguageService().uiLocale.languageCode;
+
   TranslationNotifier() {
+    LanguageService().addListener(_onUiLanguageChanged);
+    _loadSavedLanguages();
+  }
+
+  /// Çeviri sekmesi uygulama dili değişince de yaşar (MainScreen GlobalKey'li); diller yeni
+  /// arayüz diline göre baştan belirlenir. Kullanıcının kaydedilmiş seçimi varsa o korunur.
+  void _onUiLanguageChanged() {
+    final ui = LanguageService().uiLocale.languageCode;
+    if (ui == _uiLang) return;
+    _uiLang = ui;
+    _leftLang = _defaultSource();
+    _rightLang = _defaultTarget();
+    notifyListeners();
     _loadSavedLanguages();
   }
 
@@ -204,6 +219,7 @@ class TranslationNotifier extends ChangeNotifier {
 
   @override
   void dispose() {
+    LanguageService().removeListener(_onUiLanguageChanged);
     _ttsService.dispose();
     super.dispose();
   }

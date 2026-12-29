@@ -251,7 +251,7 @@ class _EmsileBottomSheetState extends State<EmsileBottomSheet>
                     Text(
                       l10n.emsileCekimleri,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'Roboto',
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: isDark ? Colors.white : const Color(0xFF1C1C1E),
@@ -264,7 +264,7 @@ class _EmsileBottomSheetState extends State<EmsileBottomSheet>
                   Text(
                     widget.word.anlam!,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'Roboto',
                       fontSize: 12,
                       color: isDark
                           ? const Color(0xFF8E8E93)
@@ -346,12 +346,12 @@ class _EmsileBottomSheetState extends State<EmsileBottomSheet>
             ? const Color(0xFF8E8E93)
             : const Color(0xFF6D6D70),
         labelStyle: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'Roboto',
           fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
         unselectedLabelStyle: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'Roboto',
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
@@ -389,7 +389,7 @@ class _EmsileBottomSheetState extends State<EmsileBottomSheet>
               Text(
                 l10n.tabtitleCekimiBulunamadi(tabTitle),
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'Roboto',
                   fontSize: 14,
                   color: isDark
                       ? const Color(0xFF8E8E93)
@@ -455,7 +455,7 @@ class _EmsileBottomSheetState extends State<EmsileBottomSheet>
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Roboto',
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: accentColor,
@@ -509,7 +509,7 @@ class _EmsileBottomSheetState extends State<EmsileBottomSheet>
             child: Text(
               turkce,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 10.5,
                 fontWeight: FontWeight.w500,
                 color: isDark
@@ -611,7 +611,7 @@ class _EmsileBottomSheetState extends State<EmsileBottomSheet>
               Text(
                 l10n.fiilCekimleriKavaidSozluk,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'Roboto',
                   fontSize: 11,
                   color: isDark
                       ? const Color(0xFF48484A)
@@ -643,7 +643,7 @@ class _EmsileBottomSheetState extends State<EmsileBottomSheet>
             Text(
               label,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
                 color: color,

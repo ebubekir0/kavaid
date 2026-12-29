@@ -867,7 +867,7 @@ class _TranslationScreenState extends State<TranslationScreen> {
                 Text(
                   l10n.premiumAGecin,
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'Roboto',
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: _textPrimary,
@@ -879,7 +879,7 @@ class _TranslationScreenState extends State<TranslationScreen> {
             Text(
               l10n.dahaFazlaCeviriYapabilmekIcin,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 14,
                 color: _textSecondary,
                 height: 1.45,
@@ -910,7 +910,7 @@ class _TranslationScreenState extends State<TranslationScreen> {
                 child: Text(
                   l10n.premiumAGec,
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'Roboto',
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),

@@ -4,8 +4,7 @@
 //   $env:FLUTTER_ROOT = '<flutter klasörü>'; $env:PAYLASIM_RENDER_DIR = '<çıktı klasörü>'
 //   flutter test tool/paylasim_karti_goruntu_test.dart
 //
-// Yazılar: telefonda temadaki "Inter" yüklenmediği için (Inter-Regular.ttf aslında WOFF2)
-// Latin metin sistem fontuyla (Roboto) çizilir; burada da Roboto kullanılır.
+// Yazılar: uygulamadaki gibi assets/fonts içindeki Roboto.
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -98,8 +97,7 @@ const _fi = WordModel(kelime: 'في', harekeliKelime: 'فِي', anlam: 'içinde,
 
 Widget _app(Widget home, {bool rtl = false}) => MaterialApp(
       debugShowCheckedModeBanner: false,
-      // Uygulamanın teması gibi: fontFamily "Inter" (testte de telefondaki gibi Roboto'ya karşılık gelir).
-      theme: ThemeData(fontFamily: 'Inter'),
+      theme: ThemeData(fontFamily: 'Roboto'),
       builder: (context, child) =>
           Directionality(textDirection: rtl ? TextDirection.rtl : TextDirection.ltr, child: child!),
       home: home,
@@ -125,11 +123,11 @@ void main() {
   testWidgets('paylaşım görselleri', skip: _out == null, (tester) async {
     final material = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
     final roboto = [
-      '$material/Roboto-Regular.ttf',
-      '$material/Roboto-Medium.ttf',
-      '$material/Roboto-Bold.ttf',
+      'assets/fonts/Roboto-Regular.ttf',
+      'assets/fonts/Roboto-Medium.ttf',
+      'assets/fonts/Roboto-Bold.ttf',
     ];
-    for (final family in ['Inter', 'Roboto', 'FlutterTest', 'Ahem']) {
+    for (final family in ['Roboto', 'FlutterTest', 'Ahem']) {
       await _font(family, roboto);
     }
     await _font('ScheherazadeNew', [
@@ -161,7 +159,7 @@ void main() {
     // 2) Önizleme ekranı
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'Inter'),
+      theme: ThemeData(fontFamily: 'Roboto'),
       builder: (context, child) => RepaintBoundary(key: _boundary, child: child),
       home: Scaffold(
         backgroundColor: const Color(0xFFF2F2F7),

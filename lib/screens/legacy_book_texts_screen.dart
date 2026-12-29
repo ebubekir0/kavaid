@@ -1212,7 +1212,7 @@ class _LegacyTextWordsScreenState extends State<LegacyTextWordsScreen> {
     return RichText(
       key: const ValueKey('meaning'),
       textAlign: TextAlign.center,
-      text: TextSpan(children: spans),
+      text: TextSpan(style: const TextStyle(fontFamily: 'Roboto'), children: spans), // RichText temanın yazı tipini almaz
     );
   }
 }

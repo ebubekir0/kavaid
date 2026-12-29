@@ -199,7 +199,7 @@ TextStyle _inter({
   double? height,
   double? letterSpacing,
 }) => TextStyle(
-  fontFamily: 'Inter',
+  fontFamily: 'Roboto',
   fontSize: size,
   fontWeight: weight,
   color: color,

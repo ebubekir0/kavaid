@@ -88,7 +88,7 @@ class _CampaignBannerState extends State<CampaignBanner> with SingleTickerProvid
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
                   letterSpacing: -0.2,
-                  fontFamily: 'Inter',
+                  fontFamily: 'Roboto',
                 ),
               ),
             ),

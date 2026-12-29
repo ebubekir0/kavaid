@@ -29,9 +29,8 @@ enum ShareBackground {
 /// yok), düz renkli zeminde; altta solda uygulama simgesi ve adı, sağda Google Play ve App Store
 /// rozetleri.
 ///
-/// Yazı tipi ya da yedek font VERİLMEZ: temadaki "Inter" telefonda yüklenmiyor (dosyalardan biri
-/// WOFF2), yedek font verilince Latin harfler Arapça fontun tırnaklı harfleriyle çiziliyor ve
-/// görsel uygulamadan farklı görünüyordu.
+/// Yazı tipi temadan gelir (Roboto, uygulamanın içinde); burada ayrıca yazı tipi ya da yedek font
+/// VERİLMEZ ki görsel uygulamadaki kartla aynı kalsın.
 ///
 /// Genişlik sabit (360 mantıksal piksel, 3x'te 1080), boy karta göre uzar; kısa kartta kare.
 /// Önizleme ekranı küçültüp gösterir ve aynı çizimi görüntüye çevirir (WordShareService).

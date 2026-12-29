@@ -195,7 +195,7 @@ class _AiTeacherSheetState extends State<AiTeacherSheet> {
                                 ? l10n.aiKelimeAsistani
                                 : l10n.aiKelimeAsistaniRemainingUcretsiz(_remaining),
                             style: TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'Roboto',
                               fontSize: 12,
                               color: subText,
                               fontWeight: FontWeight.w600,
@@ -286,7 +286,7 @@ class _AiTeacherSheetState extends State<AiTeacherSheet> {
             child: Text(
               explanation.confidenceNote,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 11,
                 color: subText,
                 fontWeight: FontWeight.w500,
@@ -312,7 +312,7 @@ class _AiTeacherSheetState extends State<AiTeacherSheet> {
 
   TextStyle _bodyStyle(Color color) {
     return TextStyle(
-      fontFamily: 'Inter',
+      fontFamily: 'Roboto',
       fontSize: 13.5,
       height: 1.45,
       color: color,
@@ -373,7 +373,7 @@ class _Section extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Roboto',
               fontSize: 12,
               fontWeight: FontWeight.w800,
               color: const Color(0xFF007AFF),
@@ -414,7 +414,7 @@ class _NotesSection extends StatelessWidget {
                 child: Text(
                   '• $note',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'Roboto',
                     fontSize: 13,
                     height: 1.35,
                     color: color,
@@ -468,7 +468,7 @@ class _ExamplesSection extends StatelessWidget {
                     Text(
                       example.turkish,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'Roboto',
                         fontSize: 12.5,
                         color: subColor,
                         fontWeight: FontWeight.w500,
@@ -508,7 +508,7 @@ class _QuizSection extends StatelessWidget {
                 Text(
                   item.question,
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'Roboto',
                     fontSize: 13,
                     color: color,
                     fontWeight: FontWeight.w700,
@@ -540,7 +540,7 @@ class _QuizSection extends StatelessWidget {
                       child: Text(
                         option,
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'Roboto',
                           fontSize: 12,
                           color: option == item.answer
                               ? const Color(0xFF007AFF)
@@ -556,7 +556,7 @@ class _QuizSection extends StatelessWidget {
                   Text(
                     item.explanation,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'Roboto',
                       fontSize: 12,
                       color: isDarkMode
                           ? const Color(0xFFB0B0B5)
@@ -602,7 +602,7 @@ class _SuggestedQuestionsSection extends StatelessWidget {
             label: Text(
               question,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: textColor,
@@ -668,7 +668,7 @@ class _QuestionBox extends StatelessWidget {
                 child: Text(
                   message.text,
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'Roboto',
                     fontSize: 12.5,
                     color: message.isUser ? Colors.white : text,
                     height: 1.35,
@@ -752,7 +752,7 @@ class _StatusView extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 14,
                 color: text,
                 fontWeight: FontWeight.w600,

@@ -273,7 +273,7 @@ class _EmsileViewState extends State<EmsileView> {
                 Icon(Icons.refresh_rounded, color: _accent, size: 18),
                 const SizedBox(width: 8),
                 Text(l10n.dahaFazlaFiilYukle,
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: _accent)),
+                  style: TextStyle(fontFamily: 'Roboto', fontSize: 13, fontWeight: FontWeight.w600, color: _accent)),
               ],
             ),
           ),
@@ -300,7 +300,7 @@ class _EmsileViewState extends State<EmsileView> {
                 Text(
                   l10n.arananKelimeBulunamadi,
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'Roboto',
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: _anlamClr.withValues(alpha: 0.7),
@@ -420,7 +420,7 @@ class _EmsileViewState extends State<EmsileView> {
                     child: Text(
                       anlam,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'Roboto',
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: _ccAnlam,
@@ -515,7 +515,7 @@ class _EmsileViewState extends State<EmsileView> {
                 child: Text(a.toString(),
                     textDirection: textDirectionOf(a.toString()),
                     style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'Roboto',
                         fontSize: 13, color: _labelClr,
                         fontWeight: FontWeight.w600)),
               )).toList(),
@@ -685,7 +685,7 @@ class _EmsileViewState extends State<EmsileView> {
                       maxLines: 1,
                       overflow: TextOverflow.visible,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'Roboto',
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,
                         color: headerTxt,
@@ -782,7 +782,7 @@ class _EmsileViewState extends State<EmsileView> {
                 Text(
                   titleMap[key] ?? l10n.cekimler,
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'Roboto',
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -896,7 +896,7 @@ class _EmsileViewState extends State<EmsileView> {
           child: Text(
             text,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Roboto',
               fontSize: 14,
               fontWeight: FontWeight.w500,
               color: widget.isDarkMode ? Colors.white : const Color(0xFF1C1C1E),
@@ -935,7 +935,7 @@ class _EmsileViewState extends State<EmsileView> {
                 Text(
                   l10n.premiumIcerik,
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'Roboto',
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: widget.isDarkMode ? Colors.white : const Color(0xFF1C1C1E),
@@ -963,7 +963,7 @@ class _EmsileViewState extends State<EmsileView> {
                     child: Text(
                       l10n.premiumAYukselt,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'Roboto',
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -980,7 +980,7 @@ class _EmsileViewState extends State<EmsileView> {
                   child: Text(
                     l10n.ucretsizFiiller,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'Roboto',
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: widget.isDarkMode ? Colors.white54 : const Color(0xFF8E8E93),

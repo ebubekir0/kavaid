@@ -272,7 +272,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
     final fg = scene.dark ? Colors.white : const Color(0xFF2B2118);
     return DefaultTextStyle(
       style: TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: 'Roboto',
         fontFamilyFallback: const ['ScheherazadeNew'],
         color: fg,
         decoration: TextDecoration.none,
@@ -464,7 +464,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
       maxLines: small ? 2 : 4,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontFamily: rtl ? 'ScheherazadeNew' : 'Inter',
+        fontFamily: rtl ? 'ScheherazadeNew' : 'Roboto',
         fontSize: (rtl ? 24.0 : 21.0) * (small ? 0.72 : 1),
         fontWeight: FontWeight.w600,
         height: rtl ? 1.6 : 1.35,
@@ -834,7 +834,7 @@ class _LevelDone extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             textStyle: const TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'Roboto',
                               fontFamilyFallback: ['ScheherazadeNew'],
                               fontSize: 16,
                               fontWeight: FontWeight.w600,

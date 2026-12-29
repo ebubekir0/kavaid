@@ -91,7 +91,7 @@ class AiAnswerText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = TextStyle(
-      fontFamily: 'Inter',
+      fontFamily: 'Roboto',
       fontSize: 14,
       height: 1.5,
       fontWeight: FontWeight.w500,

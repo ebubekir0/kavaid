@@ -118,7 +118,7 @@ class _QuranSearchResultCardState extends State<QuranSearchResultCard>
                               child: Text(
                                 word.kok,
                                 style: TextStyle(
-                                  fontFamily: 'Inter',
+                                  fontFamily: 'Roboto',
                                   fontSize: 10.5, // Biraz büyütüldü (9.5 -> 10.5)
                                   fontWeight: FontWeight.w600,
                                   color: isDarkMode

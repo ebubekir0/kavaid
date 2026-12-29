@@ -1530,7 +1530,7 @@ class _WordListDetailScreenState extends State<WordListDetailScreen> {
       key: const ValueKey('meaning'),
       textAlign: TextAlign.center,
       textDirection: textDirectionOf(anlam),
-      text: TextSpan(children: spans),
+      text: TextSpan(style: const TextStyle(fontFamily: 'Roboto'), children: spans), // RichText temanın yazı tipini almaz
     );
   }
 }

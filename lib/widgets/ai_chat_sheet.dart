@@ -264,7 +264,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
                 Text(
                   l10n.aiAsistan,
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'Roboto',
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: p.text,
@@ -276,7 +276,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
                   Text(
                     l10n.arapcaSozlukYardimcin,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'Roboto',
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: p.sub,
@@ -329,7 +329,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
             Text(
               '$left/${AiTeacherService.freeDailyLimit}',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: empty ? const Color(0xFFFF9500) : _Palette.blue,
@@ -363,7 +363,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: 'Roboto',
         fontSize: 12,
         fontWeight: FontWeight.w500,
         color: p.sub,
@@ -411,7 +411,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
             text,
             textDirection: lineDirectionOf(text),
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Roboto',
               fontSize: 14,
               height: 1.4,
               fontWeight: FontWeight.w500,
@@ -496,7 +496,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
             Text(
               label,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: p.sub,
@@ -524,7 +524,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
               child: Text(
                 error,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'Roboto',
                   fontSize: 12.5,
                   fontWeight: FontWeight.w500,
                   color: p.sub,
@@ -584,7 +584,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
                 child: Text(
                   l10n.bugunkuFreedailylimitUcretsizSoruHakkin(AiTeacherService.freeDailyLimit),
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'Roboto',
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: p.text,
@@ -597,7 +597,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
           Text(
             l10n.haklarinYarinYenilenirPremiumIle,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Roboto',
               fontSize: 12.5,
               height: 1.35,
               fontWeight: FontWeight.w500,
@@ -703,7 +703,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
               textDirection: textDirectionOf(meaning),
               textAlign: uiStartAlign(context),
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 13,
                 height: 1.35,
                 fontWeight: FontWeight.w500,
@@ -714,7 +714,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
           Text(
             l10n.buKelimeHakkindaKisaVe,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Roboto',
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: _Palette.blue,
@@ -737,7 +737,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
               Text(
                 l10n.arapcaSorunuYaz,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'Roboto',
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: p.text,
@@ -747,7 +747,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
               Text(
                 l10n.kisaVeNetCevapVerir,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'Roboto',
                   fontSize: 12.5,
                   fontWeight: FontWeight.w500,
                   color: p.sub,
@@ -766,7 +766,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'Roboto',
           fontSize: 12,
           fontWeight: FontWeight.w700,
           color: p.sub,
@@ -798,7 +798,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
                     textDirection: lineDirectionOf(question),
                     textAlign: uiStartAlign(context),
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'Roboto',
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                       color: p.text,
@@ -842,7 +842,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
             label: Text(
               q,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 color: _Palette.blue,
@@ -890,7 +890,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => _submit(),
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'Roboto',
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: p.text,
@@ -898,7 +898,7 @@ class _AiChatSheetState extends State<AiChatSheet> {
               decoration: InputDecoration(
                 hintText: l10n.aiAsistanASor,
                 hintStyle: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'Roboto',
                   fontSize: 13.5,
                   fontWeight: FontWeight.w500,
                   color: p.sub,

@@ -2034,7 +2034,7 @@ class _HomeScreenState extends State<HomeScreen>
                                                         style: TextStyle(
                                                           fontSize: 12,
                                                           fontFamily:
-                                                              'Inter',
+                                                              'Roboto',
                                                           fontWeight:
                                                               _isEmsileMode
                                                               ? FontWeight
@@ -2083,7 +2083,7 @@ class _HomeScreenState extends State<HomeScreen>
                                                         style: TextStyle(
                                                           fontSize: 12,
                                                           fontFamily:
-                                                              'Inter',
+                                                              'Roboto',
                                                           fontWeight:
                                                               (!_isQuranMode &&
                                                                   !_isEmsileMode)
@@ -2135,7 +2135,7 @@ class _HomeScreenState extends State<HomeScreen>
                                                         style: TextStyle(
                                                           fontSize: 12,
                                                           fontFamily:
-                                                              'Inter',
+                                                              'Roboto',
                                                           fontWeight:
                                                               (_isQuranMode &&
                                                                   !_isEmsileMode)

@@ -289,7 +289,7 @@ class _StickerIntroBarState extends State<StickerIntroBar> with SingleTickerProv
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             shape: const StadiumBorder(),
-                            textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600),
+                            textStyle: const TextStyle(fontFamily: 'Roboto', fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],

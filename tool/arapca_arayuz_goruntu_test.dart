@@ -93,7 +93,7 @@ Future<void> _pump(WidgetTester tester, Widget child, {bool dark = false}) async
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     theme: ThemeData(
       brightness: dark ? Brightness.dark : Brightness.light,
-      fontFamily: 'Inter',
+      fontFamily: 'Roboto',
       fontFamilyFallback: const ['ArapcaArayuz'],
     ),
     home: Scaffold(
@@ -112,8 +112,8 @@ Future<void> _pump(WidgetTester tester, Widget child, {bool dark = false}) async
 /// Yazı tipleri, telefon ekranı ve dil.
 Future<void> _prepare(WidgetTester tester) async {
   final material = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
-  for (final family in ['Inter', 'Roboto', 'FlutterTest', 'Ahem']) {
-    await _font(family, [for (final w in ['Regular', 'Medium', 'Bold']) '$material/Roboto-$w.ttf']);
+  for (final family in ['Roboto', 'FlutterTest', 'Ahem']) {
+    await _font(family, [for (final w in ['Regular', 'Medium', 'Bold']) 'assets/fonts/Roboto-$w.ttf']);
   }
   const scheherazade = [
     'assets/fonts/ScheherazadeNew-Regular.ttf',

@@ -317,7 +317,7 @@ class MeaningText extends StatelessWidget {
     // kartlar birbirinden çok uzun olmasın; tamamı açılınca görünür.
     // Arapça arayüzde İngilizce anlam: satırlar kelimenin altında sağa yaslı, yazı soldan sağa.
     return RichText(
-      text: TextSpan(children: spans),
+      text: TextSpan(style: const TextStyle(fontFamily: 'Roboto'), children: spans), // RichText temanın yazı tipini almaz
       textDirection: textDirectionOf(text),
       textAlign: arabicScript ? TextAlign.start : uiStartAlign(context),
       maxLines: expanded ? null : (arabicScript ? 1 : 2),

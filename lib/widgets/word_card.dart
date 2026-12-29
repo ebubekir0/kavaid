@@ -305,7 +305,7 @@ class _WordCardState extends State<WordCard> {
       }
 
       return RichText(
-        text: TextSpan(children: spans),
+        text: TextSpan(style: const TextStyle(fontFamily: 'Roboto'), children: spans), // RichText temanın yazı tipini almaz
         textDirection: TextDirection.ltr, // Türkçe için sol->sağ
         textAlign: TextAlign.left,
         maxLines: _isExpanded ? null : 3,
@@ -325,7 +325,7 @@ class _WordCardState extends State<WordCard> {
     }
 
     return RichText(
-      text: TextSpan(children: spans),
+      text: TextSpan(style: const TextStyle(fontFamily: 'Roboto'), children: spans), // RichText temanın yazı tipini almaz
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.left,
       maxLines: _isExpanded ? null : 3,

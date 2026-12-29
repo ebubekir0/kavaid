@@ -147,7 +147,7 @@ class _StartupScreenState extends State<StartupScreen> {
                       color: isDark
                           ? const Color(0xFFE5E5EA)
                           : const Color(0xFF2C2C2E),
-                      fontFamily: 'Inter',
+                      fontFamily: 'Roboto',
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -157,7 +157,7 @@ class _StartupScreenState extends State<StartupScreen> {
                     style: const TextStyle(
                       fontSize: 16,
                       color: Color(0xFF8E8E93),
-                      fontFamily: 'Inter',
+                      fontFamily: 'Roboto',
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -619,7 +619,7 @@ class _KavaidAppState extends State<KavaidApp> with WidgetsBindingObserver {
 
   ThemeData _buildLightTheme() {
     return ThemeData(
-      fontFamily: 'Inter', // Varsayılan font ailesi
+      fontFamily: 'Roboto', // Varsayılan font ailesi
       colorScheme: ColorScheme.fromSeed(
         seedColor: const Color(0xFF007AFF),
         brightness: Brightness.light,
@@ -676,10 +676,10 @@ class _KavaidAppState extends State<KavaidApp> with WidgetsBindingObserver {
         unselectedItemColor: const Color(0xFF8E8E93),
         backgroundColor: const Color(0xF2FFFFFF), // white @ 0.95
         selectedLabelStyle: const TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'Roboto',
         ), // Font ailesini uygula
         unselectedLabelStyle: const TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'Roboto',
         ), // Font ailesini uygula
       ),
     );
@@ -687,7 +687,7 @@ class _KavaidAppState extends State<KavaidApp> with WidgetsBindingObserver {
 
   ThemeData _buildDarkTheme() {
     return ThemeData(
-      fontFamily: 'Inter', // Varsayılan font ailesi
+      fontFamily: 'Roboto', // Varsayılan font ailesi
       colorScheme: ColorScheme.fromSeed(
         seedColor: const Color(0xFF007AFF),
         brightness: Brightness.dark,
@@ -742,10 +742,10 @@ class _KavaidAppState extends State<KavaidApp> with WidgetsBindingObserver {
           0xFF1C1C1E,
         ), // Karanlık tema için siyah navigation bar
         selectedLabelStyle: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'Roboto',
         ), // Font ailesini uygula
         unselectedLabelStyle: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'Roboto',
         ), // Font ailesini uygula
       ),
     );

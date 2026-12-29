@@ -95,7 +95,7 @@ List<Offset> _path(WidgetTester tester, List<String> letters) {
 
 void main() {
   testWidgets('oyun ekranı görüntüleri', skip: _out == null, (tester) async {
-    await _font('Inter', ['assets/fonts/Inter-Regular.ttf', 'assets/fonts/Inter-VariableFont_opsz,wght.ttf']);
+    await _font('Roboto', ['assets/fonts/Roboto-Regular.ttf', 'assets/fonts/Roboto-Medium.ttf', 'assets/fonts/Roboto-Bold.ttf']);
     await _font('ScheherazadeNew', [
       'assets/fonts/ScheherazadeNew-Regular.ttf',
       'assets/fonts/ScheherazadeNew-Medium.ttf',

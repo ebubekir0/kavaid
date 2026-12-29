@@ -108,6 +108,15 @@ android {
                 "proguard-rules.pro"
             )
             
+            // RevenueCat Amazon paketi "-dontoptimize" kuralı getirip R8 optimizasyonunu bütün
+            // uygulamada kapatıyordu (Play uyarısı, son tarih Şubat 2027). Amazon mağazası
+            // kullanılmıyor; o paketin kuralları alınmaz.
+            optimization {
+                keepRules {
+                    ignoreFrom("com.revenuecat.purchases:purchases-store-amazon")
+                }
+            }
+            
             // Daha iyi performans için optimizasyonlar
             isDebuggable = false
             isJniDebuggable = false

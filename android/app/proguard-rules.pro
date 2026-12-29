@@ -21,9 +21,9 @@
 # Shared Preferences
 -keep class io.flutter.plugins.sharedpreferences.** { *; }
 
-# Firebase
--keep class com.google.firebase.** { *; }
--keep class com.google.android.gms.** { *; }
+# Firebase ve Play Services: "-keep ... ** { *; }" kuralları kaldırıldı. İkisi de gereken kuralları kendi
+# paketinde getiriyor; geniş kurallar kodun ~%30'unu küçültmenin dışında tutuyordu (Play en az %25 küçültme
+# istiyor, son tarih Şubat 2027).
 -dontwarn com.google.firebase.**
 
 
@@ -71,7 +71,6 @@
 -dontwarn com.google.android.play.core.**
 
 # Play Services
--keep class com.google.android.gms.** { *; }
 -dontwarn com.google.android.gms.**
 
 # Güvenlik için hassas bilgileri gizle

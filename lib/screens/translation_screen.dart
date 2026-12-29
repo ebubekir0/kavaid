@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -1057,13 +1058,15 @@ class _LanguagePickerSheet extends StatelessWidget {
                                 : const Color(0xFF5F6368),
                             indicatorColor: accent,
                             labelStyle: TextStyle(
-                              fontFamily: 'Roboto',
+                              fontFamily: AppFonts.family,
+                              fontFamilyFallback: AppFonts.fallback,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0,
                             ),
                             unselectedLabelStyle: TextStyle(
-                              fontFamily: 'Roboto',
+                              fontFamily: AppFonts.family,
+                              fontFamilyFallback: AppFonts.fallback,
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
                               letterSpacing: 0,

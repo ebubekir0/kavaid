@@ -211,7 +211,7 @@ flutter:
   # list giving the asset and other descriptors for the font. For
   # example:
   fonts:
-    # Uygulamanın yazı tipi: her telefonda aynı görünsün diye içinde gelir. Lisans: assets/fonts/LICENSE-Roboto.txt
+    # Uygulamanın yazı tipi: her telefonda aynı görünsün diye içinde gelir. Lisans: assets/fonts/OFL-arayuz.txt
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto-Regular.ttf
@@ -219,7 +219,26 @@ flutter:
           style: italic
         - asset: assets/fonts/Roboto-Medium.ttf
           weight: 500
+        - asset: assets/fonts/Roboto-SemiBold.ttf
+          weight: 600
         - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Roboto-ExtraBold.ttf
+          weight: 800
+    # Roboto'da olmayan harfler: Arapça/Urduca ve Bengalce menü ve anlam yazıları (AppFonts.fallback).
+    - family: NotoNaskhArabicUI
+      fonts:
+        - asset: assets/fonts/NotoNaskhArabicUI-Regular.ttf
+        - asset: assets/fonts/NotoNaskhArabicUI-Bold.ttf
+          weight: 700
+    - family: NotoSansBengaliUI
+      fonts:
+        - asset: assets/fonts/NotoSansBengaliUI-Regular.ttf
+        - asset: assets/fonts/NotoSansBengaliUI-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansBengaliUI-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansBengaliUI-Bold.ttf
           weight: 700
     - family: ScheherazadeNew
       fonts:

@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -111,7 +112,7 @@ class _QuranTextScreenState extends State<QuranTextScreen> {
         child: RichText(
           textDirection: TextDirection.rtl,
           textAlign: TextAlign.justify,
-          text: TextSpan(children: spans),
+          text: TextSpan(style: AppFonts.base, children: spans),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -272,8 +273,8 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
     final fg = scene.dark ? Colors.white : const Color(0xFF2B2118);
     return DefaultTextStyle(
       style: TextStyle(
-        fontFamily: 'Roboto',
-        fontFamilyFallback: const ['ScheherazadeNew'],
+        fontFamily: AppFonts.family,
+        fontFamilyFallback: const ['ScheherazadeNew', ...AppFonts.fallback],
         color: fg,
         decoration: TextDecoration.none,
       ),
@@ -834,8 +835,8 @@ class _LevelDone extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             textStyle: const TextStyle(
-                              fontFamily: 'Roboto',
-                              fontFamilyFallback: ['ScheherazadeNew'],
+                              fontFamily: AppFonts.family,
+                              fontFamilyFallback: ['ScheherazadeNew', ...AppFonts.fallback],
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),

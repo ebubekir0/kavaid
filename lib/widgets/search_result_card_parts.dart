@@ -2,6 +2,7 @@
 // yoktur; yalnızca kelime verisinden çizim yapar, bu yüzden testte tek
 // başına çizilebilir.
 
+import 'package:kavaid/utils/app_fonts.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -317,7 +318,7 @@ class MeaningText extends StatelessWidget {
     // kartlar birbirinden çok uzun olmasın; tamamı açılınca görünür.
     // Arapça arayüzde İngilizce anlam: satırlar kelimenin altında sağa yaslı, yazı soldan sağa.
     return RichText(
-      text: TextSpan(style: const TextStyle(fontFamily: 'Roboto'), children: spans), // RichText temanın yazı tipini almaz
+      text: TextSpan(style: AppFonts.base, children: spans), // RichText temanın yazı tipini almaz
       textDirection: textDirectionOf(text),
       textAlign: arabicScript ? TextAlign.start : uiStartAlign(context),
       maxLines: expanded ? null : (arabicScript ? 1 : 2),

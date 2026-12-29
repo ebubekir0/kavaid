@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:convert';
@@ -37,7 +38,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
   int _selectedIndex = 0; 
   double _fontSize = 19.0; // Default: 19
 
-  final String _selectedFont = 'Scheherazade New';
+  final String _selectedFont = 'ScheherazadeNew';
   bool _showDiacritics = true; 
   bool _autoReadOnTap = true; 
   bool _isAutoPlaying = false; 
@@ -406,8 +407,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
                                     widget.arabicTitle,
                                     textAlign: TextAlign.center,
                                     textDirection: ui.TextDirection.rtl,
-                                    style: GoogleFonts.getFont(
-                                      _selectedFont,
+                                    style: TextStyle(fontFamily: _selectedFont,
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                       color: textColor,
@@ -453,6 +453,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
                                 textAlign: TextAlign.justify, 
                                 textDirection: ui.TextDirection.rtl,
                                 text: TextSpan(
+                                  style: AppFonts.base,
                                   children: _buildTextSpans(textColor, primaryBlue),
                                 ),
                               ),
@@ -594,8 +595,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
       spans.add(
         TextSpan(
           text: word,
-          style: GoogleFonts.getFont(
-              _selectedFont,
+          style: TextStyle(fontFamily: _selectedFont,
               fontSize: _fontSize,
               height: 2.5,
               fontWeight: FontWeight.normal,
@@ -611,8 +611,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
         final textPainter = TextPainter(
           text: TextSpan(
             text: word,
-            style: GoogleFonts.getFont(
-                _selectedFont,
+            style: TextStyle(fontFamily: _selectedFont,
                 fontSize: _fontSize,
                 fontWeight: FontWeight.normal
             )
@@ -697,8 +696,7 @@ class _InteractiveBookScreenState extends State<InteractiveBookScreen> with Widg
       spans.add(
         TextSpan(
            text: " ",
-           style: GoogleFonts.getFont(
-              _selectedFont,
+           style: TextStyle(fontFamily: _selectedFont,
               fontSize: _fontSize * 0.8,
               height: 2.3,
            ),

@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -225,6 +226,8 @@ class _CampaignScreenState extends State<CampaignScreen> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         textStyle: const TextStyle(
+                          fontFamily: AppFonts.family,
+                          fontFamilyFallback: AppFonts.fallback,
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                         ),

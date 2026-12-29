@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 
@@ -1530,7 +1531,7 @@ class _WordListDetailScreenState extends State<WordListDetailScreen> {
       key: const ValueKey('meaning'),
       textAlign: TextAlign.center,
       textDirection: textDirectionOf(anlam),
-      text: TextSpan(style: const TextStyle(fontFamily: 'Roboto'), children: spans), // RichText temanın yazı tipini almaz
+      text: TextSpan(style: AppFonts.base, children: spans), // RichText temanın yazı tipini almaz
     );
   }
 }

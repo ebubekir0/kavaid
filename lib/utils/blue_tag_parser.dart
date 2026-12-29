@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'package:flutter/material.dart';
 
 /// Parses text containing `<blue>...</blue>` tags and returns a list of TextSpans.
@@ -57,7 +58,7 @@ Widget buildBlueTagText(
 }) {
   final spans = parseBlueTagSpans(text, defaultStyle);
   return RichText(
-    text: TextSpan(children: spans),
+    text: TextSpan(style: AppFonts.base, children: spans),
     maxLines: maxLines,
     overflow: overflow ?? TextOverflow.clip,
   );

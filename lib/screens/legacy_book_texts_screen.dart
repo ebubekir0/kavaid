@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle, SystemUiOverlayStyle;
@@ -1212,7 +1213,7 @@ class _LegacyTextWordsScreenState extends State<LegacyTextWordsScreen> {
     return RichText(
       key: const ValueKey('meaning'),
       textAlign: TextAlign.center,
-      text: TextSpan(style: const TextStyle(fontFamily: 'Roboto'), children: spans), // RichText temanın yazı tipini almaz
+      text: TextSpan(style: AppFonts.base, children: spans), // RichText temanın yazı tipini almaz
     );
   }
 }

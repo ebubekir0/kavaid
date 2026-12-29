@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kavaid/models/word_model.dart';
+import 'package:kavaid/utils/app_fonts.dart';
 import 'package:kavaid/widgets/search_result_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -40,6 +41,10 @@ void main() {
             if (!families.contains(m[1]) && !systemAllowed.contains(m[1])) '${file.path}: ${m[1]}',
     ];
     expect(missing, isEmpty);
+  });
+
+  test('Roboto\'da olmayan harflerin yazı tipleri de uygulamanın içindedir', () {
+    expect(families, containsAll([AppFonts.family, ...AppFonts.fallback]));
   });
 
   testWidgets('kelime kartındaki her yazının yazı tipi bellidir', (tester) async {

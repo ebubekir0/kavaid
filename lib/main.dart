@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -619,7 +620,8 @@ class _KavaidAppState extends State<KavaidApp> with WidgetsBindingObserver {
 
   ThemeData _buildLightTheme() {
     return ThemeData(
-      fontFamily: 'Roboto', // Varsayılan font ailesi
+      fontFamily: AppFonts.family,
+      fontFamilyFallback: AppFonts.fallback,
       colorScheme: ColorScheme.fromSeed(
         seedColor: const Color(0xFF007AFF),
         brightness: Brightness.light,
@@ -636,6 +638,8 @@ class _KavaidAppState extends State<KavaidApp> with WidgetsBindingObserver {
         backgroundColor: Color(0xFFF5F7FB), // Daha mavimsi arka plan
         foregroundColor: Color(0xFF2C2C2E),
         titleTextStyle: TextStyle(
+          fontFamily: AppFonts.family,
+          fontFamilyFallback: AppFonts.fallback,
           color: Color(0xFF2C2C2E),
           fontSize: 24,
           fontWeight: FontWeight.w700,
@@ -675,19 +679,16 @@ class _KavaidAppState extends State<KavaidApp> with WidgetsBindingObserver {
         selectedItemColor: const Color(0xFF007AFF),
         unselectedItemColor: const Color(0xFF8E8E93),
         backgroundColor: const Color(0xF2FFFFFF), // white @ 0.95
-        selectedLabelStyle: const TextStyle(
-          fontFamily: 'Roboto',
-        ), // Font ailesini uygula
-        unselectedLabelStyle: const TextStyle(
-          fontFamily: 'Roboto',
-        ), // Font ailesini uygula
+        selectedLabelStyle: AppFonts.base,
+        unselectedLabelStyle: AppFonts.base,
       ),
     );
   }
 
   ThemeData _buildDarkTheme() {
     return ThemeData(
-      fontFamily: 'Roboto', // Varsayılan font ailesi
+      fontFamily: AppFonts.family,
+      fontFamilyFallback: AppFonts.fallback,
       colorScheme: ColorScheme.fromSeed(
         seedColor: const Color(0xFF007AFF),
         brightness: Brightness.dark,
@@ -702,6 +703,8 @@ class _KavaidAppState extends State<KavaidApp> with WidgetsBindingObserver {
         backgroundColor: Color(0xFF1C1C1E),
         foregroundColor: Color(0xFFE5E5EA),
         titleTextStyle: TextStyle(
+          fontFamily: AppFonts.family,
+          fontFamilyFallback: AppFonts.fallback,
           color: Color(0xFFE5E5EA),
           fontSize: 24,
           fontWeight: FontWeight.w700,
@@ -741,12 +744,8 @@ class _KavaidAppState extends State<KavaidApp> with WidgetsBindingObserver {
         backgroundColor: Color(
           0xFF1C1C1E,
         ), // Karanlık tema için siyah navigation bar
-        selectedLabelStyle: TextStyle(
-          fontFamily: 'Roboto',
-        ), // Font ailesini uygula
-        unselectedLabelStyle: TextStyle(
-          fontFamily: 'Roboto',
-        ), // Font ailesini uygula
+        selectedLabelStyle: AppFonts.base,
+        unselectedLabelStyle: AppFonts.base,
       ),
     );
   }
@@ -1490,11 +1489,15 @@ class _MainScreenState extends State<MainScreen> {
                             selectedItemColor: const Color(0xFF007AFF),
                             unselectedItemColor: const Color(0xFF8E8E93),
                             selectedLabelStyle: const TextStyle(
+                              fontFamily: AppFonts.family,
+                              fontFamilyFallback: AppFonts.fallback,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0,
                             ),
                             unselectedLabelStyle: const TextStyle(
+                              fontFamily: AppFonts.family,
+                              fontFamilyFallback: AppFonts.fallback,
                               fontSize: 12,
                               fontWeight: FontWeight.w400,
                               letterSpacing: 0,

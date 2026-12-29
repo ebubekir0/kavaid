@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'dart:async';
 // PERFORMANCE: dart:isolate importı kaldırıldı (kullanılmıyordu)
 import 'package:flutter/material.dart';
@@ -2033,8 +2034,8 @@ class _HomeScreenState extends State<HomeScreen>
                                                             ),
                                                         style: TextStyle(
                                                           fontSize: 12,
-                                                          fontFamily:
-                                                              'Roboto',
+                                                          fontFamily: AppFonts.family,
+                                                          fontFamilyFallback: AppFonts.fallback,
                                                           fontWeight:
                                                               _isEmsileMode
                                                               ? FontWeight
@@ -2082,8 +2083,8 @@ class _HomeScreenState extends State<HomeScreen>
                                                             ),
                                                         style: TextStyle(
                                                           fontSize: 12,
-                                                          fontFamily:
-                                                              'Roboto',
+                                                          fontFamily: AppFonts.family,
+                                                          fontFamilyFallback: AppFonts.fallback,
                                                           fontWeight:
                                                               (!_isQuranMode &&
                                                                   !_isEmsileMode)
@@ -2134,8 +2135,8 @@ class _HomeScreenState extends State<HomeScreen>
                                                             ),
                                                         style: TextStyle(
                                                           fontSize: 12,
-                                                          fontFamily:
-                                                              'Roboto',
+                                                          fontFamily: AppFonts.family,
+                                                          fontFamilyFallback: AppFonts.fallback,
                                                           fontWeight:
                                                               (_isQuranMode &&
                                                                   !_isEmsileMode)

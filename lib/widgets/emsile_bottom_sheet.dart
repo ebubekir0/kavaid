@@ -1,3 +1,4 @@
+import 'package:kavaid/utils/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 import '../models/word_model.dart';
@@ -346,12 +347,14 @@ class _EmsileBottomSheetState extends State<EmsileBottomSheet>
             ? const Color(0xFF8E8E93)
             : const Color(0xFF6D6D70),
         labelStyle: TextStyle(
-          fontFamily: 'Roboto',
+          fontFamily: AppFonts.family,
+          fontFamilyFallback: AppFonts.fallback,
           fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
         unselectedLabelStyle: TextStyle(
-          fontFamily: 'Roboto',
+          fontFamily: AppFonts.family,
+          fontFamilyFallback: AppFonts.fallback,
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),

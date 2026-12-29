@@ -753,7 +753,7 @@ class _LearningScreenState extends State<LearningScreen> {
                     Center(
                       child: Text(
                         content.localizedTitle.substring(0, 1),
-                        style: GoogleFonts.gemunuLibre(
+                        style: const TextStyle(
                           fontSize: 40,
                           color: Colors.grey,
                           fontWeight: FontWeight.bold,

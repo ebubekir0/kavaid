@@ -2,11 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import '../services/search_ranking.dart' show containsArabic;
 
-final RegExp _latinLetter = RegExp('[A-Za-z]');
+/// Soldan sağa yazılan harfler: Latin ve Bengal.
+final RegExp _ltrLetter = RegExp('[A-Za-zÀ-ÖØ-öø-ÿ\u0980-\u09FF]');
 
 /// Metin Arap harfleriyle mi yazılmış (Urduca anlam gibi)? İçinde Latin harf geçen metin değildir.
 bool isArabicScript(String text) =>
-    containsArabic(text) && !_latinLetter.hasMatch(text);
+    containsArabic(text) && !_ltrLetter.hasMatch(text);
 
 /// Metnin kendi yazı yönü, arayüzün yönünden bağımsız. Sağdan sola arayüzde (Arapça, Urduca)
 /// Latin harfli anlam ve çeviriler bununla çizilir; yoksa cümle sonundaki nokta, soru işareti
@@ -23,7 +24,7 @@ TextDirection? lineDirectionOf(String text) =>
 /// kutu boşken (ya da yalnız rakam varken) arayüzün yönü.
 TextDirection inputDirectionOf(String text, {required bool rtlUi}) {
   if (containsArabic(text)) return TextDirection.rtl;
-  if (_latinLetter.hasMatch(text)) return TextDirection.ltr;
+  if (_ltrLetter.hasMatch(text)) return TextDirection.ltr;
   return rtlUi ? TextDirection.rtl : TextDirection.ltr;
 }
 

@@ -35,10 +35,11 @@ class SearchStore {
         _records = records,
         _maps = maps;
 
-  // Fihrist biçimi değişince (anlam normalleştirmesi gibi) artar; eski fihrist
-  // dosyası yok sayılıp yeniden kurulur.
-  static const _magic = 'kavaid-search-3';
-  static const _idxPrefix = 'search3_';
+  // Fihrist biçimi değişince (anlam normalleştirmesi gibi) ikisi birlikte artar. Dosya adı da
+  // değişmeli: [exists] yalnız ada bakar, eski ad kalırsa arama izolesi sözlük verisi almadan
+  // başlar ve fihristi yeniden kuramaz.
+  static const _magic = 'kavaid-search-4';
+  static const _idxPrefix = 'search4_';
   static const _sep = '\u0001';
 
   // rankEntry'nin ham hâlleri

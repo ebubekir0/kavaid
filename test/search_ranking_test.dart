@@ -65,6 +65,34 @@ void main() {
     });
   });
 
+  test('Türkçe düzeltme işareti harfi silmez: kâr, hâlâ', () {
+    expect(normalizeMeaning('kâr, günahkâr, hâlâ, sükût, millî'), 'kar, gunahkar, hala, sukut, milli');
+  });
+
+  group('Fransızca ve Bengalce', () {
+    test('aksanlı harfler ve œ aksansız yazımla aynı', () {
+      expect(foldLatin('École, GARÇON, Noël'), 'ecole, garcon, noel');
+      expect(foldLatin('cœur'), foldLatin('coeur'));
+      expect(foldLatin('à côté de'), 'a cote de');
+      expect(foldTurkishChar('é'), 'e');
+    });
+
+    test('kısaltılmış ek ayrı kelime olur; Türkçe kesme işareti kelimeyi bölmez', () {
+      expect(foldLatin("s'asseoir"), 's asseoir');
+      expect(foldLatin("l’école, qu'il"), 'l ecole, qu il');
+      expect(foldLatin("Allah'a, Kur'an, i'tikâf"), 'allaha, kuran, itikaf');
+    });
+
+    test('Bengalce harfler kalır, iki yazımı tek biçime iner', () {
+      expect(foldLatin('বই, গ্রন্থ'), 'বই, গ্রন্থ');
+      // ড় tek kodla ve iki kodla
+      expect(foldLatin('ব\u09DCো'), foldLatin('ব\u09A1\u09BCো'));
+      expect(foldLatin('ক\u09C7\u09BE'), foldLatin('ক\u09CB'));
+      expect(foldLatin('লে\u200Dখা'), 'লেখা');
+      expect(SearchQuery.parse('পানি').isEmpty, isFalse);
+    });
+  });
+
   group('Arapça puanlama', () {
     test('harekeli yazım birebir aynıysa en üst puan', () {
       expect(rankArabic('كِتَابٌ', 'كِتَابٌ')!.rank, 0);

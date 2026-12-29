@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kavaid/data/embedded_words.dart';
+import 'package:kavaid/data/lang_packs_meta.dart';
 import 'package:kavaid/services/dictionary_language.dart';
 import 'package:kavaid/services/language_service.dart';
 import 'package:kavaid/widgets/dictionary_language_tile.dart';
@@ -50,6 +51,38 @@ void main() {
     expect(LanguageService().uiLocale.languageCode, 'id');
     expect(DictionaryLanguage.current.value, 'ur');
     expect(await EmbeddedWords.meaningLang(), 'ur');
+  });
+
+  group('Sözlüğü yeni gelen dil: Fransızca ve Bengalce', () {
+    final missing = ['fr', 'bn'].every(langPacks.containsKey) ? false : 'paketler daha üretilmedi';
+
+    for (final ui in ['fr', 'bn']) {
+      test('$ui arayüzde varsayılan İngilizce sözlük bir kez kendi diline geçer', () async {
+        SharedPreferences.setMockInitialValues({EmbeddedWords.meaningLangKey: 'en', 'favori': true});
+        await LanguageService().changeLanguage(ui);
+        await DictionaryLanguage.load();
+        expect(DictionaryLanguage.current.value, ui);
+        expect(await EmbeddedWords.isExplicit(), isFalse);
+        expect((await SharedPreferences.getInstance()).getBool('favori'), isTrue);
+
+        // Sonra İngilizceye dönerse bir daha değiştirilmez
+        await EmbeddedWords.setMeaningLang('en');
+        await DictionaryLanguage.load();
+        expect(DictionaryLanguage.current.value, 'en');
+      }, skip: missing);
+    }
+
+    test('kendi seçtiği sözlük dili ve başka arayüzler değişmez', () async {
+      for (final (ui, saved, explicit) in [('fr', 'en', true), ('fr', 'tr', false), ('de', 'en', false), ('en', 'en', false)]) {
+        SharedPreferences.setMockInitialValues({
+          EmbeddedWords.meaningLangKey: saved,
+          if (explicit) 'meaning_lang_explicit': true,
+        });
+        await LanguageService().changeLanguage(ui);
+        await DictionaryLanguage.load();
+        expect(DictionaryLanguage.current.value, saved, reason: '$ui $saved $explicit');
+      }
+    });
   });
 
   group('Arapça kullanıcı Arapça–İngilizce sözlük kullanır', () {

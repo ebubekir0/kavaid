@@ -1,0 +1,57 @@
+[NAME]
+Arabe facile avec Kavaid
+
+[SUBTITLE]
+Dictionnaire arabe français
+
+[KEYWORDS]
+apprendre,vocabulaire,anglais,traducteur,traduction,conjugaison,littéraire,darija,libanais,coran
+
+[PROMO]
+Nouveau : dictionnaire arabe français. 100 000+ mots vocalisés, conjugaison de 5 500+ verbes, traducteur et 30 histoires. Offre annuelle : 7 jours gratuits.
+
+[DESCRIPTION]
+Kavaid est un dictionnaire arabe qui fonctionne hors ligne, avec une application entièrement en français. Tapez un mot arabe et voyez sur une seule fiche le mot vocalisé, sa racine, sa nature, son pluriel, sa conjugaison et des phrases d'exemple. Les significations et les traductions des exemples sont en français (ou, au choix, en anglais, turc, ourdou, bengali, indonésien ou malais).
+
+DICTIONNAIRE ARABE
+• Plus de 100 000 mots arabes avec toutes les voyelles (harakat), formes verbales comprises
+• Dictionnaire arabe français et français arabe : cherchez dans les deux langues, avec ou sans accents
+• Racine, nature du mot, pluriel et prépositions du verbe
+• Passé, présent, masdar et impératif de chaque verbe
+• Phrases d'exemple traduites en français et prononciation audio
+• La recherche accepte les mots sans voyelles et les différentes hamzas (أ إ ا)
+• Recherche vocale et clavier arabe intégré
+• Dictionnaire arabe hors ligne : aucune connexion nécessaire
+
+CONJUGAISON ARABE
+• Plus de 5 500 verbes arabes en 24 formes : passé, présent, impératif, négation, participes actif et passif, masdar et autres
+• Passé et présent à toutes les personnes : singulier, duel et pluriel
+• Ouvrez le tableau complet depuis la fiche de n'importe quel verbe
+
+APPRENDRE L'ARABE AVEC DES HISTOIRES
+• 30 histoires illustrées en arabe, du niveau débutant (A1) au niveau avancé (C1)
+• Touchez un mot pour voir son sens et l'écouter
+• Enregistrez votre vocabulaire arabe dans vos listes et révisez avec des cartes mémoire
+
+TRADUCTEUR ARABE FRANÇAIS ET DIALECTES
+• Traduction arabe français et français arabe, en arabe littéraire (fusha) ou dans 17 dialectes : marocain (darija), algérien, tunisien, égyptien, syrien, libanais, saoudien et autres
+• Prononciation en lettres latines et audio
+• Connexion requise ; essais gratuits inclus
+
+ASSISTANT IA
+• Demandez en français le sens d'un mot, son emploi, des phrases d'exemple ou la différence avec un mot proche
+• Connexion requise ; quota gratuit chaque jour, illimité avec Premium
+• L'IA peut se tromper : vérifiez les points importants
+
+PREMIUM
+• Le dictionnaire arabe est gratuit
+• Conjugaison, histoires, assistant IA et traduction peuvent être essayés gratuitement ; Premium les rend illimités
+• Abonnement mensuel ou annuel à renouvellement automatique. Les nouveaux abonnés peuvent essayer l'offre annuelle gratuitement pendant 7 jours. Le paiement est débité sur votre compte Apple ID à la confirmation de l'achat. L'abonnement se renouvelle automatiquement sauf s'il est résilié au moins 24 heures avant la fin de la période en cours ; le renouvellement est débité dans les 24 heures précédant la fin de la période. Gérez ou résiliez votre abonnement dans Réglages > Apple ID > Abonnements.
+
+POUR QUI ?
+Débutants, élèves et étudiants en arabe, personnes qui apprennent l'arabe littéraire ou l'arabe du Coran, enseignants, traducteurs et tous ceux qui lisent des textes arabes.
+
+Envoyez vos suggestions et signalements depuis Profil > Contact.
+
+Conditions d'utilisation (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Politique de confidentialité: https://onbir-apps.web.app/privacy.html

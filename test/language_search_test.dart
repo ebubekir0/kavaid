@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kavaid/data/embedded_words.dart';
+import 'package:kavaid/data/lang_packs_meta.dart';
 import 'package:kavaid/services/database_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,8 +15,11 @@ void main() {
       expect(EmbeddedWords.defaultFor(lang), lang);
     }
     // Arapça arayüz ve kendi sözlüğü olmayan arayüz dilleri İngilizce sözlükle açılır
-    for (final lang in ['ar', 'de', 'fr', 'ru', 'az', 'uz', 'bn']) {
+    for (final lang in ['ar', 'de', 'ru', 'az', 'uz']) {
       expect(EmbeddedWords.defaultFor(lang), 'en');
+    }
+    for (final lang in ['fr', 'bn']) {
+      expect(EmbeddedWords.defaultFor(lang), langPacks.containsKey(lang) ? lang : 'en');
     }
   });
 
@@ -32,6 +36,11 @@ void main() {
     'ms': {'buku': 'كِتَابٌ', 'air': 'مَاءٍ', 'menulis': 'كَتَبَ'},
     // Urduca klavye ک/ی yazar; Arapça başlıkta da aranır
     'ur': {'کتاب': 'كِتَابٌ', 'پانی': 'مَاءٍ', 'لکھنا': 'كَتَبَ'},
+    // Fransızca aksansız ve büyük harfle de yazılır
+    'fr': {
+      'livre': 'كِتَابٌ', 'eau': 'مَاءٍ', 'écrire': 'كَتَبَ', 'ecrire': 'كَتَبَ', 'École': 'مَدْرَسَةٌ',
+    },
+    'bn': {'বই': 'كِتَابٌ', 'পানি': 'مَاءٍ', 'লেখা': 'كَتَبَ'},
   };
 
   for (final MapEntry(key: lang, value: queries) in cases.entries) {
@@ -52,6 +61,6 @@ void main() {
       }
       // ignore: avoid_print
       print('$lang: ${times.join(', ')}');
-    });
+    }, skip: lang == 'tr' || langPacks.containsKey(lang) ? false : '$lang paketi daha üretilmedi');
   }
 }

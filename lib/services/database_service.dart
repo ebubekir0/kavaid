@@ -515,7 +515,7 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
   }
 
   /// Metindeki bir kelime [token] ile mi başlıyor? ([foldLatin] çıktısında
-  /// kelime harfleri a-z ve 0-9.)
+  /// kelime harfleri a-z, 0-9 ve Bengal harfleri.)
   static bool _hasWordStartingWith(String text, String token) {
     var from = 0;
     while (true) {
@@ -527,7 +527,7 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
   }
 
   static bool _isWordUnit(int c) =>
-      (c >= 0x61 && c <= 0x7A) || (c >= 0x30 && c <= 0x39);
+      (c >= 0x61 && c <= 0x7A) || (c >= 0x30 && c <= 0x39) || (c >= 0x980 && c <= 0x9FF);
 
   // Kullanıcının AI ile bulduğu kelimeler (pending_ai_words). Küçük bir tablo;
   // her tuş vuruşunda SQLite'a gitmemek için bellekte tutulur.

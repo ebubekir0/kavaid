@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kavaid/data/embedded_words.dart';
+import 'package:kavaid/data/lang_packs_meta.dart';
 import 'package:kavaid/services/emsile_meanings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +17,8 @@ void main() {
     ('id', 'menulis'),
     ('ms', 'menulis'),
     ('ur', 'لکھنا'),
+    ('fr', 'écri'),
+    ('bn', 'লেখা'),
   ]) {
     test('$lang: anlamlar o dilde, anlamla arama fiili bulur', () async {
       SharedPreferences.setMockInitialValues({'flutter.meaning_lang': lang});
@@ -32,7 +35,7 @@ void main() {
       expect(ameneMeanings.join(' '), isNot(contains('iman etti')));
 
       expect(meanings.search(write).take(10), contains(ketebe));
-    });
+    }, skip: langPacks.containsKey(lang) ? false : '$lang paketi daha üretilmedi');
   }
 
   test('Türkçe paket kullanmaz', () async {

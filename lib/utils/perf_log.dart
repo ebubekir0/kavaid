@@ -50,6 +50,8 @@ class PerfLog {
     'id': ['buku', 'air', 'menulis', 'indah', 'كتاب'],
     'ms': ['buku', 'air', 'menulis', 'cantik', 'كتاب'],
     'ur': ['کتاب', 'پانی', 'لکھنا', 'خوبصورت', 'كتب'],
+    'fr': ['livre', 'eau', 'écrire', 'beau', 'كتاب'],
+    'bn': ['বই', 'পানি', 'লেখা', 'সুন্দর', 'كتاب'],
   };
 
   // Release'de debugPrint susturulduğu için doğrudan print

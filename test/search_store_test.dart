@@ -39,6 +39,14 @@ void main() {
     opened.close();
   });
 
+  test('eski biçimdeki fihrist dosyası hazır sayılmaz (güncellemede arama yeniden kurulur)', () {
+    final dir = Directory.systemTemp.createTempSync('kavaid_store');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    File('${dir.path}/search3_v1.idx').writeAsStringSync('kavaid-search-3\t0');
+    File('${dir.path}/dict_v1.jsonl').writeAsStringSync('');
+    expect(SearchStore.exists(dir.path, 'v1'), isFalse);
+  });
+
   test('başka sürümün dosyaları silinir', () async {
     final words = (await EmbeddedWords.load()).take(50).toList();
     final dir = Directory.systemTemp.createTempSync('kavaid_store');

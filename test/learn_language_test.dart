@@ -31,6 +31,16 @@ void main() {
     expect(LearnLanguage.isEnabled, isFalse);
   });
 
+  test('anlamları daha üretilmemiş sözlük dilinde sekme İngilizce anlamlarla açık kalır', () async {
+    final english = LearnLanguage.meta!['available']['en'] as List;
+    for (final l in ['fr', 'bn']) {
+      DictionaryLanguage.current.value = l;
+      expect(LearnLanguage.isEnabled, isTrue, reason: l);
+      expect(LearnLanguage.isBookAvailable(english.first as String), isTrue, reason: l);
+      expect(LearnLanguage.isBookAvailable('olmayan_kitap'), isFalse, reason: l);
+    }
+  });
+
   test('Türkçede her kitap açık ve metinler aynen', () {
     DictionaryLanguage.current.value = 'tr';
     expect(LearnLanguage.isBookAvailable('hz_yusuf'), isTrue);

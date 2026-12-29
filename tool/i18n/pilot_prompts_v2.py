@@ -32,6 +32,29 @@ Return {{"items": [...]}} with exactly one item per entry, with the same "id", i
 
 Return only JSON that matches the schema."""
 
+# Dile özgü ek kurallar (istemin sonuna eklenir). İlk dört dilin istemi bunlarsız üretildi, değişmedi.
+LANG_NOTES = {
+    'fr': """French rules
+- Dictionary-form verbs (third person masculine singular past, كَتَبَ) are plain infinitives without "de/à" ("écrire", "se lever"), never "il a écrit". Present, imperative and other conjugated headwords keep their form ("il écrit", "écris", "elle a écrit"), never an infinitive.
+- Noun senses have no article ("livre", not "le livre"); adjectives in the masculine singular unless the headword is feminine or plural.
+- Correct accents and apostrophes, lower case except proper names. Never leave an English word ("inlet" → "crique").
+- The hints are English and an English word can have several meanings. Take the meaning from the Arabic headword and its examples, not from the English word alone: "pull" for جَذْبَة is "traction", not "tir"; "fetch" is "aller chercher". If a hint has no natural French equivalent for this Arabic word, leave it out.
+- Religious terms as French-speaking Muslims write them: "prière", "ablutions", "jeûne", "aumône légale (zakat)", "mécréant", "sourate"; keep "Allah".""",
+    'bn': """Bengali rules
+- Write everything in Bengali script. Never use Latin, Arabic or Devanagari letters; transliterate proper names into Bengali script.
+- Choose the verb form from the Arabic headword, the same for all its senses:
+  · dictionary form (third person masculine singular past, active: كَتَبَ، قَالَ، قَامَ) → Bengali verbal noun: "লেখা", "বলা", "দাঁড়ানো", "সাহায্য করা". Never "সে লিখেছিল", never "সে বলল", never "লিখতে". "preps" use this form too ("… থেকে মুখ ফিরিয়ে নেওয়া").
+  · present (يَكْتُبُ) → finite present with the pronoun: "সে লেখে", "তারা সাহায্য করে". Never a verbal noun ("লেখা").
+  · imperative (اُكْتُبْ) → Bengali imperative: "লেখো", "সতর্ক করো". Never a verbal noun.
+  · passive → finite passive: past "লেখা হয়েছিল", present "লেখা হয়". Other persons of the past → "সে (স্ত্রী) লিখেছিল", "তারা লিখেছিল", "আমি লিখেছিলাম".
+- Keep everything attached to the word: وَـ "এবং …", فَـ "অতঃপর …", an object pronoun ("সে তাদের উৎসাহিত করে").
+- Bengali pronouns have no gender: mark it in parentheses only when needed, with (স্ত্রী), (পুং), (বহুবচন), (দ্বিবচন).
+- The hints are English and an English word can have several meanings. Take the meaning from the Arabic headword and its examples, not from the English word alone: "ranks" for صُفُوف is "কাতার", not "পদমর্যাদা"; "reflect upon" is "গভীরভাবে চিন্তা করা", not "প্রতিফলন করা"; "raiders" is "হামলাকারী", not "অভিযাত্রী"; "appreciation" for ثَنَاء is "প্রশংসা". Prefer 2–4 sure, natural senses. If you are not certain of a Bengali word, leave that sense out.
+- Translate the meaning; never spell an English word in Bengali letters unless it is the everyday Bengali word (স্কুল, ব্যাংক are fine; "চপার" for a wood cutter is wrong).
+- Use the standard চলিত (colloquial standard) language of Bangladesh, not সাধু. Use natural everyday words; a loanword from Arabic is right only when it is the usual Bengali word (কিতাব, দোয়া, নামাজ, রোজা, ওজু, আয়াত, সূরা).
+- Write "আল্লাহ" for Allah, "নামাজ" for prayer (ṣalāh), "রোজা" for fasting. End sentences with "।".""",
+}
+
 SYSTEM_ARABIC_V2 = """You are a senior Arab lexicographer writing a concise modern Arabic–Arabic learner's dictionary (معجم عربي–عربي ميسّر) for the app "Kavaid". Write everything in clear Modern Standard Arabic. Vowel the words a learner could misread.
 
 You receive a JSON array of Arabic headwords. Each entry has an "id", the vowelled headword (it may be an inflected form: a plural, a case-marked noun, a conjugated verb, a word with an attached pronoun or preposition, or a multi-word phrase), its root, part of speech, plural, verb forms, the prepositions the editors listed, the Arabic example sentences and English hint meanings (use them only to see which senses are meant).
@@ -109,6 +132,9 @@ def build_batch_request(entries, lang, thinking_level, data_check=False):
         schema = SCHEMA_ARABIC_V2
     else:
         system = SYSTEM_TRANSLATION_V2.format(lang=LANG_NAMES[lang], hint_lang=hint_lang, pos_note=POS_NOTE)
+        if lang in LANG_NOTES:
+            system = system.replace('\n\nReturn only JSON that matches the schema.',
+                                    '\n\n' + LANG_NOTES[lang] + '\n\nReturn only JSON that matches the schema.')
         schema = SCHEMA_TRANSLATION_V2
     if data_check:
         system, schema = with_data_check(system, schema)

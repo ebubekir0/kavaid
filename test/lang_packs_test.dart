@@ -20,7 +20,7 @@ void main() {
     expect(w['anlam'] as String, contains('kitap'));
   });
 
-  for (final (lang, expected) in [('en', 'book'), ('id', 'buku'), ('ms', 'buku'), ('ur', 'کتاب')]) {
+  for (final (lang, expected) in [('en', 'book'), ('id', 'buku'), ('ms', 'buku'), ('ur', 'کتاب'), ('fr', 'livre'), ('bn', 'বই')]) {
     test('$lang: anlam ve örnek çevirileri o dilde', () async {
       final w = await kitapIn(lang);
       expect((w['anlam'] as String).toLowerCase(), contains(expected));
@@ -28,11 +28,14 @@ void main() {
       expect(examples, isNotEmpty);
       expect(examples.first['turkceCeviri'], isNot(contains('kitap')));
       expect(examples.first['arapcaCumle'], isNotEmpty);
-    });
+    }, skip: langPacks.containsKey(lang) ? false : '$lang paketi daha üretilmedi');
   }
 
   test('Arapça–Arapça sözlük yok: dil listesinde, pakette ve oyunda Arapça bulunmaz', () {
-    expect(EmbeddedWords.availableLangs, ['tr', 'en', 'id', 'ms', 'ur']);
+    expect(
+      EmbeddedWords.availableLangs,
+      ['tr', 'en', 'id', 'ms', 'ur', for (final l in ['fr', 'bn']) if (langPacks.containsKey(l)) l],
+    );
     expect(langPacks.keys, isNot(contains('ar')));
     expect(File('assets/data/lang/ar.json.xz').existsSync(), isFalse);
     expect(File('assets/data/oyun/ar.json').existsSync(), isFalse);

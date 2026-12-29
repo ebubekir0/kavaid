@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../data/embedded_words.dart';
 import 'app_startup_service.dart';
 import 'database_service.dart';
+import 'language_service.dart';
 
 /// Sözlük (anlam) dilini değiştirir: tercihi kaydeder, arama fihristini bırakır ve açılış
 /// akışını yeniden çalıştırır. Açılış akışı veri sürümünün değiştiğini görüp yerel sözlüğü
@@ -19,6 +20,7 @@ class DictionaryLanguage {
   /// (arayüz diline göre) dil o an kaydedilir: sonra arayüz dili değişse de sözlük dili
   /// kendiliğinden değişmez.
   static Future<void> load() async {
+    await EmbeddedWords.adoptNewLang(LanguageService().uiLocale.languageCode);
     final lang = await EmbeddedWords.meaningLang();
     if (!await EmbeddedWords.hasSavedLang()) {
       await EmbeddedWords.setMeaningLang(lang, explicit: false);

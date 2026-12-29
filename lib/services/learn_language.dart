@@ -12,7 +12,7 @@ class LearnLanguage {
   LearnLanguage._();
 
   /// Anlam dosyası üretilen diller (Türkçe hariç).
-  static const glossLangs = {'en', 'id', 'ms', 'ur'};
+  static const glossLangs = {'en', 'id', 'ms', 'ur', 'fr', 'bn'};
 
   static const _metaPath = 'assets/books/books_meta.json';
   static Map<String, dynamic>? _meta;
@@ -26,11 +26,16 @@ class LearnLanguage {
   /// Öğren sekmesi bu anlam dilinde açık mı? Türkçe dışında en az bir kitabın anlamları
   /// denetimden geçmiş olmalı (books_meta.json available; check_book_glosses.py yazar).
   /// Meta açılışta main.dart'ta yüklenir.
-  static bool get isEnabled {
-    if (isTurkish) return true;
-    if (!glossLangs.contains(lang)) return false;
-    final available = (_meta?['available'] as Map?)?[lang];
-    return available is List && available.isNotEmpty;
+  static bool get isEnabled => isTurkish || _available.isNotEmpty;
+
+  /// Bu dilde açılabilecek kitaplar. Dilin kendi anlamları daha üretilmediyse İngilizce
+  /// anlamlı kitaplar (metinler ve [loadGlosses] da İngilizceye düşer): sözlüğü yeni gelen
+  /// dilde Öğren sekmesi kapanmaz.
+  static List get _available {
+    if (!glossLangs.contains(lang)) return const [];
+    final all = _meta?['available'] as Map?;
+    final own = all?[lang];
+    return own is List && own.isNotEmpty ? own : all?['en'] as List? ?? const [];
   }
 
   static bool get isRtl => lang == 'ur';
@@ -51,11 +56,7 @@ class LearnLanguage {
   static Map<String, dynamic>? get meta => _meta;
 
   /// Kitap bu dilde gösterilebilir mi? Türkçede hep evet; diğerlerinde denetimden geçmiş olmalı.
-  static bool isBookAvailable(String bookId) {
-    if (isTurkish) return true;
-    final available = (_meta?['available'] as Map?)?[lang];
-    return available is List && available.contains(bookId);
-  }
+  static bool isBookAvailable(String bookId) => isTurkish || _available.contains(bookId);
 
   static String _pick(Map? texts, String fallback) {
     if (texts == null) return fallback;

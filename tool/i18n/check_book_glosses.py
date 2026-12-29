@@ -23,6 +23,8 @@ from build_book_glosses import BOOKS, LANGS, META, OUT, book_ids, load_book, sou
 ARABIC = re.compile(r'[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]')
 LATIN = re.compile(r'[A-Za-z]')
 TR_CHARS = re.compile(r'[çğışöüÇĞİŞÖÜ]')
+TR_ONLY_CHARS = re.compile(r'[ğışĞİŞ]')  # ç, ö, ü Fransızcada da var
+BENGALI = re.compile(r'[\u0980-\u09ff]')
 TR_WORDS = {'ve', 'bir', 'için', 'idi', 'onun', 'çok', 'ile', 'gibi', 'değil', 'olarak', 'kadar'}
 REVIEW_BOOKS = ('hz_yusuf', 'kucuk_prens')
 
@@ -55,6 +57,9 @@ def check(book_id, lang):
         if lang == 'ur':
             if LATIN.search(g) or not ARABIC.search(g):
                 script_bad += 1
+        elif lang == 'bn':
+            if LATIN.search(g) or ARABIC.search(g) or not BENGALI.search(g):
+                script_bad += 1
         else:
             if ARABIC.search(g):
                 script_bad += 1
@@ -64,13 +69,13 @@ def check(book_id, lang):
             if name[:1].isupper() and name in it.get('turkce', ''):
                 continue
             # "kadar" Endonezce/Malaycada da kelime
-            if TR_CHARS.search(g) or toks & (TR_WORDS - {'kadar'}):
+            if (TR_ONLY_CHARS if lang == 'fr' else TR_CHARS).search(g) or toks & (TR_WORDS - {'kadar'}):
                 tr_leak += 1
     if words:
         if lang == 'ur' and script_bad / words > 0.10:
             errors.append(f'Urduca yazı oranı düşük: {script_bad}/{words} anlam Arap harfli değil')
         elif lang != 'ur' and script_bad:
-            errors.append(f'{script_bad} anlamda Arap harfi var')
+            errors.append(f'{script_bad} anlam o dilin harfleriyle değil')
         if tr_leak:
             errors.append(f'{tr_leak} anlamda Türkçe sızıntısı')
     return errors, warns, gl

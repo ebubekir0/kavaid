@@ -87,6 +87,25 @@ class EmbeddedWords {
     return saved != null && availableLangs.contains(saved) ? saved : null;
   }
 
+  static const String _adoptedKey = 'meaning_lang_adopted_v1';
+
+  /// 7.4.0'dan sonra sözlüğü gelen diller. Önceden bu arayüzlerin sözlüğü İngilizceydi.
+  static const Set<String> _newLangs = {'fr', 'bn'};
+
+  /// Sözlüğü yeni gelen dille kullananları bir kez kendi sözlüklerine geçirir: arayüzü Fransızca
+  /// ya da Bengalce olup varsayılan İngilizce sözlükte kalmış kullanıcı. Sözlük dilini kendisi
+  /// seçmişse dokunulmaz.
+  static Future<void> adoptNewLang(String uiLang) async {
+    // Paket yoksa geçiş harcanmış sayılmaz; sözlük geldiği sürümde yapılır.
+    if (!_newLangs.every(langPacks.containsKey)) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_adoptedKey) ?? false) return;
+    await prefs.setBool(_adoptedKey, true);
+    if (!_newLangs.contains(uiLang)) return;
+    if (prefs.getString(meaningLangKey) != 'en' || await isExplicit()) return;
+    await setMeaningLang(uiLang, explicit: false);
+  }
+
   /// Kullanıcı sözlük dilini kendisi seçtiyse true. Yalnız tanıtım ekranında önemlidir:
   /// orada seçmediyse sözlük dili, seçilen arayüz dilini izler.
   static Future<bool> isExplicit() async =>

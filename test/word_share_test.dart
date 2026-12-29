@@ -96,7 +96,7 @@ void main() {
       expect(EmbeddedWords.defaultFor('en', deviceCountry: 'US'), 'en');
       expect(EmbeddedWords.defaultFor('tr', deviceCountry: 'PK'), 'tr');
       expect(EmbeddedWords.defaultFor('id', deviceCountry: 'PK'), 'id');
-      expect(EmbeddedWords.defaultFor('fr', deviceCountry: 'PK'), 'en');
+      expect(EmbeddedWords.defaultFor('de', deviceCountry: 'PK'), 'en');
     });
   });
 

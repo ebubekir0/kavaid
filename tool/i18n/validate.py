@@ -30,12 +30,42 @@ TURKISH_WORDS = re.compile(r'\b(ve|bir|etmek|olmak|için|namaz|vacip|abdest|oru�
 ENGLISH_SENSE = re.compile(r"^(to |she |he |they |we |I |you |it |and he |and she |was |is |were |are being |is being )", re.I)
 HARAKAT = re.compile(r'[ً-ْٰـ]')
 ARABIC_SCRIPT = {'ar', 'ur', 'fa'}
+BENGALI = re.compile('[\u0980-\u09ff]')
+NOT_BENGALI = re.compile('[A-Za-z\u0900-\u0963\u0966-\u097f]')  # । ve ॥ (U+0964–0965) Bengalcede de kullanılır
+# Hiçbir sözlük dilinde kullanılmayan yazılar: cevaba tek tük karışabiliyor (কিલ્লা, 対処).
+STRAY_SCRIPT = re.compile('[\u0370-\u03ff\u0400-\u04ff\u0900-\u0963\u0966-\u097f\u0a00-\u0dff\u0e00-\u0eff\u3040-\u9fff\uac00-\ud7af]')
+# Cevabın sonuna yapışan JSON artığı: "...থাকো।]}]}```"
+JSON_TAIL = re.compile(r'\s*\]\s*\}[\s\]}`■]*$')
 # Pilot ölçümü: gemini-3.1-flash-lite batch fiyatı (1 M token başına USD).
 BATCH_PRICE = {'gemini-3.1-flash-lite': (0.125, 0.75), 'gemini-3.8-flash': (0.375, 1.875)}
 
 
 def norm_harf(h):
     return HARAKAT.sub('', h).replace('ـ', '').strip()
+
+
+def norm_word(w):
+    return HARAKAT.sub('', w or '').strip()
+
+
+def wrong_verb_form(lang, item, rec):
+    """Çekimli fiil mastarla, sözlük biçimindeki fiil çekimli anlamla mı verilmiş? (fr, bn)"""
+    if lang not in ('fr', 'bn'):
+        return False
+    kind = (rec.get('dilbilgiselOzellikler') or {}).get('tur') or ''
+    first = next((s.strip() for s in item['senses'] if s.strip()), '')
+    if kind == 'Mazî Fiil':
+        base = norm_word((rec.get('fiilCekimler') or {}).get('maziForm'))
+        head = norm_word(rec.get('harekeliKelime')).split(' ')[0]  # "أَتَاحَ لِ" gibi harf-i cerli başlık
+        # Sondaki تْ/تُ/تَ harekesiz aynı yazılmaz; harekesiz eşitlik üçüncü tekil eril demektir.
+        return bool(base) and base == head and bool(
+            re.match(r"(il |elle |ils |elles )", first) if lang == 'fr' else re.match('(সে|তিনি) ', first))
+    if kind in ('Muzari Fiil', 'Muzari Meçhul Fiil', 'Emir Fiil'):
+        if lang == 'bn':
+            return first.endswith('া') and not first.endswith(' না')
+        ends = 'er|ir|oir' if kind == 'Emir Fiil' else 'er|ir|oir|re'
+        return bool(re.match(rf"(?:se |s['’])?[a-zà-ÿœ]+(?:{ends})(?: |$)", first)) and not re.match(r'(hier|fier)', first)
+    return False
 
 
 def problems(lang, item, rec):
@@ -55,6 +85,13 @@ def problems(lang, item, rec):
             found.append('Arap harfi / çevrilmemiş')
         if TURKISH_CHARS.search(text) or TURKISH_WORDS.search(text):
             found.append('Türkçe sızıntı')
+    if STRAY_SCRIPT.search(text):
+        found.append('yabancı yazı')
+    if lang == 'bn':
+        if NOT_BENGALI.search(text):
+            found.append('Bengal harfi dışı metin')
+        elif not all(BENGALI.search(s) for s in senses + examples if s.strip()):
+            found.append('Bengal harfi dışı metin')
     if lang not in ('en',) and lang not in ARABIC_SCRIPT:
         if sum(1 for s in senses if ENGLISH_SENSE.match(s.strip())) >= max(1, len(senses) // 2):
             found.append('anlamlar İngilizce kalmış')
@@ -67,6 +104,8 @@ def tidy(item, rec):
     """Kabul edilen kayıtta otomatik biçim düzeltmeleri."""
     senses, seen = [], set()
     for s in item['senses']:
+        # Uygulama anlamları virgülden ayırır; parantezin içinde virgül kalmaz: "তোমরা (স্ত্রী বহুবচন) খেলেছ"
+        s = re.sub(r'\([^()]*\)', lambda m: re.sub(r'\s*[,،;]\s*', ' ', m[0]), JSON_TAIL.sub('', s))
         for part in re.split(r'\s*[,،;]\s*', s):
             part = part.strip()
             if part and part.lower() not in seen:
@@ -76,11 +115,11 @@ def tidy(item, rec):
     preps = []
     for p in item['preps']:
         h = p.get('h', '').strip()
-        meanings = [m.replace('...', '…').strip() for m in p.get('m', []) if m.strip()]
+        meanings = [JSON_TAIL.sub('', m).replace('...', '…').strip() for m in p.get('m', []) if m.strip()]
         if not h or not meanings:
             continue
         preps.append({'h': h, 'm': meanings, 'added': bool(p.get('added')) or norm_harf(h) not in editor})
-    out = {'senses': senses[:12], 'preps': preps, 'examples': [e.strip() for e in item['examples']]}
+    out = {'senses': senses[:12], 'preps': preps, 'examples': [JSON_TAIL.sub('', e).strip() for e in item['examples']]}
     if 'data_issue' in item:
         out['data_issue'] = bool(item['data_issue'])
     return out
@@ -121,16 +160,28 @@ def main():
                 parts = ((resp.get('candidates') or [{}])[0].get('content') or {}).get('parts') or []
                 text = ''.join(p.get('text', '') for p in parts if not p.get('thought'))
                 try:
-                    items = {it.get('id'): it for it in json.loads(text).get('items', [])}
+                    listed = json.loads(text).get('items', [])
                 except (json.JSONDecodeError, AttributeError):
-                    items = {}
+                    listed = []
+                # Aynı id iki kez dönmüşse biri başka kelimenin anlamıdır; hangisi olduğu bilinmez.
+                times = collections.Counter(it.get('id') for it in listed)
+                items = {it.get('id'): it for it in listed}
+                # Bütün id'ler tek tek var ama sıraları değişmişse anlamlar kaymış olabilir.
+                shuffled = len(listed) == len(wids) and set(times) == set(wids) and [it.get('id') for it in listed] != wids
                 for w in wids:
                     item = items.get(w)
+                    if item is not None and (times[w] > 1 or shuffled):
+                        requeue[w] = ['id karışmış']
+                        reasons['id karışmış'] += 1
+                        continue
                     if item is None:
                         requeue[w] = ['yanıtta yok']
                         reasons['yanıtta yok'] += 1
                         continue
                     found = problems(args.lang, item, recs[w])
+                    # Tek kelimelik ikinci turda biçim sorunu artık reddettirmez: anlam doğru, biçim farklı.
+                    if not found and manifest.get('pack') != 1 and wrong_verb_form(args.lang, item, recs[w]):
+                        found = ['fiil biçimi']
                     if found:
                         requeue[w] = found
                         reasons.update(found)

@@ -154,7 +154,7 @@ void main() {
     final questions = source();
     await language.changeLanguage('tr');
     final turkish = await questions.current();
-    for (final code in ['de', 'fr', 'ru', 'uz', 'az', 'bn']) {
+    for (final code in ['de', 'ru', 'uz', 'az']) {
       await language.changeLanguage(code);
       expect(questions.ready, isEmpty);
       expect(await questions.current(), isNot(same(turkish)));

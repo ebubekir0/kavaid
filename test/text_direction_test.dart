@@ -22,6 +22,8 @@ void main() {
     for (final rtlUi in [true, false]) {
       expect(inputDirectionOf('كتاب', rtlUi: rtlUi), TextDirection.rtl);
       expect(inputDirectionOf('book', rtlUi: rtlUi), TextDirection.ltr);
+      expect(inputDirectionOf('পানি', rtlUi: rtlUi), TextDirection.ltr);
+      expect(inputDirectionOf('à', rtlUi: rtlUi), TextDirection.ltr);
     }
     expect(inputDirectionOf('', rtlUi: true), TextDirection.rtl);
     expect(inputDirectionOf('', rtlUi: false), TextDirection.ltr);

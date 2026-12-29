@@ -2,6 +2,7 @@
 //
 //   dart run tool/oyun/build_levels.dart          -> assets/data/oyun/<dil>.json yazar
 //   dart run tool/oyun/build_levels.dart --dry    -> yalnız özet ve örnek basar
+//   dart run tool/oyun/build_levels.dart --add fr bn -> bölümlere dokunmadan yeni dilin ipuçlarını yazar
 //
 // Her bölüm 5 kelimedir; bir kelime = [harekeli yazılış, ipucu (o dildeki kısa anlam)].
 // Bütün dillerde aynı bölümde aynı kelimeler vardır.
@@ -114,7 +115,45 @@ String? citationKind(Map<String, dynamic> w, String h) {
   return null;
 }
 
+/// Yayındaki bölümleri (en.json) aynen koruyup [added] dillerinin ipuçlarını yazar. Kelimenin
+/// kaydı, İngilizce ipucunu veren kayıttır; bölümler yeniden kurulsaydı oynayanların kaldığı
+/// yerdeki kelimeler değişirdi.
+void addLanguages(List<String> added) {
+  final words = (readXz('assets/data/sozluk.json.xz') as List).cast<Map<String, dynamic>>();
+  final english = readXz('assets/data/lang/en.json.xz') as List;
+  final levels = jsonDecode(File('assets/data/oyun/en.json').readAsStringSync()) as List;
+  final records = <String, int>{};
+  for (var i = 0; i < words.length; i++) {
+    final item = english[i];
+    if (item is! List) continue;
+    final clue = clueOf(item[0] as String, sep: ', ');
+    if (clue != null) records.putIfAbsent('${(words[i]['harekeliKelime'] as String? ?? '').trim()}|$clue', () => i);
+  }
+  for (final lang in added) {
+    final pack = readXz('assets/data/lang/$lang.json.xz') as List;
+    final missing = <String>[];
+    final data = [
+      for (final level in levels)
+        [
+          for (final w in level as List)
+            () {
+              final i = records['${w[0]}|${w[1]}'];
+              final item = i == null ? null : pack[i];
+              final clue = item is List ? clueOf(item[0] as String, sep: ', ') : null;
+              if (clue == null) missing.add('${w[0]} (${w[1]})');
+              return [w[0], clue ?? w[1]];
+            }(),
+        ],
+    ];
+    final file = File('assets/data/oyun/$lang.json')..writeAsStringSync(jsonEncode(data));
+    stdout.writeln('${file.path}: ${(file.lengthSync() / 1024).toStringAsFixed(0)} KB; '
+        'ipucu bulunamayan (İngilizce kaldı): ${missing.length} ${missing.take(10).join(', ')}');
+  }
+}
+
 void main(List<String> args) {
+  final add = args.indexOf('--add');
+  if (add >= 0) return addLanguages(args.sublist(add + 1));
   final dry = args.contains('--dry');
   final words = (readXz('assets/data/sozluk.json.xz') as List).cast<Map<String, dynamic>>();
   final packs = {

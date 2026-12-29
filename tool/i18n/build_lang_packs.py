@@ -31,7 +31,7 @@ from check_app_compat import to_app_anlam  # noqa: E402
 
 OUT_DIR = 'assets/data/lang'
 META = 'lib/data/lang_packs_meta.dart'
-LANGS = ['en', 'id', 'ms', 'ur']
+LANGS = ['en', 'id', 'ms', 'ur', 'fr', 'bn']
 
 
 def translation_item(res):
@@ -42,17 +42,19 @@ def main():
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser()
     ap.add_argument('--langs', nargs='+', choices=LANGS, default=LANGS)
+    ap.add_argument('--content', default='content',
+                    help='çeviri klasörü (git dışında; ayrı çalışma kopyasında ana kopyadaki yolu verin)')
     args = ap.parse_args()
 
     data = load_dictionary()
-    with open('content/master/wid_map.json', encoding='utf-8') as f:
+    with open(f'{args.content}/master/wid_map.json', encoding='utf-8') as f:
         wid_map = json.load(f)
     wids = [wid_map.get(record_key(rec)) for rec in data]
     os.makedirs(OUT_DIR, exist_ok=True)
 
     meta = {}
     for lang in args.langs:
-        with open(f'content/lang/{lang}/dict_final.jsonl', encoding='utf-8') as f:
+        with open(f'{args.content}/lang/{lang}/dict_final.jsonl', encoding='utf-8') as f:
             results = {row['wid']: row['result'] for row in map(json.loads, f)}
         items, filled = [], 0
         for wid in wids:

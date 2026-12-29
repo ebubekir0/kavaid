@@ -43,8 +43,12 @@ class SearchGroupHeader {
 final RegExp _arabicLetterRx = RegExp(r'[؀-ۿ]');
 final RegExp _arabicMarksRx = RegExp(r'[ً-ٰٟـٓ-ٕ]');
 final RegExp _hamzaAlifRx = RegExp('[أإآءٱ]');
-final RegExp _nonLatinAlphanumericRx = RegExp(r'[^a-z0-9\s,;]');
+final RegExp _nonWordRx = RegExp('[^a-z0-9\u0980-\u09FF\\s,;]');
 final RegExp _apostropheRx = RegExp("['’‘ʼ`´]");
+/// Fransızca kısaltılmış ekler: "l'école", "s'asseoir", "qu'il". Ek ayrı kelime sayılır ki
+/// "asseoir" yazan da bulsun. Türkçe ve Arapça kökenli yazımlarda ("Allah'a", "Kur'an")
+/// kesme işaretinden önce tek bir ünsüz bulunmadığı için onlara dokunmaz.
+final RegExp _frenchElisionRx = RegExp("(^|[\\s,;(])(qu|[cdjlmnst])['’‘ʼ`´](?=[a-z])");
 final RegExp _whitespaceRx = RegExp(r'\s+');
 final RegExp _meaningSplitRx = RegExp(r'[,،;]');
 
@@ -70,8 +74,19 @@ String normalizeArabic(String text) {
       .replaceAll('ھ', 'ه');
 }
 
-/// Tek bir karakteri Türkçe karakterlerden arındırıp küçük harfe çevirir
-/// (Ç→c, Ğ→g, İ/I/ı→i, Ö→o, Ş→s, Ü→u). Uzunluğu korur; metin içinde
+/// Bengalce metni tek yazıma indirir: ড় ঢ় য় ve ো ৌ harfleri klavyeye göre tek ya da iki
+/// kodla yazılabilir; görünmeyen birleştirme işaretleri (ZWJ, ZWNJ) silinir.
+String normalizeBengali(String text) => text
+    .replaceAll('\u200C', '')
+    .replaceAll('\u200D', '')
+    .replaceAll('\u09DC', '\u09A1\u09BC')
+    .replaceAll('\u09DD', '\u09A2\u09BC')
+    .replaceAll('\u09DF', '\u09AF\u09BC')
+    .replaceAll('\u09C7\u09BE', '\u09CB')
+    .replaceAll('\u09C7\u09D7', '\u09CC');
+
+/// Tek bir karakteri Türkçe ve Fransızca işaretlerinden arındırıp küçük harfe çevirir
+/// (Ç→c, Ğ→g, İ/I/ı→i, Ö→o, Ş→s, Ü→u, É→e, À→a…). Uzunluğu korur; metin içinde
 /// vurgulama gibi konum hesapları için kullanılır.
 String foldTurkishChar(String ch) {
   switch (ch) {
@@ -96,7 +111,16 @@ String foldTurkishChar(String ch) {
       return 'u';
   }
   final lower = ch.toLowerCase();
-  return lower.length == 1 ? lower : ch;
+  if (lower.length != 1) return ch;
+  return switch (lower) {
+    'à' || 'á' || 'â' || 'ä' => 'a',
+    'è' || 'é' || 'ê' || 'ë' => 'e',
+    'ì' || 'í' || 'î' || 'ï' => 'i',
+    'ò' || 'ó' || 'ô' => 'o',
+    'ù' || 'ú' || 'û' => 'u',
+    'ÿ' => 'y',
+    _ => lower,
+  };
 }
 
 final RegExp _latinLetterRx = RegExp('[A-Za-z]');
@@ -111,23 +135,47 @@ String normalizeMeaning(String mainMeaning) {
   return foldLatin(mainMeaning);
 }
 
-/// Türkçe/Latin metni aramaya uygun hale getirir: küçük harf, Türkçe
-/// karakterler ASCII karşılıklarına, harf/rakam dışı karakterler boşluğa.
-/// "Güzel", "guzel" ve "GÜZEL" aynı sonucu verir.
+/// Arapça dışındaki metni aramaya uygun hale getirir: küçük harf, Türkçe ve Fransızca
+/// karakterler ASCII karşılıklarına, harf/rakam dışı karakterler boşluğa; Bengalce harfler
+/// kalır. "Güzel", "guzel" ve "GÜZEL", "école" ve "ecole" aynı sonucu verir.
 String foldLatin(String text) {
   if (text.isEmpty) return '';
   final buffer = StringBuffer();
+  // Bütün sözlük bu işlevden geçer (56 bin anlam); harflerin çoğu ASCII olduğu için
+  // onlar doğrudan yazılır, dile özel adımlar yalnız gerektiğinde çalışır.
+  var apostrophe = false, bengali = false;
   for (final rune in text.runes) {
-    buffer.write(foldTurkishChar(String.fromCharCode(rune)));
+    if (rune < 0x80) {
+      if (rune == 0x27 || rune == 0x60) apostrophe = true;
+      buffer.writeCharCode(rune >= 0x41 && rune <= 0x5A ? rune + 0x20 : rune);
+      continue;
+    }
+    if (rune >= 0x980 && rune <= 0x9FF) bengali = true;
+    switch (rune) {
+      case 0x2019 || 0x2018 || 0x2BC || 0xB4: // ’ ‘ ʼ ´
+        apostrophe = true;
+        buffer.writeCharCode(rune);
+      case 0x153 || 0x152: // œ: "cœur" = "coeur"
+        buffer.write('oe');
+      case 0xE6 || 0xC6:
+        buffer.write('ae');
+      default:
+        buffer.write(foldTurkishChar(String.fromCharCode(rune)));
+    }
   }
-  return buffer
-      .toString()
+  var folded = buffer.toString();
+  if (bengali) folded = normalizeBengali(folded);
+  if (apostrophe) {
+    // Kesme işareti kelimeyi bölmez: "Allah'a" tek kelime kalır, yoksa
+    // "a"/"ye" gibi kısa aramalar ekleri ayrı kelime sanıyordu; "Kur'an"
+    // da "kuran" yazınca bulunur.
+    folded = folded
+        .replaceAllMapped(_frenchElisionRx, (m) => '${m[1]}${m[2]} ')
+        .replaceAll(_apostropheRx, '');
+  }
+  return folded
       .replaceAll('̇', '')
-      // Kesme işareti kelimeyi bölmez: "Allah'a" tek kelime kalır, yoksa
-      // "a"/"ye" gibi kısa aramalar ekleri ayrı kelime sanıyordu; "Kur'an"
-      // da "kuran" yazınca bulunur.
-      .replaceAll(_apostropheRx, '')
-      .replaceAll(_nonLatinAlphanumericRx, ' ')
+      .replaceAll(_nonWordRx, ' ')
       .replaceAll(_whitespaceRx, ' ')
       .trim();
 }

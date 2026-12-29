@@ -37,7 +37,7 @@ META = f'{BOOKS}/books_meta.json'
 MODEL = os.environ.get('GLOSS_MODEL', 'gemini-3-flash-preview')
 API = f'https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent'
 LEGACY = {'kitab_kiraah_1', 'kitab_kiraah_2', 'kitab_kiraah_3', 'taysir_sira', 'siyer_nebi'}
-LANGS = ('en', 'id', 'ms', 'ur')
+LANGS = ('en', 'id', 'ms', 'ur', 'fr', 'bn')
 CHUNK = 60
 SENTENCE_END = ('.', '،', '؟', '!', '?', ':', '؛')
 
@@ -47,8 +47,12 @@ LANG_NOTES = {
     'ms': 'Bahasa Melayu (Malaysia). Use Malaysian words, not Indonesian ones '
           '(e.g. "boleh" not "bisa", "kereta" not "mobil", "sahaja" not "saja", "wang" not "uang").',
     'ur': 'Urdu in Urdu (Perso-Arabic) script. Short glosses; never use Latin letters.',
+    'fr': 'French. Short dictionary-style glosses with correct accents; never leave an English or Turkish word. '
+          'Prophets and companions as French-speaking Muslims write them (Youssouf, Moussa, Yacoub, Ibrahim, Bilal).',
+    'bn': 'Bengali in Bengali script, standard colloquial (চলিত) language of Bangladesh. Short glosses; never use '
+          'Latin or Arabic letters; transliterate names (ইউসুফ, মুসা, ইয়াকুব, আল্লাহ). End sentences with "।".',
 }
-LANG_NAMES = {'en': 'English', 'id': 'Indonesian', 'ms': 'Malay (Malaysia)', 'ur': 'Urdu'}
+LANG_NAMES = {'en': 'English', 'id': 'Indonesian', 'ms': 'Malay (Malaysia)', 'ur': 'Urdu', 'fr': 'French', 'bn': 'Bengali'}
 
 _lock = threading.Lock()
 
@@ -142,7 +146,7 @@ Rules:
 - For every number give the meaning of that Arabic word AS USED IN THIS SENTENCE, 1–4 words.
 - Keep attached particles/pronouns in the gloss when the Arabic word has them (e.g. وَقَالَ → "and he said").
 - If the Arabic word ends with punctuation (. ، ؟ ! :), end the gloss with the equivalent punctuation in the target language.
-- Proper names: the form used in Islamic contexts in the target language (en: Yusuf, Musa, Yaqub; id/ms: Yusuf, Musa, Yakub; ur: یوسف، موسیٰ، یعقوب). For non-Islamic names use the usual form (Alice, Sherlock Holmes).
+- Proper names: the form used in Islamic contexts in the target language (en: Yusuf, Musa, Yaqub; id/ms: Yusuf, Musa, Yakub; ur: یوسف، موسیٰ، یعقوب; fr: Youssouf, Moussa, Yacoub; bn: ইউসুফ, মুসা, ইয়াকুব). For non-Islamic names use the usual form (Alice, Sherlock Holmes).
 - No explanations, no transliteration, no brackets unless the Turkish hint uses them for an optional tense.
 - Return exactly {len(idx)} items, numbers 0..{len(idx) - 1}."""
     return {

@@ -1,6 +1,6 @@
 // AUTO-GENERATED FILE - DO NOT EDIT MANUALLY
 // tool/i18n/build_lang_packs.py tarafından üretildi.
-// Üretim: 2026-10-27T17:22:18
+// Üretim: 2026-12-30T00:26:32
 
 /// Uygulamanın içindeki dil paketleri: dil -> (asset yolu, veri sürümü, bayt).
 const langPacks = <String, ({String asset, String version, int bytes})>{
@@ -8,4 +8,6 @@ const langPacks = <String, ({String asset, String version, int bytes})>{
   'id': (asset: 'assets/data/lang/id.json.xz', version: '5b64704272fb', bytes: 1621460),
   'ms': (asset: 'assets/data/lang/ms.json.xz', version: '9963ba648362', bytes: 1657232),
   'ur': (asset: 'assets/data/lang/ur.json.xz', version: '78e136668f97', bytes: 1759244),
+  'fr': (asset: 'assets/data/lang/fr.json.xz', version: '741036503916', bytes: 1706168),
+  'bn': (asset: 'assets/data/lang/bn.json.xz', version: 'c64954a22305', bytes: 1860280),
 };

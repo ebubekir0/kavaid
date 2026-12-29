@@ -52,7 +52,7 @@ class GameScreen extends StatefulWidget {
 
   final bool isDarkMode;
 
-  /// Sözlük dili (ipuçlarının dili): tr, en, id, ms, ur.
+  /// Sözlük dili (ipuçlarının dili); [WordGameService.supportedLangs].
   final String lang;
 
   /// Alt gezinme çubuğu ve reklam için bırakılan boşluk.

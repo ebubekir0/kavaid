@@ -10,7 +10,7 @@ import 'search_ranking.dart' show containsArabic, foldLatin, normalizeArabic;
 
 /// Emsile (çekim) bölümündeki fiil anlamları sözlük dilinde.
 ///
-/// emsile.db'deki anlamlar Türkçe. İngilizce, Endonezce, Malayca ve Urducada
+/// emsile.db'deki anlamlar Türkçe. Türkçe dışındaki sözlük dillerinde
 /// `assets/data/lang/emsile_<dil>.json.xz` kullanılır: anlam o dilin sözlüğünde aynı
 /// fiilin (yoksa masdarının ya da muzarisinin) maddesinden gelir, kartla aynıdır;
 /// maddesi olmayan fiilde boş kalır (tool/i18n/build_emsile_packs.py).
@@ -21,7 +21,7 @@ class EmsileMeanings {
 
   static final EmsileMeanings instance = EmsileMeanings._();
 
-  static const _langs = {'en', 'id', 'ms', 'ur'};
+  static const _langs = {'en', 'id', 'ms', 'ur', 'fr', 'bn'};
 
   /// Paket yüklenince artar; görünüm yeniden çizilir.
   final ValueNotifier<int> version = ValueNotifier(0);

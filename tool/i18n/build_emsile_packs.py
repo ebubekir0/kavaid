@@ -23,7 +23,7 @@ import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dictionary_source import load_dictionary  # noqa: E402
 
-LANGS = ['en', 'id', 'ms', 'ur']
+LANGS = ['en', 'id', 'ms', 'ur', 'fr', 'bn']
 MAX_MEANINGS = 6
 OUT_DIR = 'assets/data/lang'
 _case_ending = re.compile('[ً-ِْ]+$')

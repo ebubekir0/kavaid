@@ -8,6 +8,7 @@ kabul edildiyse ana sürümün yerine o kullanılır. Düşük benzerlik listesi
 yeniden üretimden sonra da düşük benzerlik veriyorsa sorun büyük olasılıkla Türkçe veride:
 bunlar inceleme listesine yazılır. Çıktı:
     content/lang/<dil>/dict_final.jsonl    her wid için tek kayıt
+    (content/lang/<dil>/dict_elle.jsonl varsa oradaki kayıtlar her şeyin yerine geçer: elle düzeltmeler)
     content/lang/<dil>/unresolved.jsonl    iki turda da kabul edilmeyen wid'ler
     content/lang/<dil>/review.jsonl        düşük benzerlik (Türkçe veri / anlam incelemesi)
 """
@@ -41,12 +42,14 @@ def main():
     for path in args.also:
         queued |= {r['wid'] for r in read_jsonl(path)}
     fixed = {r['wid']: r['result'] for r in read_jsonl(f'{d}/dict_{args.fix}.jsonl')}
+    manual = {r['wid']: r['result'] for r in read_jsonl(f'{d}/dict_elle.jsonl')}
 
     final, unresolved = {}, []
     for w, res in base.items():
         if w not in queued:
             final[w] = res
-    for w in sorted(queued):
+    final.update(manual)
+    for w in sorted(queued - manual.keys()):
         if w in fixed:
             final[w] = fixed[w]
         elif w in base:

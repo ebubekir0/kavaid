@@ -57,7 +57,7 @@ class GameProgress {
 class WordGameService {
   WordGameService._();
 
-  static const supportedLangs = ['tr', 'en', 'id', 'ms', 'ur'];
+  static const supportedLangs = ['tr', 'en', 'id', 'ms', 'ur', 'fr', 'bn'];
 
   static const startPoints = 100;
   static const wordPoints = 5;

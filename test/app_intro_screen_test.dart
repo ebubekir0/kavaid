@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kavaid/data/embedded_words.dart';
+import 'package:kavaid/l10n/l10n.dart';
 import 'package:kavaid/services/language_service.dart';
 import 'package:kavaid/widgets/app_intro_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -126,6 +127,43 @@ void main() {
     expect(LanguageService().introPending, isFalse);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool(LanguageService.appIntroPendingKey), isFalse);
+  });
+
+  testWidgets('Arapça arayüz: sözlük sayfası Arapça–İngilizce; işaretler ekran görüntüsündeki yerinde', (
+    tester,
+  ) async {
+    addTearDown(() => LanguageService().changeLanguage('tr'));
+    // Telefon görselinin sol kenarına göre 1 numaralı işaretin yeri
+    Future<Offset> badge(String ui, String title) async {
+      SharedPreferences.setMockInitialValues({
+        LanguageService.appIntroPendingKey: true,
+      });
+      await LanguageService().changeLanguage(ui);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: LanguageService().uiLocale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const AppIntroScreen(isDarkMode: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('intro-next')));
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      final phone = find.byType(Image);
+      final number = find.descendant(
+        of: find.ancestor(of: phone, matching: find.byType(Stack)).first,
+        matching: find.text('1'),
+      );
+      return tester.getCenter(number) - tester.getTopLeft(phone);
+    }
+
+    final english = await badge('en', 'Arabic–English Dictionary');
+    final arabic = await badge('ar', 'قاموس عربي–إنجليزي');
+    expect(arabic.dx, closeTo(english.dx, 0.5));
+    expect(arabic.dy, closeTo(english.dy, 0.5));
   });
 
   testWidgets('Geç ile kapanır; AI sayfası görülmediyse AI kartı kalır', (

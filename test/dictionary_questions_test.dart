@@ -84,6 +84,24 @@ void main() {
     expect(asked, containsAll(QuestionKind.values.where((k) => k != QuestionKind.sentenceReverse)));
   });
 
+  test('sağdan sola arayüzde İngilizce karşılık kendi yönünde ayrı tutulur', () async {
+    addTearDown(() => LanguageService().changeLanguage('tr'));
+    const question = DictionaryQuestion(
+      QuestionKind.sentenceReverse,
+      'مَا اسْمُكَ؟',
+      shown: 'مَا اسْمُكَ؟',
+      query: 'مَا اسْمُكَ؟',
+      meaning: 'What is your name?',
+    );
+    await LanguageService().changeLanguage('ar');
+    expect(question.text(l10n), 'كيف نقول «\u2066What is your name?\u2069» بالعربية؟');
+    for (final ui in ['en', 'tr']) {
+      await LanguageService().changeLanguage(ui);
+      expect(question.text(l10n), contains('What is your name?'));
+      expect(question.text(l10n), isNot(contains('\u2066')), reason: ui);
+    }
+  });
+
   test('Arapça arayüzde Türkçe ya da Urduca sözlük seçiliyse soruda çeviri gösterilmez', () async {
     addTearDown(() async {
       await LanguageService().changeLanguage('tr');

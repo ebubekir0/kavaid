@@ -165,6 +165,14 @@ void main() {
     });
   });
 
+  test('anlamdaki parantezler silinir, virgül önünde boşluk kalmaz', () {
+    String? shown(String meaning) => WordModel(kelime: 'صفراء', anlam: meaning).sadeAnlam;
+    expect(shown('yellow (f.), pale (f.)'), 'yellow, pale');
+    expect(shown('پیلا (مؤنث)، زرد'), 'پیلا، زرد');
+    expect(shown('to go (somewhere), to leave||HARFI_CER:إِلَى=to go to …'), 'to go, to leave');
+    expect(shown('What is your name?'), 'What is your name?');
+  });
+
   testWidgets('Kartın düğmeleri ve örneklerin son satırı eylemlerini tetikler', (tester) async {
     var asked = 0;
     var more = 0;

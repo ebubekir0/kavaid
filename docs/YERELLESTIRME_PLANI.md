@@ -5,6 +5,11 @@
 > Amaç: Kavaid'i "Arapça–Türkçe sözlük"ten, Arapça öğrenenlerin en çok olduğu
 > dillerde yerel anlam, örnek ve arayüz sunan **çok dilli bir Arapça sözlüğe**
 > dönüştürmek. Türkçe kullanıcı deneyimi hiçbir aşamada bozulmayacak.
+>
+> **Karar (29 Aralık 2026): Arapça–Arapça sözlük tamamen kaldırıldı.** Arapça arayüzlü kullanıcı Arapça–İngilizce
+> sözlük kullanır; Arapça–Arapça sözlüğü kullananlar ilk açılışta İngilizceye geçer. Arapça arayüz dili kalır.
+> Aşağıdaki Arapça–Arapça bölümleri (1. dalga, 3.4, 5.4, 6.3) yalnız geçmiş kaydıdır; güncel mağaza metinleri
+> `store_listing/arapca_ingilizce_2026-12/` klasöründedir.
 
 ---
 

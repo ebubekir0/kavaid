@@ -1,4 +1,7 @@
-"""Arapça–Arapça üretiminin tamamını gözetimsiz çalıştırır: ana batch → doğrulama → hakem turu →
+"""ARTIK ÇALIŞTIRILMAZ: Arapça–Arapça sözlük Aralık 2026'da uygulamadan kaldırıldı; build_lang_packs.py ar paketi
+üretmez. Dosya, ortak yardımcıları (batch, run, results_of…) lang_pipeline.py kullandığı için duruyor.
+
+Arapça–Arapça üretiminin tamamını gözetimsiz çalıştırır: ana batch → doğrulama → hakem turu →
 yeniden üretim → doğrulama → birleştirme. Batch adımları run_parts.py ile kaldığı yerden sürer,
 hazır olan dosyalar yeniden üretilmez; yarıda kalırsa aynı komutla yeniden başlatmak güvenlidir.
 

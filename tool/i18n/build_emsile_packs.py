@@ -5,7 +5,7 @@ paketinde aynı kelimenin maddesinden alınır (kartta görülen anlamla aynı):
   1. mazi (كَتَبَ) fiil maddesi, 2. yoksa masdar (كِتَابَةٌ) maddesi, 3. yoksa muzari (يَكْتُبُ).
 Karşılaştırmada harekeler korunur (yalnız son hareke/tenvin ve işaret sırası yok sayılır):
 harekesiz eşleştirme farklı babları karıştırıyordu (كَتَّبَ ↔ كَتَبَ). Maddesi olmayan fiilde
-anlam boş kalır; çeviri yapılmaz. Arapça–Arapça anlamlar uygulamada ArabicDefinitions'tan gelir.
+anlam boş kalır; çeviri yapılmaz. Arapça arayüz İngilizce paketi kullanır.
 
 Kullanım (kavaid klasöründen):  python tool/i18n/build_emsile_packs.py [--langs en id ms ur]
 Çıktı: assets/data/lang/emsile_<dil>.json.xz  {"<emsile id>": ["anlam", ...]}

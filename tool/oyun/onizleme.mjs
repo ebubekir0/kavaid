@@ -81,7 +81,6 @@ class _PreviewAppState extends State<PreviewApp> {
     'id': 'Indonesia',
     'ms': 'Melayu',
     'ur': 'اردو',
-    'ar': 'العربية',
   };
   String _lang = 'tr';
 

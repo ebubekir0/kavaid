@@ -155,9 +155,9 @@ void main() {
       await _shot(tester, '${n++}-bolum-${level + 1}');
     }
 
-    // 3) Arapça arayüz ve Arapça tanım; Urduca ipucu
+    // 3) Arapça arayüz ve İngilizce ipucu; Urduca ipucu
     await LanguageService().changeLanguage('ar');
-    await _open(tester, 'ar', {'word_game_level': 140, 'word_game_question': 1, 'word_game_streak': 2},
+    await _open(tester, 'en', {'word_game_level': 140, 'word_game_question': 1, 'word_game_streak': 2},
         rtl: true, dark: true);
     await _shot(tester, '${n++}-arapca');
     await LanguageService().changeLanguage('en');

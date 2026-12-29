@@ -66,7 +66,7 @@ SLIDES = [
 LOCAL_SLIDES = [
     ('search', (10, 96, 220), (0, 132, 255), {
         'en': (['Arabic English', 'dictionary'], '56,000 fully vowelled words, works offline'),
-        'ar': (['معجم عربي عربي'], 'معاني 56 ألف كلمة مشكولة بدون انترنت'),
+        'ar': (['قاموس عربي', 'انجليزي'], 'معاني 56 ألف كلمة مشكولة بدون انترنت'),
         'id': (['Kamus bahasa Arab'], '56.000 kata berharakat, bisa offline'),
         'ms': (['Kamus Arab', 'Melayu'], '56,000 perkataan berbaris, tanpa internet'),
         'ur': (['عربی اردو لغت'], '56,000 الفاظ اعراب کے ساتھ، آف لائن'),
@@ -97,8 +97,8 @@ LOCAL_SLIDES = [
         'pk': (['Learn Arabic', 'vocabulary'], 'Save words and review them as flashcards'),
     }),
     ('language', (0, 120, 220), (0, 160, 200), {
-        'en': (['Meanings in', '6 languages'], 'English, Arabic, Urdu, Indonesian, Malay, Turkish'),
-        'ar': (['قاموس عربي', 'انجليزي أيضاً'], 'اختر لغة المعاني من الملف الشخصي'),
+        'en': (['Meanings in', '5 languages'], 'English, Urdu, Indonesian, Malay, Turkish'),
+        'ar': (['المعاني', 'بلغات أخرى'], 'التركية والأردية والإندونيسية والملايوية'),
         'pk': (['Choose Urdu', 'meanings'], 'Profile > Dictionary language: Urdu or English'),
     }),
 ]
@@ -106,7 +106,7 @@ LOCAL_SLIDES = [
 FEATURE = {
     'tr': ('Kavaid', 'Arapça Türkçe Sözlük', ['Fiil çekimleri', 'Kur\'an sözlüğü', 'Çeviri']),
     'en': ('Kavaid', 'Arabic Dictionary', ['Offline', 'Verb conjugation', 'AI assistant']),
-    'ar': ('قاموس قواعد', 'معجم عربي عربي وعربي انجليزي', ['بدون انترنت', 'تصريف الأفعال', 'مساعد ذكي']),
+    'ar': ('قاموس قواعد', 'قاموس عربي انجليزي وانجليزي عربي', ['بدون انترنت', 'تصريف الأفعال', 'مساعد ذكي']),
     'id': ('Kavaid', 'Kamus Bahasa Arab', ['Offline', 'Tasrif fiil', 'Asisten AI']),
     'ms': ('Kavaid', 'Kamus Arab Melayu', ['Offline', 'Tasrif fiil', 'Pembantu AI']),
     'ur': ('قواعد', 'عربی اردو لغت', ['آف لائن', 'افعال کی گردان', 'AI مددگار']),

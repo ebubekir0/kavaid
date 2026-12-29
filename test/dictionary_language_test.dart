@@ -162,7 +162,7 @@ void main() {
       final choices = [
         for (final tile in tester.widgetList<ListTile>(find.byType(ListTile))) (tile.title! as Text).data,
       ];
-      expect(choices, ['Türkçe', 'English', 'Bahasa Indonesia', 'Bahasa Melayu', 'اردو']);
+      expect(choices, ['Türkçe', 'English', 'Bahasa Indonesia', 'Bahasa Melayu', 'اردو', 'Français', 'বাংলা']);
       await tester.tap(find.descendant(of: find.byType(ListTile), matching: find.text('English')));
       await tester.pumpAndSettle();
 

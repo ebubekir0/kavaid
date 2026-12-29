@@ -22,13 +22,13 @@ kalırsa da aynı sorun olur.
 | Dosya | Bölüm | Uzunluk | Sınır |
 |---|---|---|---|
 | play_ar.txt | TITLE | 25 | 30 |
-| play_ar.txt | SHORT | 80 | 80 |
-| play_ar.txt | FULL | 2342 | 4000 |
+| play_ar.txt | SHORT | 75 | 80 |
+| play_ar.txt | FULL | 2346 | 4000 |
 | ios_ar-SA.txt | NAME | 25 | 30 |
 | ios_ar-SA.txt | SUBTITLE | 30 | 30 |
 | ios_ar-SA.txt | KEYWORDS | 97 | 100 |
 | ios_ar-SA.txt | PROMO | 165 | 170 |
-| ios_ar-SA.txt | DESCRIPTION | 2558 | 4000 |
+| ios_ar-SA.txt | DESCRIPTION | 2562 | 4000 |
 
 SHORT ve SUBTITLE tam sınırda: bir harf eklenirse sığmaz.
 
@@ -90,6 +90,8 @@ Arapça–Arapça sözlüğü kullananlar değişikliği görecek; önceden söy
 Arapça karşılığını ve örneklerini gör. Arapça–Arapça sözlük artık yok. Listelerin ve kayıtlı kelimelerin olduğu gibi duruyor.)
 
 ## Geri dönüş: eski metinler
+
+Bunlar 29 Aralık öncesinin kaydıdır. Geri dönülürse kısa açıklamadaki "56 ألف" kullanılmaz; her yerde 100.000+ yazılır.
 
 Google Play (ar):
 

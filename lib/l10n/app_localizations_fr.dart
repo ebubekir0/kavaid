@@ -552,7 +552,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ceviriyeSinirsizErisim => 'Accès illimité à la traduction';
 
   @override
-  String get m5500Fiilin24Siga => 'Débloquez la conjugaison de 5 500+ verbes';
+  String get m5500Fiilin24Siga => 'Débloquez la conjugaison de 5 500+ verbes';
 
   @override
   String get ogrenKismindakiTumMateryallereErisim =>
@@ -1033,7 +1033,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get kisaVeNetCevap => 'Réponse courte et précise';
 
   @override
-  String get m5500DenFazlaFiilin => 'Plus de 5 500 tableaux de conjugaison.';
+  String get m5500DenFazlaFiilin => 'Plus de 5 500 tableaux de conjugaison.';
 
   @override
   String get fiileDokunKartiAcilsin =>
@@ -1261,7 +1261,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get m5500DenFazlaFiilin2 =>
-      'Apprenez la conjugaison de plus de 5 500 verbes dans les 24 formes.';
+      'Apprenez la conjugaison de plus de 5 500 verbes dans les 24 formes.';
 
   @override
   String get tumFiilleriAc => 'Débloquer tous les verbes';
@@ -1291,7 +1291,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get m5500DenFazlaFiilin3 =>
-      'Accédez à la conjugaison de plus de 5 500 verbes dans les 24 formes';
+      'Accédez à la conjugaison de plus de 5 500 verbes dans les 24 formes';
 
   @override
   String get ucretsizFiiller => 'Verbes gratuits';
@@ -1545,7 +1545,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get siga01 => 'Passé (Māḍī)';
 
   @override
-  String get siga02 => 'Accompli';
+  String get siga02 => 'Présent';
 
   @override
   String get siga03 => 'Nom verbal';

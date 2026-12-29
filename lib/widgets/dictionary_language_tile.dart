@@ -85,6 +85,8 @@ class DictionaryLanguageTile extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true, // yoksa pencere ekranın 9/16'sında kesilir, son dil görünmez
+      useSafeArea: true,
       backgroundColor: isDarkMode ? const Color(0xFF1C1C1E) : Colors.white,
       builder: (sheetContext) => SafeArea(
         child: ListView(

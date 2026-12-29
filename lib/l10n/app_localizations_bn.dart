@@ -1528,7 +1528,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get siga06 => 'নফি মুতলাক';
 
   @override
-  String get siga07 => 'নফি মুস্তাকবিল';
+  String get siga07 => 'নফি মুস্তাগরাক';
 
   @override
   String get siga08 => 'নফি হাল';

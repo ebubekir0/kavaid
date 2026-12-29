@@ -11,6 +11,7 @@ import '../data/embedded_words.dart';
 import '../utils/perf_log.dart';
 import 'search_ranking.dart';
 import 'search_store.dart';
+import 'word_usage.dart';
 
 export 'search_ranking.dart' show RankedWord, WordMatchType;
 
@@ -486,6 +487,7 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
       m['sec'] = r.sec;
       m['fam'] = familyOf(r.idx);
       m['matchType'] = r.type.index;
+      m['record'] = r.idx;
       return m;
     }).toList();
   }
@@ -635,6 +637,7 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
     });
 
     // Uzun ifadeleri (örnek cümleler) çıkar ve aynı kelimeyi tekrar gösterme
+    final usage = await WordUsage.load();
     final seen = <String>{};
     final results = <RankedWord>[];
     for (final c in candidates) {
@@ -646,7 +649,8 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
       final dedupeKey = hk.isNotEmpty ? hk : (c.map['kelime'] as String? ?? '');
       if (dedupeKey.isNotEmpty && !seen.add(dedupeKey)) continue;
 
-      results.add(RankedWord(_dbMapToWord(c.map), c.type));
+      final record = c.map['record'] as int? ?? usage.length; // yapay zekâ ile bulunan kelimenin kaydı yok
+      results.add(RankedWord(_dbMapToWord(c.map), c.type, usage: record < usage.length ? usage[record] : 0));
     }
 
     // Aynı kelimenin kopyaları tek sonuçta: isimlerde hal/takı farkı

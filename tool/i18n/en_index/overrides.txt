@@ -714,3 +714,4 @@ work at, account for, walk with, sing with, stand at, change with, act with, fin
 ! 11908 شِعْبٌ (شَعْبٌ)
 ! 32011 حَاسِنٌ (حَسَنٌ)
 ! 14605 أَشَارَكَ (doğrusu شَارَكَ, 10082)
+! 41838 كَوَنَ (كَوَّنَ)

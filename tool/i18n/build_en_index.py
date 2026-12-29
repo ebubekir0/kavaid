@@ -17,6 +17,8 @@ Girdi : assets/data/sozluk.json.xz, assets/data/lang/en.json.xz, assets/data/ems
             kümeler : tür[/okunuş/]:yazılış#kayıt;yazılış#kayıt|tür:…   (#kayıt yoksa kartı da yok)
             örnekler: kayıt.sıra,kayıt.sıra      yalın biçimleri: '<see' önce see gösterilir, '>build' sonra
           madde ⇥ >go,…   yalnız çekimli biçim       madde ⇥ =color   aynı kelimenin başka yazımı
+        assets/data/kullanim.txt.xz (okuyan: lib/services/word_usage.dart)
+        1. satır: biçim adı, sozluk.json.xz sürümü. 2. satır: her kayda bir harf, 2·log2(1 + geçtiği örnek cümle).
 Sözlük verisi değişince yeniden üretilmeli; test/english_index_test.dart uyuşmayan sürümü yakalar.
 """
 import argparse
@@ -31,7 +33,7 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'en_index')]
 import english  # noqa: E402
-from arabic import AR_TOKEN, bare, verb_forms  # noqa: E402
+from arabic import AR_TOKEN, bare, canon, verb_forms  # noqa: E402
 from candidates import Candidates, _PREPOSITIONS  # noqa: E402
 from dictionary_source import load_dictionary  # noqa: E402
 from entries import FUNCTION_WORDS, Entries  # noqa: E402
@@ -40,18 +42,32 @@ from overrides import NO_RECORD, Overrides, excluded_records  # noqa: E402
 from phrasal import Phrasal  # noqa: E402
 
 FORMAT = 'kavaid-en-ar-1'
+USAGE_FORMAT = 'kavaid-kullanim-1'
 OUT = 'assets/data/lang/en_ar.txt.xz'
+USAGE = 'assets/data/kullanim.txt.xz'
 OVERRIDES = os.path.join(ROOT, 'en_index', 'overrides.txt')
 MAX_EXAMPLES = 2
 WORDNET_TYPES = 'nvar'
 BASE_FIRST = {'saw', 'sent', 'bit'}     # geçmiş zaman anlamı kendi maddesinden (testere, gönderilmiş, gem) çok yaygın
 
 
+def base_version():
+    """sozluk.json.xz sürümü (embeddedWordsVersion)."""
+    return re.search(r"embeddedWordsVersion = '(.+?)'",
+                     open('lib/data/embedded_words_meta.dart', encoding='utf-8').read()).group(1)
+
+
 def dictionary_version():
     """Uygulamanın İngilizce sözlük için kullandığı veri sürümü (EmbeddedWords.currentVersion)."""
-    base = re.search(r"embeddedWordsVersion = '(.+?)'", open('lib/data/embedded_words_meta.dart', encoding='utf-8').read())
     pack = re.search(r"'en': \(.*?version: '(.+?)'", open('lib/data/lang_packs_meta.dart', encoding='utf-8').read())
-    return f'{base.group(1)}_en_{pack.group(1)}'
+    return f'{base_version()}_en_{pack.group(1)}'
+
+
+def write_xz(path, text):
+    packed = lzma.compress(text.encode('utf-8'), preset=9 | lzma.PRESET_EXTREME)
+    with open(path, 'wb') as f:
+        f.write(packed)
+    return len(packed)
 
 
 class Index:
@@ -249,6 +265,19 @@ class Index:
 
     # ---------------------------------------------------------------- yazma
 
+    def usage(self):
+        """Her kaydın kelimesi (ya da başlığın kendisi) kaç örnek cümlede geçiyor; yazımı hatalı kayıtlarda 0."""
+        spelled = collections.Counter(
+            c for i, w in enumerate(self.words) for _, arabic, _ in example_pairs(w, self.translations[i])
+            for c in {canon(t) for t in AR_TOKEN.findall(arabic)})
+
+        def count(i):
+            if i in self.cands.excluded:
+                return 0
+            return max(self.evidence.ar.get(self.cands.keys[i], 0), spelled.get(canon(self.words[i]['harekeliKelime']), 0))
+
+        return ''.join(chr(97 + round(2 * math.log2(1 + count(i)))) for i in range(len(self.words)))
+
     def lines(self, examples):
         for low, groups in self.entries.items():
             spelling = self.cands.spelling.get(low)
@@ -324,12 +353,11 @@ def main():
     examples = index.pick_examples()
     lines = [line for _, line in sorted(index.lines(examples))]
     text = f'{FORMAT}\t{dictionary_version()}\n' + '\n'.join(lines) + '\n'
-    packed = lzma.compress(text.encode('utf-8'), preset=9 | lzma.PRESET_EXTREME)
-    with open(args.out, 'wb') as f:
-        f.write(packed)
+    size = write_xz(args.out, text)
+    write_xz(USAGE, f'{USAGE_FORMAT}\t{base_version()}\n{index.usage()}\n')
     with_example = sum(1 for x in examples.values() if x)
     print(f'{args.out}: {len(index.entries)} madde ({with_example} örnekli), {len(index.aliases)} başka biçim '
-          f'({fixed} elle düzeltilen kurallı), {len(text.encode()) / 1e6:.2f} MB -> {len(packed) / 1e6:.2f} MB')
+          f'({fixed} elle düzeltilen kurallı), {len(text.encode()) / 1e6:.2f} MB -> {size / 1e6:.2f} MB')
 
 
 if __name__ == '__main__':

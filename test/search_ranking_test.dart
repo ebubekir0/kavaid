@@ -278,6 +278,22 @@ void main() {
       expect(r.first.matchType, WordMatchType.exact);
     });
 
+    test('kopyalardan çok daha yaygın olan gösterilir', () {
+      String? shown(List<RankedWord> members) =>
+          collapseVariants(members, turkishQuery: true).single.word.harekeliKelime;
+      RankedWord m(String word, int usage, {String type = 'İsim'}) =>
+          RankedWord(w(word, type, koku: 'x', anlam: 'aynı'), WordMatchType.exact, usage: usage);
+
+      expect(shown([m('مَتَارٌ', 0), m('مَطَارٌ', 13)]), 'مَطَارٌ');
+      expect(shown([m('عَطَا', 6, type: 'Mazî Fiil'), m('أَعْطَى', 16, type: 'Mazî Fiil')]), 'أَعْطَى');
+      // Fark azsa sıralamanın öne koyduğu kalır
+      expect(shown([m('مَنْزِلٌ', 12), m('مَنْزِلَةٌ', 14)]), 'مَنْزِلٌ');
+      // Yaygın diye takılı, mecrur ya da müennes biçim öne geçmez
+      expect(shown([m('مَقْهًى', 6), m('الْمَقْهَى', 12)]), 'مَقْهًى');
+      expect(shown([m('آخَرُونَ', 5), m('آخَرِينَ', 15)]), 'آخَرُونَ');
+      expect(shown([m('خَطِرٌ', 3, type: 'Sıfat'), m('خَطِرَةٌ', 13, type: 'Sıfat')]), 'خَطِرٌ');
+    });
+
     test('Arapça aramada yazılan biçim korunur, fiil kişileri ayrı kalır', () {
       final r = collapseVariants([
         RankedWord(w('الْبَيْتِ', 'İsim'), WordMatchType.exact),

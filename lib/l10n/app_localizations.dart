@@ -2962,24 +2962,6 @@ abstract class AppLocalizations {
   /// **'Azerice'**
   String get dialectAz;
 
-  /// Arapça kelime kartında harf-i cerli (edatlı) kullanımlar bölümünün kısa başlığı; Arapçada "مع حروف الجر".
-  ///
-  /// In tr, this message translates to:
-  /// **'Harf-i cerle'**
-  String get prepositionsLabel;
-
-  /// Arapça kelime kartında tanım ve örneklerde harekeyi açıp kapatan düğme; Arapçada "التشكيل".
-  ///
-  /// In tr, this message translates to:
-  /// **'Hareke'**
-  String get tashkeelToggle;
-
-  /// Profildeki hareke ayarının açıklaması (yalnız Arapça anlam dilinde görünür).
-  ///
-  /// In tr, this message translates to:
-  /// **'Tanım ve örneklerde harekeleri göster'**
-  String get tashkeelSettingHint;
-
   /// Arama sonuçlarında aynı kökten gelen kelimelerin bölüm başlığı.
   ///
   /// In tr, this message translates to:
@@ -2997,12 +2979,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kelime anlamlarının dili'**
   String get dictionaryLanguageHint;
-
-  /// Sözlük dili listesinde Arapça seçeneğinin altındaki açıklama.
-  ///
-  /// In tr, this message translates to:
-  /// **'Arapça–Arapça sözlük'**
-  String get arabicArabicDictionary;
 
   /// No description provided for @puanGonder.
   ///

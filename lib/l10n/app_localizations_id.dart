@@ -1609,16 +1609,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get dialectAz => 'Azerbaijan';
 
   @override
-  String get prepositionsLabel => 'Dengan Preposisi';
-
-  @override
-  String get tashkeelToggle => 'Harakat';
-
-  @override
-  String get tashkeelSettingHint =>
-      'Tampilkan harakat pada definisi dan contoh';
-
-  @override
   String get rootMatches => 'Akar yang sama';
 
   @override
@@ -1626,9 +1616,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dictionaryLanguageHint => 'Bahasa arti kata';
-
-  @override
-  String get arabicArabicDictionary => 'Kamus Arab–Arab';
 
   @override
   String get puanGonder => 'Kirim';

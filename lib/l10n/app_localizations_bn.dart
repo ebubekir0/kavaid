@@ -1577,15 +1577,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dialectAz => 'আজারবাইজানি';
 
   @override
-  String get prepositionsLabel => 'হরফে জারসহ';
-
-  @override
-  String get tashkeelToggle => 'হরকত';
-
-  @override
-  String get tashkeelSettingHint => 'সংজ্ঞা ও উদাহরণে হরকত দেখান';
-
-  @override
   String get rootMatches => 'একই মূল';
 
   @override
@@ -1593,9 +1584,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dictionaryLanguageHint => 'শব্দের অর্থের ভাষা';
-
-  @override
-  String get arabicArabicDictionary => 'আরবি–আরবি অভিধান';
 
   @override
   String get puanGonder => 'পাঠান';

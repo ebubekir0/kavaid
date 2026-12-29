@@ -11,7 +11,7 @@ class GameWord {
   /// Çözülünce gösterilen harekeli yazılış: كِتَابٌ
   final String display;
 
-  /// İpucu: sözlük dilinde kısa anlam; Arapça sözlükte tanım.
+  /// İpucu: sözlük dilinde kısa anlam.
   final String clue;
 
   /// Çarka dizilen harfler (harekesiz), yazım sırasıyla.
@@ -57,7 +57,7 @@ class GameProgress {
 class WordGameService {
   WordGameService._();
 
-  static const supportedLangs = ['tr', 'en', 'ar', 'id', 'ms', 'ur'];
+  static const supportedLangs = ['tr', 'en', 'id', 'ms', 'ur'];
 
   static const startPoints = 100;
   static const wordPoints = 5;

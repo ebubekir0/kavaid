@@ -79,7 +79,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tekrarDene => 'أعد المحاولة';
 
   @override
-  String get kavaidArapcaSozluk => 'قواعد - قاموس اللغة العربية';
+  String get kavaidArapcaSozluk => 'قواعد - قاموس عربي إنجليزي';
 
   @override
   String get sozluk => 'قاموس';
@@ -473,7 +473,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get kavaidArapcaSozlukUygulamasi => 'قواعد - قاموس اللغة العربية';
+  String get kavaidArapcaSozlukUygulamasi => 'قواعد - قاموس عربي إنجليزي';
 
   @override
   String get paylasimSirasindaBirHataOlustu => 'حدث خطأ أثناء المشاركة';
@@ -686,16 +686,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get yukleniyor => 'جاري التحميل...';
 
   @override
-  String get sozlukHazir => 'المعجم جاهز.';
+  String get sozlukHazir => 'القاموس جاهز.';
 
   @override
-  String get sozlukYuklenemedi => 'تعذر تحميل المعجم.';
+  String get sozlukYuklenemedi => 'تعذر تحميل القاموس.';
 
   @override
   String get ekranHazirlaniyor => 'جاري تجهيز الشاشة...';
 
   @override
-  String get sozlukKontrolEdiliyor => 'جاري فحص المعجم...';
+  String get sozlukKontrolEdiliyor => 'جاري فحص القاموس...';
 
   @override
   String get sozlukAyarlaniyor => 'جاري إعداد القاموس...';
@@ -807,7 +807,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hakkinda => ' حول';
 
   @override
-  String get arapcaSozlukYardimcin => 'مساعدك في قاموس اللغة العربية';
+  String get arapcaSozlukYardimcin => 'مساعدك في القاموس';
 
   @override
   String get bugunkuUcretsizSoruHakkin => 'رصيد أسئلتك المجانية اليومي';
@@ -893,7 +893,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get kelimeKartindakiIkonlarinEnSolundaki =>
-      'اضغط على هذه الأيقونة الموجودة أقصى يسار بطاقة الكلمة: واسأل عن معناها، والفرق بينها وبين الكلمات المشابهة، واطلب جملاً عليها.';
+      'اضغط على هذه الأيقونة في بطاقة الكلمة: واسأل عن معناها، والفرق بينها وبين الكلمات المشابهة، واطلب جملاً عليها.';
 
   @override
   String get anladim => 'فهمت';
@@ -970,10 +970,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get buKelimeyleIlgiliSoruSor => 'اسأل سؤالاً عن هذه الكلمة';
 
   @override
-  String get arapcaTurkceSozluk => 'قاموس عربي-عربي';
+  String get arapcaTurkceSozluk => 'قاموس عربي–إنجليزي';
 
   @override
-  String get arapcaYaDaTurkceYaz => 'اكتب بالعربية، كل شيء في بطاقة واحدة.';
+  String get arapcaYaDaTurkceYaz =>
+      'اكتب بالعربية أو الإنجليزية، كل شيء في بطاقة واحدة.';
 
   @override
   String get sesleYaDaArapcaKlavyeyle => 'ابحث صوتيًا أو بلوحة المفاتيح';
@@ -996,7 +997,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get kelimeKartininEnSolundakiSimgeye =>
-      'اضغط على الأيقونة الموجودة أقصى يسار بطاقة الكلمة.';
+      'اضغط على أيقونة المساعد الزرقاء في بطاقة الكلمة.';
 
   @override
   String get sorunuYazYaDaHazir => 'اكتب سؤالك أو اختر سؤالاً جاهزاً';
@@ -1030,7 +1031,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lehceCeviri => 'ترجمة اللهجات';
 
   @override
-  String get turkceYazYaDaKonus => 'اكتب أو انطق، وترجم إلى 17 لهجة.';
+  String get turkceYazYaDaKonus =>
+      'اكتب أو تحدّث، وترجم بين الإنجليزية والعربية و17 لهجة.';
 
   @override
   String get karsiligiVeOkunusu => 'المقابل وطريقة النطق';
@@ -1583,25 +1585,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dialectAz => 'الأذربيجانية';
 
   @override
-  String get prepositionsLabel => 'مع حروف الجر';
-
-  @override
-  String get tashkeelToggle => 'التشكيل';
-
-  @override
-  String get tashkeelSettingHint => 'إظهار الحركات في الشروح والأمثلة';
-
-  @override
   String get rootMatches => 'من الجذر نفسه';
 
   @override
   String get dictionaryLanguage => 'لغة القاموس';
 
   @override
-  String get dictionaryLanguageHint => 'لغة شرح الكلمات';
-
-  @override
-  String get arabicArabicDictionary => 'معجم عربي–عربي';
+  String get dictionaryLanguageHint => 'لغة معاني الكلمات';
 
   @override
   String get puanGonder => 'إرسال';

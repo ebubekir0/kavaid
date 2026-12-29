@@ -10,11 +10,11 @@ void main() {
 
   test('telefon dili → varsayılan sözlük dili', () {
     expect(EmbeddedWords.defaultFor('tr'), 'tr');
-    for (final lang in ['en', 'ar', 'id', 'ms', 'ur']) {
+    for (final lang in ['en', 'id', 'ms', 'ur']) {
       expect(EmbeddedWords.defaultFor(lang), lang);
     }
-    // Kendi sözlüğü olmayan arayüz dilleri İngilizce sözlükle açılır
-    for (final lang in ['de', 'fr', 'ru', 'az', 'uz', 'bn']) {
+    // Arapça arayüz ve kendi sözlüğü olmayan arayüz dilleri İngilizce sözlükle açılır
+    for (final lang in ['ar', 'de', 'fr', 'ru', 'az', 'uz', 'bn']) {
       expect(EmbeddedWords.defaultFor(lang), 'en');
     }
   });
@@ -22,12 +22,16 @@ void main() {
   // dil -> (sorgu -> ilk 5 sonuçta beklenen başlık)
   const cases = {
     'tr': {'kitap': 'كِتَابٌ', 'su': 'مَاءٍ', 'yazmak': 'كَتَبَ'},
-    'en': {'book': 'كِتَابٌ', 'water': 'مَاءٍ', 'write': 'كَتَبَ'},
+    // Arap kullanıcı İngilizce de yazar Arapça da (harekeli, hemzesiz, ة yerine ه)
+    'en': {
+      'book': 'كِتَابٌ', 'water': 'مَاءٍ', 'write': 'كَتَبَ', 'School': 'مَدْرَسَةٌ',
+      'كتاب': 'كِتَابٌ', 'ماء': 'مَاءٍ', 'كتب': 'كَتَبَ',
+      'كِتَابٌ': 'كِتَابٌ', 'انسان': 'إِنْسَانٌ', 'مدرسه': 'مَدْرَسَةٌ',
+    },
     'id': {'buku': 'كِتَابٌ', 'air': 'مَاءٍ', 'menulis': 'كَتَبَ'},
     'ms': {'buku': 'كِتَابٌ', 'air': 'مَاءٍ', 'menulis': 'كَتَبَ'},
     // Urduca klavye ک/ی yazar; Arapça başlıkta da aranır
     'ur': {'کتاب': 'كِتَابٌ', 'پانی': 'مَاءٍ', 'لکھنا': 'كَتَبَ'},
-    'ar': {'كتاب': 'كِتَابٌ', 'ماء': 'مَاءٍ', 'كتب': 'كَتَبَ'},
   };
 
   for (final MapEntry(key: lang, value: queries) in cases.entries) {

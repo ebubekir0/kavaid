@@ -1583,15 +1583,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get dialectAz => 'آذری';
 
   @override
-  String get prepositionsLabel => 'حروفِ جر کے ساتھ';
-
-  @override
-  String get tashkeelToggle => 'اعراب';
-
-  @override
-  String get tashkeelSettingHint => 'تعریفات اور مثالوں میں اعراب دکھائیں';
-
-  @override
   String get rootMatches => 'ہم مادہ الفاظ';
 
   @override
@@ -1599,9 +1590,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get dictionaryLanguageHint => 'الفاظ کے معانی کی زبان';
-
-  @override
-  String get arabicArabicDictionary => 'عربی–عربی لغت';
 
   @override
   String get puanGonder => 'بھیجیں';

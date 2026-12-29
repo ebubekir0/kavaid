@@ -35,11 +35,16 @@ void main() {
     });
   }
 
-  test('tr ve ar paket kullanmaz', () async {
-    for (final lang in ['tr', 'ar']) {
-      SharedPreferences.setMockInitialValues({'flutter.meaning_lang': lang});
-      await EmbeddedWords.meaningLang();
-      expect(EmsileMeanings.instance.usesPack, isFalse);
-    }
+  test('Türkçe paket kullanmaz', () async {
+    SharedPreferences.setMockInitialValues({'flutter.meaning_lang': 'tr'});
+    await EmbeddedWords.meaningLang();
+    expect(EmsileMeanings.instance.usesPack, isFalse);
+  });
+
+  test('Arapça–Arapça sözlükten gelen kullanıcı fiil anlamlarını İngilizce görür', () async {
+    SharedPreferences.setMockInitialValues({'flutter.meaning_lang': 'ar'});
+    await EmbeddedWords.meaningLang();
+    await EmsileMeanings.instance.ensureLoaded();
+    expect(EmsileMeanings.instance.of(ketebe), contains('to write'));
   });
 }

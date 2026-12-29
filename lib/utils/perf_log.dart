@@ -46,11 +46,10 @@ class PerfLog {
   static const bench = bool.fromEnvironment('PERF_BENCH');
   static const benchQueries = <String, List<String>>{
     'tr': ['kitap', 'su', 'yazmak', 'güzel', 'كتاب'],
-    'en': ['book', 'water', 'write', 'beautiful', 'كتاب'],
+    'en': ['book', 'water', 'write', 'beautiful', 'كتاب', 'ماء', 'كتب', 'جميل'],
     'id': ['buku', 'air', 'menulis', 'indah', 'كتاب'],
     'ms': ['buku', 'air', 'menulis', 'cantik', 'كتاب'],
     'ur': ['کتاب', 'پانی', 'لکھنا', 'خوبصورت', 'كتب'],
-    'ar': ['book', 'كتاب', 'ماء', 'كتب', 'جميل'],
   };
 
   // Release'de debugPrint susturulduğu için doğrudan print

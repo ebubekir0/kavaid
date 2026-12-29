@@ -1609,16 +1609,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dialectAz => 'Azéri';
 
   @override
-  String get prepositionsLabel => 'Avec prép.';
-
-  @override
-  String get tashkeelToggle => 'Voyelles';
-
-  @override
-  String get tashkeelSettingHint =>
-      'Afficher les voyelles dans les définitions et exemples';
-
-  @override
   String get rootMatches => 'Même racine';
 
   @override
@@ -1626,9 +1616,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dictionaryLanguageHint => 'Langue des significations';
-
-  @override
-  String get arabicArabicDictionary => 'Dictionnaire arabe–arabe';
 
   @override
   String get puanGonder => 'Envoyer';

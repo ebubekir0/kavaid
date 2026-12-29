@@ -52,15 +52,53 @@ void main() {
     expect(QuestionKind.groups.expand((g) => g), unorderedEquals([...QuestionKind.values, QuestionKind.preposition]));
   });
 
-  test('Harf-i cer sorusu ikinci yenilemede çıkar ve Arapça sözlükte de sorulur', () async {
-    addTearDown(() => EmbeddedWords.setMeaningLang('tr'));
-    for (final dictionary in ['tr', 'ar']) {
+  test('Harf-i cer sorusu ikinci yenilemede çıkar ve iki kat sık sorulur', () async {
+    final questions = source();
+    final rounds = [for (var i = 0; i < 22; i++) (await questions.renew()).map((q) => q.kind).toList()];
+    expect(rounds[1], contains(QuestionKind.preposition));
+    expect(rounds.where((r) => r.contains(QuestionKind.preposition)), hasLength(4));
+  });
+
+  test('Arapça arayüz ve İngilizce sözlük: bütün çeşitler sorulur, İngilizce karşılık Arapça soruda geçer', () async {
+    addTearDown(() async {
+      await LanguageService().changeLanguage('tr');
+      await EmbeddedWords.setMeaningLang('tr');
+    });
+    await LanguageService().changeLanguage('ar');
+    await EmbeddedWords.setMeaningLang('en');
+    final questions = DictionaryQuestions(
+      lookUp: (w) async => word(w, 'to write, to record||إِلَى=to write to'),
+      now: () => now,
+    );
+    final asked = <QuestionKind>{};
+    final reversed = <String>[];
+    for (var i = 0; i < 60; i++) {
+      for (final q in await questions.renew()) {
+        asked.add(q.kind);
+        if (q.kind == QuestionKind.reverse) reversed.add(q.text(l10n));
+      }
+    }
+    expect(reversed, isNotEmpty);
+    expect(reversed.toSet().single.replaceAll(RegExp('[\u2066-\u2069]'), ''), 'كيف نقول «to write» بالعربية؟');
+    // Cümlesi bu denemede bulunamayan soru aynı cümlenin anlamını sorar
+    expect(asked, containsAll(QuestionKind.values.where((k) => k != QuestionKind.sentenceReverse)));
+  });
+
+  test('Arapça arayüzde Türkçe ya da Urduca sözlük seçiliyse soruda çeviri gösterilmez', () async {
+    addTearDown(() async {
+      await LanguageService().changeLanguage('tr');
+      await EmbeddedWords.setMeaningLang('tr');
+    });
+    await LanguageService().changeLanguage('ar');
+    for (final dictionary in ['tr', 'ur']) {
       SharedPreferences.setMockInitialValues({});
       await EmbeddedWords.setMeaningLang(dictionary);
       final questions = source();
-      final rounds = [for (var i = 0; i < 22; i++) (await questions.renew()).map((q) => q.kind).toList()];
-      expect(rounds[1], contains(QuestionKind.preposition), reason: dictionary);
-      expect(rounds.where((r) => r.contains(QuestionKind.preposition)), hasLength(4), reason: dictionary);
+      for (var i = 0; i < 12; i++) {
+        for (final q in await questions.renew()) {
+          expect(q.kind.showsTranslation, isFalse, reason: '$dictionary ${q.text(l10n)}');
+        }
+      }
     }
   });
 

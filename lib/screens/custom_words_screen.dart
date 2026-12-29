@@ -1220,8 +1220,7 @@ class _WordListDetailScreenState extends State<WordListDetailScreen> {
                             ),
                           ),
                           
-                          // Örnek Cümle - Minimalist - Arapça için gösterme
-                          if (!LanguageService().isArabic)
+                          // Örnek Cümle - Minimalist
                           PositionedDirectional(
                             start: 10,
                             end: 10,

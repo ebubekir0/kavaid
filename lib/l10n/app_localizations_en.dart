@@ -1602,16 +1602,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dialectAz => 'Azerbaijani';
 
   @override
-  String get prepositionsLabel => 'With Prepositions';
-
-  @override
-  String get tashkeelToggle => 'Vowel marks';
-
-  @override
-  String get tashkeelSettingHint =>
-      'Show vowel marks in definitions and examples';
-
-  @override
   String get rootMatches => 'Same root';
 
   @override
@@ -1619,9 +1609,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dictionaryLanguageHint => 'Language of word meanings';
-
-  @override
-  String get arabicArabicDictionary => 'Arabic–Arabic dictionary';
 
   @override
   String get puanGonder => 'Submit';

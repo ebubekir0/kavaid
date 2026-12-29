@@ -150,12 +150,10 @@ class _WordCardState extends State<WordCard> {
   
   // 🚀 PERFORMANCE: İçeriği ayrı method'a al
   Widget _buildCardContent(bool isDarkMode, bool isSaved, SavedWordsService savedWordsService) {
-    final isArabic = LanguageService().isArabic;
-    
     return Directionality(
-      textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: TextDirection.ltr,
       child: Column(
-        crossAxisAlignment: isArabic ? CrossAxisAlignment.start : CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min, // 🚀 PERFORMANCE: Column boyutunu minimize et
         children: [
           // Ana içerik satırı (Arapça kelime ve sağdaki butonlar)
@@ -163,38 +161,21 @@ class _WordCardState extends State<WordCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Kelime ve Butonlar (Dile göre yön değiştirir)
-              if (LanguageService().isArabic) ...[
-                // Arapça modunda: Kelime sağda, simgeler solda (RTL'de kod sırası ters)
-                Expanded(
-                  child: Text(
-                    widget.word.harekeliKelime ?? widget.word.kelime,
-                    style: _arabicTextStyle.copyWith(
-                      color: isDarkMode ? Colors.white : const Color(0xFF1C1C1E),
-                    ),
-                    textDirection: TextDirection.rtl,
-                    textAlign: TextAlign.right,
+              // Kelime ve butonlar
+              Expanded(
+                child: Text(
+                  widget.word.harekeliKelime ?? widget.word.kelime,
+                  style: _arabicTextStyle.copyWith(
+                    color: isDarkMode ? Colors.white : const Color(0xFF1C1C1E),
                   ),
+                  textDirection: TextDirection.rtl,
                 ),
-                const SizedBox(width: 8),
-                _buildActions(isSaved, savedWordsService, isDarkMode),
-              ] else ...[
-                // Türkçe/İngilizce modunda: Kelime solda, simgeler sağda
-                Expanded(
-                  child: Text(
-                    widget.word.harekeliKelime ?? widget.word.kelime,
-                    style: _arabicTextStyle.copyWith(
-                      color: isDarkMode ? Colors.white : const Color(0xFF1C1C1E),
-                    ),
-                    textDirection: TextDirection.rtl,
-                  ),
-                ),
-                _buildActions(isSaved, savedWordsService, isDarkMode),
-              ],
+              ),
+              _buildActions(isSaved, savedWordsService, isDarkMode),
             ],
           ),
         
-        // Türkçe anlam + harfi_cer bölümü (Tam Genişlikte) - Arapça için sadece anlam göster
+        // Anlam + harfi_cer bölümü (Tam Genişlikte)
         if (widget.word.localizedAnlam != null && widget.word.localizedAnlam!.isNotEmpty) ...[
           const SizedBox(height: 8),
           _buildAnlamWithHarfiCer(isDarkMode),
@@ -258,7 +239,6 @@ class _WordCardState extends State<WordCard> {
   // Anlam + harfi_cer bölümünü oluştur
   Widget _buildAnlamWithHarfiCer(bool isDarkMode) {
     final sadeAnlam = widget.word.sadeAnlam ?? '';
-    final localizedAnlam = widget.word.localizedAnlam ?? '';
     final harfiCerler = widget.word.harfiCerler;
 
     final textColor = isDarkMode
@@ -266,22 +246,6 @@ class _WordCardState extends State<WordCard> {
         : const Color(0xFF6D6D70);
     final harfColor = AppTheme.accent; // Mavi
     const fontSize = 16.5;
-
-    // Arapça modda sadece localizedAnlam göster, harfi cer gösterme
-    if (LanguageService().isArabic) {
-      if (localizedAnlam.isEmpty) return const SizedBox.shrink();
-      
-      return RichText(
-        text: TextSpan(
-          text: localizedAnlam,
-          style: TextStyle(fontSize: fontSize, color: textColor, height: 1.5),
-        ),
-        textDirection: TextDirection.rtl,
-        textAlign: TextAlign.right,
-        maxLines: _isExpanded ? null : 3,
-        overflow: _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-      );
-    }
 
     // Türkçe modda harfi cer gösterilir - karakter bozulmasiz
     if (LanguageService().isTurkish) {

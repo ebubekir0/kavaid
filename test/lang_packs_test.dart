@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kavaid/data/embedded_words.dart';
+import 'package:kavaid/data/lang_packs_meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -15,7 +18,6 @@ void main() {
   test('Türkçe: temel veri değişmez', () async {
     final w = await kitapIn('tr');
     expect(w['anlam'] as String, contains('kitap'));
-    expect((w['dilbilgiselOzellikler'] as Map).containsKey('arDef'), isFalse);
   });
 
   for (final (lang, expected) in [('en', 'book'), ('id', 'buku'), ('ms', 'buku'), ('ur', 'کتاب')]) {
@@ -29,11 +31,30 @@ void main() {
     });
   }
 
-  test('ar: Arapça madde eklenir, anlam İngilizce kalır', () async {
+  test('Arapça–Arapça sözlük yok: dil listesinde, pakette ve oyunda Arapça bulunmaz', () {
+    expect(EmbeddedWords.availableLangs, ['tr', 'en', 'id', 'ms', 'ur']);
+    expect(langPacks.keys, isNot(contains('ar')));
+    expect(File('assets/data/lang/ar.json.xz').existsSync(), isFalse);
+    expect(File('assets/data/oyun/ar.json').existsSync(), isFalse);
+  });
+
+  test('Kaldırılan ar kayıtlıysa sözlük İngilizcesiyle aynıdır, Arapça madde eklenmez', () async {
     final w = await kitapIn('ar');
-    final arDef = (w['dilbilgiselOzellikler'] as Map)['arDef'] as Map;
-    expect(arDef['s'] as List, isNotEmpty);
-    expect((w['anlam'] as String).toLowerCase(), contains('book'));
+    expect(w, await kitapIn('en'));
+    expect((w['dilbilgiselOzellikler'] as Map).keys, isNot(contains('arDef')));
+  });
+
+  test('Dil paketi kayıt sırasını, id ve Arapça alanları değiştirmez', () async {
+    SharedPreferences.setMockInitialValues({'flutter.meaning_lang': 'tr'});
+    final base = await EmbeddedWords.load();
+    SharedPreferences.setMockInitialValues({'flutter.meaning_lang': 'en'});
+    final english = await EmbeddedWords.load();
+    expect(english.length, base.length);
+    for (var i = 0; i < base.length; i++) {
+      final a = {...base[i]}..remove('anlam')..remove('ornekCumleler');
+      final b = {...english[i]}..remove('anlam')..remove('ornekCumleler');
+      expect('$b', '$a', reason: '$i. kayıt');
+    }
   });
 
   test('her dilin veri sürümü farklı', () async {

@@ -226,8 +226,6 @@ class WordModel {
     
     if (lang.isEnglish) {
       return enTypeMap[normalizedType] ?? enTypeMap[turkishType] ?? turkishType;
-    } else if (lang.isArabic) {
-      return arTypeMap[normalizedType] ?? arTypeMap[turkishType] ?? turkishType;
     }
     
     // Türkçe için: Eğer dilbilgiselOzellikler'de tür varsa onu kullan, yoksa tip'i kullan

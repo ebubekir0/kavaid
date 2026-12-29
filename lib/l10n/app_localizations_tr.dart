@@ -1561,15 +1561,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dialectAz => 'Azerice';
 
   @override
-  String get prepositionsLabel => 'Harf-i cerle';
-
-  @override
-  String get tashkeelToggle => 'Hareke';
-
-  @override
-  String get tashkeelSettingHint => 'Tanım ve örneklerde harekeleri göster';
-
-  @override
   String get rootMatches => 'Kök eşleşme';
 
   @override
@@ -1577,9 +1568,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dictionaryLanguageHint => 'Kelime anlamlarının dili';
-
-  @override
-  String get arabicArabicDictionary => 'Arapça–Arapça sözlük';
 
   @override
   String get puanGonder => 'Gönder';

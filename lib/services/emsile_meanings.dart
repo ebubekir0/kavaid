@@ -14,8 +14,8 @@ import 'search_ranking.dart' show containsArabic, foldLatin, normalizeArabic;
 /// `assets/data/lang/emsile_<dil>.json.xz` kullanılır: anlam o dilin sözlüğünde aynı
 /// fiilin (yoksa masdarının ya da muzarisinin) maddesinden gelir, kartla aynıdır;
 /// maddesi olmayan fiilde boş kalır (tool/i18n/build_emsile_packs.py).
-/// Kendi sözlüğü olmayan arayüz dilleri İngilizce sözlükle açıldığı için İngilizceyi
-/// görür; Arapça–Arapça'da anlamlar ArabicDefinitions'tan gelir.
+/// Kendi sözlüğü olmayan arayüz dilleri (Arapça dahil) İngilizce sözlükle açıldığı için
+/// İngilizceyi görür.
 class EmsileMeanings {
   EmsileMeanings._();
 

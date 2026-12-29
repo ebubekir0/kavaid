@@ -4,8 +4,7 @@ import '../../models/word_model.dart';
 /// Çıkartmada kelimenin altına yazılacak anlam, kullanıcının sözlük dilinde.
 ///
 /// Sözlük kaydı "kahve, kahve çekirdeği, kafe" gibi virgülle ayrılmış kısa karşılıklardır; ilki
-/// yazılır, kullanıcı ötekilerden birini de seçebilir. Arapça sözlükte yazı yoktur: Arap kullanıcı
-/// kelimeyi zaten bilir ve maddesi uzun bir tanımdır; isterse kaydın İngilizce karşılığını ekler.
+/// yazılır, kullanıcı ötekilerden birini de seçebilir.
 class StickerLabels {
   const StickerLabels(this.choices, this.initial);
 
@@ -32,7 +31,7 @@ class StickerLabels {
     }
     final short = [for (final t in all) if (t.length <= _longest) t];
     final choices = (short.isEmpty ? all : short).take(6).toList();
-    return StickerLabels(choices, language == 'ar' || choices.isEmpty ? '' : choices.first);
+    return StickerLabels(choices, choices.isEmpty ? '' : choices.first);
   }
 
   static final _notArabic = RegExp('[^\u0621-\u063A\u0641-\u0652\u0670\u0671-\u06D3 ]');

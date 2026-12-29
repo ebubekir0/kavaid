@@ -93,10 +93,6 @@ class DictionaryLanguageTile extends StatelessWidget {
             for (final code in EmbeddedWords.availableLangs)
               ListTile(
                 title: Text(_name(code), style: TextStyle(color: isDarkMode ? Colors.white : Colors.black)),
-                subtitle: code == 'ar'
-                    ? Text(l10n.arabicArabicDictionary,
-                        style: TextStyle(color: isDarkMode ? const Color(0xFF8E8E93) : const Color(0xFF6D6D70)))
-                    : null,
                 trailing: code == current ? const Icon(Icons.check_rounded, color: Color(0xFF007AFF)) : null,
                 onTap: () {
                   Navigator.of(sheetContext).pop();

@@ -17,8 +17,7 @@ export 'embedded_words_meta.dart';
 /// Temel: `assets/data/sozluk.json.xz` (Arapça alanlar + Türkçe anlamlar; yalnız sözlük
 /// sürümü değişince çözülür, her açılışta değil). Anlam dili
 /// Türkçe değilse o dilin paketi (`assets/data/lang/<dil>.json.xz`, aynı kayıt sırasında)
-/// temel verinin üzerine uygulanır: anlam ve örnek çevirileri o dile geçer; Arapça–Arapça'da
-/// anlam İngilizce kalır, Arapça madde `dilbilgiselOzellikler['arDef']` içine konur.
+/// temel verinin üzerine uygulanır: anlam ve örnek çevirileri o dile geçer.
 /// Veri sürümü dille birlikte değiştiği için dil değişince yerel sözlük ve arama fihristi
 /// o dille yeniden kurulur. Veriyi güncellemek: `tool/build_dictionary_asset.py`,
 /// dil paketleri: `tool/i18n/build_lang_packs.py`.
@@ -37,13 +36,17 @@ class EmbeddedWords {
   /// Seçilebilen anlam dilleri: Türkçe (yerleşik) + uygulamadaki paketler.
   static List<String> get availableLangs => ['tr', ...langPacks.keys];
 
+  /// Kaldırılan sözlük dilleri ve yerlerine geçenler. Arapça–Arapça sözlük 7.4.0'dan sonra
+  /// kaldırıldı: onu kullananlar Arapça–İngilizceye geçer ([meaningLang]).
+  static const Map<String, String> _replacedLangs = {'ar': 'en'};
+
   static String? _current;
 
   /// Son okunan anlam dili (senkron erişim; [meaningLang] en az bir kez çağrıldıktan sonra).
   static String get currentLang => _current ?? defaultFor(LanguageService().uiLocale.languageCode);
 
   /// Arayüz diline göre varsayılan anlam dili: o dilin paketi varsa o, Türkçe ise Türkçe,
-  /// sözlüğü olmayan dillerde İngilizce.
+  /// sözlüğü olmayan dillerde ve Arapçada İngilizce (Arapça–İngilizce sözlük).
   ///
   /// Pakistan istisnası: telefonların çoğu İngilizce ayarlı olduğu için arayüz İngilizce
   /// açılır, ama kullanıcı Arapça–Urduca sözlük bekler (mağaza girişi de bunu söyler).
@@ -51,7 +54,7 @@ class EmbeddedWords {
   /// Profil > Sözlük dili'nden değiştirirse seçimi korunur.
   /// [deviceCountry] testler içindir; verilmezse cihazın bölge ayarı okunur.
   static String defaultFor(String uiLang, {String? deviceCountry}) {
-    if (_forcedMeaningLang.isNotEmpty) return _forcedMeaningLang;
+    if (availableLangs.contains(_forcedMeaningLang)) return _forcedMeaningLang;
     if (uiLang == 'tr') return 'tr';
     final country = deviceCountry ?? _deviceCountry;
     if (uiLang == 'en' && country == 'PK' && langPacks.containsKey('ur')) {
@@ -64,18 +67,24 @@ class EmbeddedWords {
   static String? get _deviceCountry =>
       PlatformDispatcher.instance.locale.countryCode?.toUpperCase();
 
-  static Future<String> meaningLang() async {
-    final saved = (await SharedPreferences.getInstance()).getString(meaningLangKey);
-    final lang = saved != null && availableLangs.contains(saved)
-        ? saved
-        : defaultFor(LanguageService().uiLocale.languageCode);
-    return _current = lang;
-  }
+  static Future<String> meaningLang() async =>
+      _current = await _savedLang() ?? defaultFor(LanguageService().uiLocale.languageCode);
 
   /// Anlam dili ayarlara kaydedilmiş mi (ilk açılışta [DictionaryLanguage.load] kaydeder).
-  static Future<bool> hasSavedLang() async {
-    final saved = (await SharedPreferences.getInstance()).getString(meaningLangKey);
-    return saved != null && availableLangs.contains(saved);
+  static Future<bool> hasSavedLang() async => await _savedLang() != null;
+
+  /// Ayarlara kaydedilmiş dil; yoksa ya da tanınmıyorsa null. Kaldırılmış bir dil kayıtlıysa
+  /// yerine geçen dil kaydedilir ve o döner: veri sürümü değiştiği için yerel sözlük açılışta
+  /// yeni dille kurulur. Listelere, kayıtlı kelimelere ve "kendisi seçti" işaretine dokunulmaz.
+  static Future<String?> _savedLang() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(meaningLangKey);
+    final replacement = _replacedLangs[saved];
+    if (replacement != null) {
+      await prefs.setString(meaningLangKey, replacement);
+      return replacement;
+    }
+    return saved != null && availableLangs.contains(saved) ? saved : null;
   }
 
   /// Kullanıcı sözlük dilini kendisi seçtiyse true. Yalnız tanıtım ekranında önemlidir:
@@ -95,9 +104,7 @@ class EmbeddedWords {
   static Future<String> currentVersion() async {
     final lang = await meaningLang();
     final pack = langPacks[lang];
-    if (pack == null) return embeddedWordsVersion;
-    final en = lang == 'ar' ? '_${langPacks['en']!.version}' : '';
-    return '${embeddedWordsVersion}_${lang}_${pack.version}$en';
+    return pack == null ? embeddedWordsVersion : '${embeddedWordsVersion}_${lang}_${pack.version}';
   }
 
   static Future<Uint8List> _asset(String path) async {
@@ -105,40 +112,27 @@ class EmbeddedWords {
     return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   }
 
-  /// Sözlüğün ham baytları: temel veri + seçili dilin paketi (Arapçada İngilizce de).
+  /// Sözlüğün ham baytları: temel veri + seçili dilin paketi (Türkçede null).
   /// Ana izolede çağrılmalı (rootBundle); çözme işi [decode] ile arka planda yapılır.
-  static Future<List<Object?>> loadSources() async {
-    final lang = await meaningLang();
+  static Future<List<Uint8List?>> loadSources() async {
+    final pack = langPacks[await meaningLang()];
     final base = await _asset(embeddedWordsAsset);
-    if (lang == 'tr' || !langPacks.containsKey(lang)) return [lang, base, null, null];
-    final pack = await _asset(langPacks[lang]!.asset);
-    final en = lang == 'ar' ? await _asset(langPacks['en']!.asset) : null;
-    return [lang, base, pack, en];
+    return [base, pack == null ? null : await _asset(pack.asset)];
   }
 
   /// [loadSources] çıktısını kelime listesine çözer. Ağır bir iş olduğu için arka plan
   /// izolesinde çağrılmalı.
-  static List<Map<String, dynamic>> decode(List<Object?> sources) {
-    final lang = sources[0] as String;
-    final words = List<Map<String, dynamic>>.from(
-      jsonDecode(utf8.decode(XZDecoder().decodeBytes(sources[1] as Uint8List))) as List,
-    );
-    final pack = sources[2] as Uint8List?;
-    if (pack == null) return words;
-    final en = sources[3] as Uint8List?;
-    if (lang == 'ar') {
-      if (en != null) _applyTranslations(words, _decodePack(en));
-      _applyArabic(words, _decodePack(pack));
-    } else {
-      _applyTranslations(words, _decodePack(pack));
-    }
+  static List<Map<String, dynamic>> decode(List<Uint8List?> sources) {
+    final words = List<Map<String, dynamic>>.from(_decodeList(sources[0]!));
+    final pack = sources[1];
+    if (pack != null) _applyTranslations(words, _decodeList(pack));
     return words;
   }
 
-  static List<dynamic> _decodePack(Uint8List xz) =>
+  static List<dynamic> _decodeList(Uint8List xz) =>
       jsonDecode(utf8.decode(XZDecoder().decodeBytes(xz))) as List<dynamic>;
 
-  /// Çeviri dili: [anlam, [örnek çevirileri]]. Sonucu olmayan kayıt Türkçe kalır.
+  /// Dil paketi: [anlam, [örnek çevirileri]]. Sonucu olmayan kayıt Türkçe kalır.
   static void _applyTranslations(List<Map<String, dynamic>> words, List<dynamic> items) {
     for (var i = 0; i < words.length && i < items.length; i++) {
       final item = items[i];
@@ -156,18 +150,6 @@ class EmbeddedWords {
         });
       }
       word['ornekCumleler'] = examples;
-    }
-  }
-
-  /// Arapça–Arapça madde: {"s": [[tanım, örnek]], "p": [[kalıp, anlam]]}.
-  static void _applyArabic(List<Map<String, dynamic>> words, List<dynamic> items) {
-    for (var i = 0; i < words.length && i < items.length; i++) {
-      final item = items[i];
-      if (item is! Map) continue;
-      final word = words[i];
-      final gram = Map<String, dynamic>.from(word['dilbilgiselOzellikler'] as Map? ?? const {});
-      gram['arDef'] = item;
-      word['dilbilgiselOzellikler'] = gram;
     }
   }
 

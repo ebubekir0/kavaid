@@ -1586,16 +1586,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get dialectAz => 'Ozarbayjon tili';
 
   @override
-  String get prepositionsLabel => 'Harf-i cer bilan';
-
-  @override
-  String get tashkeelToggle => 'Harakat';
-
-  @override
-  String get tashkeelSettingHint =>
-      'Ta’rif va misollarda harakatlarni ko‘rsatish';
-
-  @override
   String get rootMatches => 'Bir xil o‘zak';
 
   @override
@@ -1603,9 +1593,6 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get dictionaryLanguageHint => 'So‘z ma’nolari tili';
-
-  @override
-  String get arabicArabicDictionary => 'Arabcha–arabcha lug‘at';
 
   @override
   String get puanGonder => 'Yuborish';

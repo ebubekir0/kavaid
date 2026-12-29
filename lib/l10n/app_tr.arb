@@ -1977,18 +1977,6 @@
   "@dialectAz": {
     "description": "Çeviri ekranında dil/lehçe adı (dil seçici listesi)."
   },
-  "prepositionsLabel": "Harf-i cerle",
-  "@prepositionsLabel": {
-    "description": "Arapça kelime kartında harf-i cerli (edatlı) kullanımlar bölümünün kısa başlığı; Arapçada \"مع حروف الجر\"."
-  },
-  "tashkeelToggle": "Hareke",
-  "@tashkeelToggle": {
-    "description": "Arapça kelime kartında tanım ve örneklerde harekeyi açıp kapatan düğme; Arapçada \"التشكيل\"."
-  },
-  "tashkeelSettingHint": "Tanım ve örneklerde harekeleri göster",
-  "@tashkeelSettingHint": {
-    "description": "Profildeki hareke ayarının açıklaması (yalnız Arapça anlam dilinde görünür)."
-  },
   "rootMatches": "Kök eşleşme",
   "@rootMatches": {
     "description": "Arama sonuçlarında aynı kökten gelen kelimelerin bölüm başlığı."
@@ -2000,10 +1988,6 @@
   "dictionaryLanguageHint": "Kelime anlamlarının dili",
   "@dictionaryLanguageHint": {
     "description": "Sözlük dili ayarının açıklaması."
-  },
-  "arabicArabicDictionary": "Arapça–Arapça sözlük",
-  "@arabicArabicDictionary": {
-    "description": "Sözlük dili listesinde Arapça seçeneğinin altındaki açıklama."
   },
   "puanGonder": "Gönder",
   "simdiDegil": "Şimdi değil",

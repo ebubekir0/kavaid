@@ -1609,16 +1609,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dialectAz => 'Aserbaidschanisch';
 
   @override
-  String get prepositionsLabel => 'mit Präpositionen';
-
-  @override
-  String get tashkeelToggle => 'Vokalzeichen';
-
-  @override
-  String get tashkeelSettingHint =>
-      'Vokalzeichen in Definitionen und Beispielen zeigen';
-
-  @override
   String get rootMatches => 'Gleiche Wurzel';
 
   @override
@@ -1626,9 +1616,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dictionaryLanguageHint => 'Sprache der Wortbedeutungen';
-
-  @override
-  String get arabicArabicDictionary => 'Arabisch–arabisches Wörterbuch';
 
   @override
   String get puanGonder => 'Senden';

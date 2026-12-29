@@ -129,11 +129,8 @@ class LanguageService extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Aşağıdaki üçü eski İngilizce/Arapça sürüm denemesinden kalma: sözlük verisi ve
+  // Aşağıdakiler eski İngilizce sürüm denemesinden kalma: sözlük verisi ve
   // kartlar hâlâ Türkçe akışla çalıştığı için sabit. Arayüz dili için isTurkishUi/isRtl.
-
-  /// Eski sürüm bayrağı - her zaman false
-  bool get isArabic => false;
 
   /// Eski sürüm bayrağı - her zaman true
   bool get isTurkish => true;

@@ -44,7 +44,6 @@ import 'package:provider/provider.dart';
 import 'services/purchase_manager.dart';
 import 'package:kavaid/l10n/l10n.dart';
 import 'package:kavaid/services/learn_language.dart';
-import 'services/arabic_definitions.dart';
 import 'services/dictionary_language.dart';
 
 // Custom ScrollBehavior - overscroll glow efektini kaldırmak için
@@ -404,11 +403,10 @@ Future<void> main() async {
 
       // Arayüz dili ilk kareden önce belli olsun (tek SharedPreferences okuması)
       await LanguageService().initialize();
-      // 22 MB'lık Arapça sözlük açılışı bekletmesin; yüklenince kartlar yenilenir
+      // Sözlük dili de belli olsun; kaldırılmış bir dil kayıtlıysa yerine geçene burada geçilir
       await DictionaryLanguage.load();
       // Öğren sekmesi hangi anlam dillerinde açık (küçük JSON, alt menü ilk karede doğru çıksın)
       await LearnLanguage.loadMeta();
-      unawaited(ArabicDefinitions.instance.initialize());
 
       // 🚀 ÖNCELİK 3: Uygulamayı çalıştır! (Fontlar ve tema hazır, UI anında görünür)
       PerfLog.mark('runApp');

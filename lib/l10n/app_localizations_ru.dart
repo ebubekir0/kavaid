@@ -1610,16 +1610,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dialectAz => 'Азербайджанский';
 
   @override
-  String get prepositionsLabel => 'С предлогами';
-
-  @override
-  String get tashkeelToggle => 'Огласовки';
-
-  @override
-  String get tashkeelSettingHint =>
-      'Показывать огласовки в определениях и примерах';
-
-  @override
   String get rootMatches => 'Тот же корень';
 
   @override
@@ -1627,9 +1617,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dictionaryLanguageHint => 'Язык значений слов';
-
-  @override
-  String get arabicArabicDictionary => 'Арабско-арабский словарь';
 
   @override
   String get puanGonder => 'Отправить';

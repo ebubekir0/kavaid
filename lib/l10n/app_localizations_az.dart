@@ -1574,15 +1574,6 @@ class AppLocalizationsAz extends AppLocalizations {
   String get dialectAz => 'Azərbaycan';
 
   @override
-  String get prepositionsLabel => 'Hərfi-cərlə';
-
-  @override
-  String get tashkeelToggle => 'Hərəkə';
-
-  @override
-  String get tashkeelSettingHint => 'Tərif və nümunələrdə hərəkələri göstər';
-
-  @override
   String get rootMatches => 'Eyni kök';
 
   @override
@@ -1590,9 +1581,6 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get dictionaryLanguageHint => 'Söz mənalarının dili';
-
-  @override
-  String get arabicArabicDictionary => 'Ərəbcə–ərəbcə lüğət';
 
   @override
   String get puanGonder => 'Göndər';

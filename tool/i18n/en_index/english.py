@@ -92,7 +92,20 @@ WNPOS = {}          # kelime -> {tür: etiketli kullanım sayısı}
 SYNONYMS = {}       # (kelime, tür) -> sıralı eş anlamlılar
 
 
+PERSON = set()          # ilk anlamı insan olan isimler: teacher, soldier
+
+
 def load_wordnet(folder):
+    first_sense = {}
+    for line in open(os.path.join(folder, 'index.noun'), encoding='latin-1'):
+        if not line.startswith('  '):
+            a = line.split()
+            first_sense[a[0].replace('_', ' ')] = a[-int(a[2])]
+    for line in open(os.path.join(folder, 'data.noun'), encoding='latin-1'):
+        a = line.split(' ')
+        if line[:1].isdigit() and a[1] == '18':
+            words = (a[4 + 2 * q].replace('_', ' ') for q in range(int(a[3], 16)))      # özel adlar büyük harfli
+            PERSON.update(w for w in words if first_sense.get(w) == a[0])
     for name, pos in WN_FILES.items():
         for line in open(os.path.join(folder, 'index.' + name), encoding='latin-1'):
             if not line.startswith('  '):
@@ -114,6 +127,13 @@ def load_wordnet(folder):
             for x in words:
                 syn[(x, pos)].update(y for y in words if y != x)
     SYNONYMS.update({k: sorted(v) for k, v in syn.items()})
+
+
+def is_plural(w):
+    """books, children: yalnız çoğul biçim olarak kullanılan yazılış (glasses, news gibi ayrı anlamlılar değil)."""
+    own = sum(WNPOS.get(w, {}).values())
+    bases = [b for b, _, k in lemmas(w) if k == 'pl' and 'n' in WNPOS.get(b, {})]
+    return bool(bases) and (w not in WNPOS or any(sum(WNPOS[b].values()) > 2 * own for b in bases))
 
 
 def regular_bases(w):
@@ -263,6 +283,8 @@ def _ipa(phones, word=''):
     if vowels and phones[first] == 'IY0' and re.match('(be|de|pre|re|e)', word) and not (
             phones[first + 1:first + 2] or ['AA1'])[0][-1].isdigit():
         phones[first] = 'IH0'                   # return: rɪˈtɜːrn (ama create: kriˈeɪt)
+    if word.endswith('y') and phones[-1] == 'IY3':
+        phones[-1] = 'IY0'                      # patiently: ˈpeɪʃəntli
     marks = {}
     if len(vowels) > 1:
         for n, i in enumerate(vowels):

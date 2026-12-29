@@ -181,6 +181,8 @@ class Index:
         def scan(span):
             found = collections.defaultdict(list)
             for i in range(*span):
+                if i in self.cands.excluded:
+                    continue
                 for k, arabic, text in example_pairs(self.words[i], self.translations[i]):
                     if not re.match(r"^[A-Z\"'“].*[.!?\"”]$", text) or not arabic:
                         continue
@@ -199,7 +201,8 @@ class Index:
                         for low in wanted[key] & present:
                             exact = low in words or ' ' in low
                             r = found[(low, key)]
-                            r.append((cost + (0 if exact else 0.7) - (0.5 if self.cands.keys[i] == key else 0), i, k))
+                            own = self.cands.keys[i] == key         # kelimenin kendi kaydının örneği
+                            r.append((cost + (0 if exact else 0.7) - (2.5 if own else 0), i, k))
                             if len(r) > 6:
                                 r.sort()
                                 del r[3:]

@@ -9,7 +9,7 @@ import re
 
 from arabic import AR_TOKEN, bare, canon, no_article, shadda_first, skeleton, strip_case
 from candidates import PREPOSITION, SYNONYM
-from english import WNPOS
+from english import PERSON, WNPOS, is_plural
 
 MAX_PER_TYPE = 6
 ADVERBIAL = ('adv', 'hal', 'prep+noun', 'particle')
@@ -26,7 +26,13 @@ something anyone anybody anything everyone everybody everything nobody nothing n
 here there now then again too also very just only even still already yet ever never always else""".split())
 _PREPOSITION_START = set('in on at by for with without from to into of under over between among during before after '
                          'against through beyond within like as'.split())
-_FEMALE = set('female pregnant menstruating nursing'.split())       # karşılığın müennes kalması doğru olanlar
+# WordNet'te olmayan birleşik sıfatlar: well-loved, long-haired, bejeweled
+_ADJECTIVE_ENDING = re.compile('(?:[^e]ed|able|ible|ful|less|ous|ish|like|worthy|proof|looking|minded|free|known|made|'
+                               'born|sized|shaped)$')
+# Karşılığın müennes kalması doğru olanlar
+_FEMALE = re.compile('^(?:female|pregnant|menstruating|nursing|nurse|wife|woman|lady|queen|mother|daughter|sister|aunt|'
+                     'girl|widow|bride|nun|maid|midwife|witch|whore|prostitute|niece|nanny|singer|dancer|'
+                     '.*(?:ess|woman|wife|girl|mother|daughter|maid))$')
 
 
 def _letters(key):
@@ -50,6 +56,8 @@ class Entries:
             if key[0] == 'n':
                 self._by_letters[skeleton(key[1])].append(key)
         self.attested = self._nominatives()
+        plurals = ((w.get('dilbilgiselOzellikler') or {}).get('cogulForm') or '' for w in self.words)
+        self._nominative_plurals = {canon(x)[:-3]: x for x in plurals if x.endswith('ُونَ')}
 
     # ---------------------------------------------------------------- gösterilen yazılış
 
@@ -134,7 +142,7 @@ class Entries:
             w = self.attested.get('~' + key[1][:-1])
             return self._top(w).replace('ٌ', 'ٍ') if w else re.sub('[ُْ]$', '', h)
         if pos == 'a' and re.search('ِيّ[ُِ]$', h) and no_article(c)[1]:       # nisbe sıfatı: الْجُنُوبِيُّ -> جُنُوبِيٌّ
-            x = re.sub('^اَ?لْ?', '', h)
+            x = re.sub('^ِا', 'اِ', re.sub('^اَ?لْ?', '', h))
             return re.sub('[ُِ]$', 'ٌ', x[0] + re.sub('^ّ', '', x[1:]))
         return self._nominative_ending(h)
 
@@ -179,6 +187,8 @@ class Entries:
     def part_of_speech(self, low, found):
         """İngilizce kelimenin bu karşılıktaki türü: n, a, r."""
         wn = _not_verb(low)
+        if not set(wn) & {'n', 'a'} and is_plural(low):     # needs: WordNet'te yalnız zarf
+            wn = {'n': 1}
         ty = collections.Counter(self.types[i] for _, i, _ in found).most_common(1)[0][0]
         adverbial = ty in ('adv', 'hal', 'prep+noun')
         if not wn:
@@ -187,13 +197,14 @@ class Entries:
                     return 'r'
             elif low.endswith('ly') and (adverbial or ty in ('masdar', 'noun')):
                 return 'r'
-            if ty in ('adj', 'elative') or ty == 'participle' and ' ' not in low:
+            if ty in ('adj', 'elative') or ' ' not in low and (
+                    ty == 'participle' or ty == 'noun' and _ADJECTIVE_ENDING.search(low)):
                 return 'a'
             return 'r' if adverbial else 'n'
         if ty in ('noun', 'masdar', 'phrase', 'proper') and set(wn) & {'n', 'a'}:
             wn = {p: c for p, c in wn.items() if p != 'r'}
-        if ty == 'masdar' and low.endswith('ing'):
-            return 'n'
+        if low.endswith('ing') and ty in ('masdar', 'participle'):
+            return 'n' if ty == 'masdar' else 'a'       # playing: لَعِبٌ isim, لَاعِبٌ sıfat
         if len(wn) == 1:
             return next(iter(wn))
         if adverbial or ty == 'particle':
@@ -237,14 +248,14 @@ class Entries:
         exact, loose = [], []
         if stem.endswith('ة'):
             x = canon(strip_case(stem[:-1]))
-            exact += [x, re.sub('[ِ]?ي$', '', x)]
+            exact += [x, re.sub('[ِ]?ي$', '', x), re.sub('ئ$', 'ء', x)]     # مَلِيئَةٌ -> مَلِيءٌ
         m = re.match('^(.)(.)(.)اء$', letters)
         if m:
             loose.append('ا' + ''.join(m.groups()))
         for ending, long in (('ون', 'و'), ('ين', 'ي'), ('ات', 'ا')):
             if stem.endswith(long + ending[1]) and len(letters) > 4:
                 x = strip_case(stem[:-2])
-                exact += [x, x + 'ة'] if ending == 'ات' else [x]
+                exact += [x + 'ة', x] if ending == 'ات' else [x]
         groups = self.c.groups
         meanings = {g for i in groups[key] for g in self.c.glosses(i)}
         words = {w for g in meanings for w in g.split() if len(w) > 3}
@@ -289,6 +300,7 @@ class Entries:
 
     def _merge_forms(self, low, pos, groups):
         """Müennes, çoğul ve ön ekli kayıtlar kelimenin yalın kaydında birleşir."""
+        merged = collections.defaultdict(list)          # öbek -> içinde birleşen öbekler
         only_plural = lambda i, key: re.search('(ِينَ|ُونَ)$', self.words[i]['harekeliKelime'].strip()) and (
             key[1][:1] == 'م' or skeleton(key[1])[:-2] in self._by_letters)
         if pos in 'na':
@@ -296,11 +308,12 @@ class Entries:
                 if len(groups) > 1 and self._has_prefix(key):
                     del groups[key]
                     continue
-                if pos == 'n' and not re.search('(و|ي|ا)[نت]$', key[1]) or pos == 'a' and low in _FEMALE:
+                if pos == 'n' and not re.search('(و|ي|ا)[نت]$', key[1]) or pos == 'a' and _FEMALE.match(low):
                     continue
                 plain = self._plain_form(key)
                 if plain:
                     score, found = groups.pop(key)
+                    merged[plain].append(key)
                     if plain in groups:
                         groups[plain] = (max(score, groups[plain][0]) + 0.3, groups[plain][1])
                     else:
@@ -310,6 +323,15 @@ class Entries:
             if len(groups) > 1 and any(q in groups and q != key for q in self.c.plural_of.get(key[1], ())):
                 del groups[key]
         if pos in 'na':
+            if pos == 'n' and low in PERSON and not _FEMALE.match(low):
+                for key in list(groups):                # teacher: مُعَلِّمٌ varken مُعَلِّمَةٌ ayrıca yazılmaz
+                    male = ('n', canon(strip_case(key[1][:-1])))
+                    if key[1].endswith('ة') and male in groups and (
+                            re.search('^مُ|^.َ.َّا.$|^.ا.ِ.$|يّ$', male[1])
+                            or re.search(r'\b(?:female|woman|lady|girl)\b', ' '.join(
+                                g for i in self.c.groups[key] for g in self.c.glosses(i)))):
+                        groups[male] = (max(groups[male][0], groups.pop(key)[0]), groups[male][1])
+                        merged[male].append(key)
             for key in list(groups):                    # مُخْلِصِينَ tek başına karşılık olmaz
                 if len(groups) > 1 and all(only_plural(i, key) for _, i, _ in groups[key][1]):
                     del groups[key]
@@ -320,6 +342,7 @@ class Entries:
                 for key in adjectival:
                     score, found = groups[key]
                     groups[key] = (score - (2.5 if key[1].endswith(('يّ', 'يَّة')) else 1.2), found)
+        return merged
 
     def _one_per_word(self, ranked):
         """Aynı harflerle yazılan (yanlış harekeli kopya, الـ'lı/الـ'sız) kayıtlardan biri kalır."""
@@ -337,7 +360,7 @@ class Entries:
                 out[n] = (out[n][0], key, i)            # الْقَاضِي yerine قَاضٍ
         return out
 
-    def _cut(self, low, ranked, groups):
+    def _cut(self, low, ranked, groups, merged):
         """Zayıf karşılıklar atılır; az kalırsa ilk anlamı bu olan yaygın kelimelerle üçe tamamlanır."""
         best = ranked[0][0]
         limit = max(2.4, 0.36 * best) if best >= 4.5 else max(1.8, 0.45 * best) if best >= 3 else min(1.5, best)
@@ -346,8 +369,32 @@ class Entries:
             position(x) >= 2 and self._share(low, x[1]) < 0.06)]
         if len(kept) < 3:
             kept += [x for x in ranked if x not in kept and x[0] >= 1.6 and position(x) <= 1
-                     and self.e.ar[x[1]] >= 5][:3 - len(kept)]
+                     and sum(self.e.ar[k] for k in [x[1], *merged.get(x[1], ())]) >= 5][:3 - len(kept)]
         return kept
+
+    def _in_plural(self, items):
+        """criminals: مُجْرِمٌ kaydı, kaydın kendi çoğul bilgisiyle (مُجْرِمُونَ) gösterilir; çoğulu bilinmeyen
+        tekil karşılıklar, çoğul olanı varken düşer."""
+        out, shown, singular = [], set(), []
+        for text, i, score, key in items:
+            plural = (self.words[i].get('dilbilgiselOzellikler') or {}).get('cogulForm') or ''
+            if text.endswith('ِينَ'):                    # مُسْلِمِينَ kaydı: tekil kaydın çoğul bilgisindeki مُسْلِمُونَ
+                text = self._nominative_plurals.get(canon(text)[:-3], text)
+            text = re.sub('َاتٍ$', 'َاتٌ', text)
+            if key[0] == 'n' and not self._is_plural_record(key, i):
+                plural = re.split('[,،/]', plural)[0].strip()
+                if not plural:
+                    singular.append((text, i, score, key))
+                    continue
+                text = plural
+            if canon(text) not in shown:
+                shown.add(canon(text))
+                out.append((text, i, score, key))
+        return out or singular
+
+    def _is_plural_record(self, key, i):
+        return key[1] in self.c.plural_of or bool(re.search('(?:ُون|ِين|َات)$', key[1])) or any(
+            is_plural(g) for g in self.c.glosses(i)[:2])
 
     @staticmethod
     def _keep_in_one_type(low, result):
@@ -372,17 +419,20 @@ class Entries:
                     by_pos[pos][key] = (self.score(low, key, min(r[0] for r in found)), found)
         result = {}
         for pos, groups in by_pos.items():
-            self._merge_forms(low, pos, groups)
+            merged = self._merge_forms(low, pos, groups)
             ranked = sorted(((score, key, self.record_order(key, found)[0]) for key, (score, found) in groups.items()),
                             key=lambda x: (-x[0], x[2]))
             shown, out = set(), []
-            for score, key, i in self._cut(low, self._one_per_word(ranked), groups):
+            for score, key, i in self._cut(low, self._one_per_word(ranked), groups, merged):
                 text = self.display(key, i, pos)
                 if canon(text) not in shown:            # صَادِقٌ iki kez (müzekker ve müennes kayıt)
                     shown.add(canon(text))
                     out.append((text, i, score, key))
-            result[pos] = ([x for x in out if not self._is_doubtful(x[3], x[1])] or out)[:MAX_PER_TYPE]
+            out = [x for x in out if not self._is_doubtful(x[3], x[1])] or out
+            result[pos] = (self._in_plural(out) if pos == 'n' and is_plural(low) else out)[:MAX_PER_TYPE]
         self._keep_in_one_type(low, result)
+        if low.endswith('ing') and 'n' in result and 'a' in result and 'a' not in WNPOS.get(low, {}):
+            del result['a']                             # meeting: مُلْتَقٍ ayrı bir sıfat maddesi değil
         top = max((r[0][2] for r in result.values()), default=0)
         for pos in list(result):                        # başka türde güçlü karşılık varken zayıf tür kümesi
             s = result[pos][0][2]

@@ -80,7 +80,7 @@ class Overrides:
             head = words[i]['harekeliKelime']
             # aynı kelimenin cümlede geçen başka hâli de olur: 3343:الْيَوْمَ
             if canon(text) not in (canon(head), present(i)) and not (
-                    skeleton(noun_stem(text)) == skeleton(noun_stem(head)) and self._in_sentences(text)):
+                    skeleton(noun_stem(head)) in (skeleton(noun_stem(text)), skeleton(text)) and self._in_sentences(text)):
                 self.errors.append(f'{low}: {i}. kayıt {text} değil')
             return text, i
         found = self._by_headword.get(text) or self._by_canon.get(canon(text)) or []

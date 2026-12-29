@@ -50,7 +50,7 @@ def no_article(s):
     m = re.match('^اَ?ل', s)
     if not m or len(bare(s)) < 4:
         return s, False
-    r = s[m.end():]
+    r = re.sub('^ِا', 'اِ', s[m.end():])        # الِاجْتِمَاعُ -> اِجْتِمَاعُ
     if len(r) > 1 and r[1] == 'ّ':
         r = r[0] + r[2:]
     return r, True

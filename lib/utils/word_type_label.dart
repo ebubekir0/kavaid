@@ -102,6 +102,22 @@ String _label(WordType type) => switch (type) {
       WordType.idiom => l10n.typeIdiom,
     };
 
+/// İngilizce dizindeki tür harfinin (english_index.dart) arayüz dilindeki etiketi.
+String englishTypeLabel(String type) => _label(switch (type) {
+      'v' => WordType.verb,
+      'a' => WordType.adjective,
+      'r' => WordType.adverb,
+      'pron' => WordType.pronoun,
+      'prep' => WordType.preposition,
+      'part' => WordType.particle,
+      'int' => WordType.interrogative,
+      'dem' => WordType.demonstrative,
+      'rel' => WordType.relative,
+      'num' => WordType.number,
+      'expr' => WordType.expression,
+      _ => WordType.noun,
+    });
+
 /// Kelime kartındaki tür etiketi. Türkçe arayüzde kısa özgün yazım korunur;
 /// uzun yazımlar ve diğer diller ortak türün kısa etiketini alır. Tanınmayan
 /// tür diğer dillerde gösterilmez (Türkçe metin sızmasın).

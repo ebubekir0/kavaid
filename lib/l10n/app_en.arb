@@ -550,5 +550,7 @@
   "soruCumleAnlam": "Translate {sentence}",
   "soruAyniKok": "What shares a root with {word}?",
   "soruTur": "What type of word is {word}?",
-  "soruYenile": "Refresh"
+  "soruYenile": "Refresh",
+  "englishFormOf": "{form}: a form of {base}",
+  "otherEnglishWords": "Other English words"
 }

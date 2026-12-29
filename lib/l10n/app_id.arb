@@ -550,5 +550,7 @@
   "soruCumleAnlam": "Apa arti {sentence}?",
   "soruAyniKok": "Kata apa seakar dengan {word}?",
   "soruTur": "{word} termasuk jenis kata apa?",
-  "soruYenile": "Segarkan"
+  "soruYenile": "Segarkan",
+  "englishFormOf": "{form}: bentuk dari {base}",
+  "otherEnglishWords": "Kata bahasa Inggris lainnya"
 }

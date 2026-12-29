@@ -550,5 +550,7 @@
   "soruCumleAnlam": "{sentence} nima degani?",
   "soruAyniKok": "{word} bilan o‘zakdosh so‘zlar qaysi?",
   "soruTur": "{word} qaysi so‘z turkumi?",
-  "soruYenile": "Yangilash"
+  "soruYenile": "Yangilash",
+  "englishFormOf": "{form}: {base} so‘zining shakli",
+  "otherEnglishWords": "Boshqa inglizcha so‘zlar"
 }

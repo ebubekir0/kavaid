@@ -69,8 +69,8 @@ BoxDecoration _sectionDecoration(WordCardColors c) => BoxDecoration(
 );
 
 /// Bölüm başlığı etiketi ("Çoğul", "Mazi", "Örnek Cümleler"...).
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text, {super.key});
 
   final String text;
 
@@ -130,7 +130,7 @@ class WordHeadline extends StatelessWidget {
         ? word.harekeliKelime!
         : word.kelime;
     final root = cleanRoot(word.koku);
-    final typeChip = _buildTypeChip(c);
+    final typeChip = _buildTypeChip();
 
     final titleWidget = Flexible(
       flex: 3,
@@ -185,7 +185,7 @@ class WordHeadline extends StatelessWidget {
   }
 
   /// Kelime türü etiketi; arayüz dilinde kısa ad (lib/utils/word_type_label.dart).
-  Widget? _buildTypeChip(WordCardColors c) {
+  Widget? _buildTypeChip() {
     String? rawType;
     if (word.dilbilgiselOzellikler?.containsKey('tur') == true) {
       rawType = word.dilbilgiselOzellikler!['tur']?.toString();
@@ -195,6 +195,20 @@ class WordHeadline extends StatelessWidget {
     final typeText = rawType == null ? null : wordTypeLabel(rawType);
     if (typeText == null) return null;
 
+    return WordTypeChip(typeText, isDarkMode: isDarkMode);
+  }
+}
+
+/// Kelime türü etiketi ("اسم", "Verb").
+class WordTypeChip extends StatelessWidget {
+  const WordTypeChip(this.label, {super.key, required this.isDarkMode});
+
+  final String label;
+  final bool isDarkMode;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = WordCardColors.of(context, isDarkMode);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
@@ -202,7 +216,7 @@ class WordHeadline extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        typeText,
+        label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
@@ -380,7 +394,7 @@ class PluralBox extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _SectionLabel(label),
+            SectionLabel(label),
             const SizedBox(height: 2),
             Center(
               child: Text(
@@ -449,7 +463,7 @@ class ConjugationRow extends StatelessWidget {
       decoration: _sectionDecoration(c),
       child: Column(
         children: [
-          _SectionLabel(title),
+          SectionLabel(title),
           Expanded(
             child: Center(
               // Uzun formlar "…" ile kesilmek yerine sığacak kadar küçülür.
@@ -509,7 +523,7 @@ class ExampleSentences extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _SectionLabel(
+          SectionLabel(
             l10n.ornekCumleler,
           ),
           const SizedBox(height: 6),
@@ -607,32 +621,42 @@ class ExampleSentences extends StatelessWidget {
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Tooltip(
-            message: l10n.cumleyiDinle,
-            child: InkWell(
-              key: const ValueKey('example-speak'),
-              onTap: () => speak(arabic),
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                width: 32,
-                height: 32,
-                margin: const EdgeInsetsDirectional.only(end: 8, top: 4),
-                decoration: BoxDecoration(
-                  color: c.accentSoft(),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.volume_up_rounded,
-                  size: 18,
-                  color: c.accent,
-                ),
-              ),
-            ),
+          ExampleSpeakButton(
+            key: const ValueKey('example-speak'),
+            isDarkMode: isDarkMode,
+            onTap: () => speak(arabic),
           ),
           Expanded(child: text),
         ],
       ),
     ];
+  }
+}
+
+/// Örnek cümlenin yanındaki yuvarlak seslendirme simgesi.
+class ExampleSpeakButton extends StatelessWidget {
+  const ExampleSpeakButton({super.key, required this.isDarkMode, required this.onTap});
+
+  final bool isDarkMode;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = WordCardColors.of(context, isDarkMode);
+    return Tooltip(
+      message: l10n.cumleyiDinle,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          width: 32,
+          height: 32,
+          margin: const EdgeInsetsDirectional.only(end: 8, top: 4),
+          decoration: BoxDecoration(color: c.accentSoft(), shape: BoxShape.circle),
+          child: Icon(Icons.volume_up_rounded, size: 18, color: c.accent),
+        ),
+      ),
+    );
   }
 }
 

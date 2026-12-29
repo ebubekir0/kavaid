@@ -1861,4 +1861,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get soruYenile => 'Yenile';
+
+  @override
+  String englishFormOf(Object form, Object base) {
+    return '$form: $base kelimesinin bir biçimi';
+  }
+
+  @override
+  String get otherEnglishWords => 'Diğer İngilizce kelimeler';
 }

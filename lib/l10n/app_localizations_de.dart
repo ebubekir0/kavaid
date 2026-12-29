@@ -1910,4 +1910,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get soruYenile => 'Neu laden';
+
+  @override
+  String englishFormOf(Object form, Object base) {
+    return '$form: Form von $base';
+  }
+
+  @override
+  String get otherEnglishWords => 'Weitere englische Wörter';
 }

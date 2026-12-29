@@ -550,5 +550,7 @@
   "soruCumleAnlam": "{sentence} মানে কী?",
   "soruAyniKok": "{word} এর একই মূলের শব্দ কী কী?",
   "soruTur": "{word} কোন ধরনের শব্দ?",
-  "soruYenile": "রিফ্রেশ"
+  "soruYenile": "রিফ্রেশ",
+  "englishFormOf": "{form}: {base}-এর একটি রূপ",
+  "otherEnglishWords": "অন্যান্য ইংরেজি শব্দ"
 }

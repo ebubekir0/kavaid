@@ -1881,4 +1881,12 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get soruYenile => 'تازہ کریں';
+
+  @override
+  String englishFormOf(Object form, Object base) {
+    return '$form: $base کی ایک شکل';
+  }
+
+  @override
+  String get otherEnglishWords => 'دیگر انگریزی الفاظ';
 }

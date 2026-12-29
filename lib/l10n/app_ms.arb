@@ -550,5 +550,7 @@
   "soruCumleAnlam": "Maksud {sentence}?",
   "soruAyniKok": "Kata apa seakar dengan {word}?",
   "soruTur": "{word} termasuk jenis kata apa?",
-  "soruYenile": "Muat semula"
+  "soruYenile": "Muat semula",
+  "englishFormOf": "{form}: bentuk bagi {base}",
+  "otherEnglishWords": "Perkataan Inggeris lain"
 }

@@ -22,13 +22,16 @@ import 'package:kavaid/features/questions/question_pills.dart';
 import 'package:kavaid/l10n/l10n.dart';
 import 'package:kavaid/models/word_model.dart';
 import 'package:kavaid/screens/translation_screen.dart';
+import 'package:kavaid/services/database_service.dart';
 import 'package:kavaid/services/dictionary_language.dart';
 import 'package:kavaid/services/emsile_meanings.dart';
+import 'package:kavaid/services/english_dictionary.dart';
 import 'package:kavaid/services/language_service.dart';
 import 'package:kavaid/widgets/ai_answer_text.dart';
 import 'package:kavaid/widgets/ai_chat_sheet.dart';
 import 'package:kavaid/widgets/app_intro_screen.dart';
 import 'package:kavaid/widgets/emsile_view.dart';
+import 'package:kavaid/widgets/english_result_view.dart';
 import 'package:kavaid/widgets/search_result_card.dart';
 import 'package:kavaid/widgets/word_share_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -106,33 +109,71 @@ Future<void> _pump(WidgetTester tester, Widget child, {bool dark = false}) async
   await tester.pump();
 }
 
-void main() {
-  testWidgets('Arapça arayüz görselleri', skip: _out == null, (tester) async {
-    final material = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
-    for (final family in ['Inter', 'Roboto', 'FlutterTest', 'Ahem']) {
-      await _font(family, [for (final w in ['Regular', 'Medium', 'Bold']) '$material/Roboto-$w.ttf']);
-    }
-    const scheherazade = [
-      'assets/fonts/ScheherazadeNew-Regular.ttf',
-      'assets/fonts/ScheherazadeNew-Medium.ttf',
-      'assets/fonts/ScheherazadeNew-SemiBold.ttf',
-      'assets/fonts/ScheherazadeNew-Bold.ttf',
-    ];
-    await _font('ScheherazadeNew', scheherazade);
-    final uiFont = Platform.environment['ARAPCA_FONT'];
-    await _font('ArapcaArayuz', uiFont == null ? scheherazade : uiFont.split(':'));
-    await _font('MaterialIcons', ['$material/MaterialIcons-Regular.otf']);
-    // Test ortamı gölgeleri bulanıklaştırmadan çizer; gerçek görünüm için açılır.
-    debugDisableShadows = false;
-    tester.view.physicalSize = const Size(1080, 2340); // 360 x 780
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    Directory(_out!).createSync(recursive: true);
+/// Yazı tipleri, telefon ekranı ve dil.
+Future<void> _prepare(WidgetTester tester) async {
+  final material = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+  for (final family in ['Inter', 'Roboto', 'FlutterTest', 'Ahem']) {
+    await _font(family, [for (final w in ['Regular', 'Medium', 'Bold']) '$material/Roboto-$w.ttf']);
+  }
+  const scheherazade = [
+    'assets/fonts/ScheherazadeNew-Regular.ttf',
+    'assets/fonts/ScheherazadeNew-Medium.ttf',
+    'assets/fonts/ScheherazadeNew-SemiBold.ttf',
+    'assets/fonts/ScheherazadeNew-Bold.ttf',
+  ];
+  await _font('ScheherazadeNew', scheherazade);
+  final uiFont = Platform.environment['ARAPCA_FONT'];
+  await _font('ArapcaArayuz', uiFont == null ? scheherazade : uiFont.split(':'));
+  await _font('MaterialIcons', ['$material/MaterialIcons-Regular.otf']);
+  // Test ortamı gölgeleri bulanıklaştırmadan çizer; gerçek görünüm için açılır.
+  debugDisableShadows = false;
+  tester.view.physicalSize = const Size(1080, 2340); // 360 x 780
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  Directory(_out!).createSync(recursive: true);
 
-    SharedPreferences.setMockInitialValues({});
-    await setUpFakePlugins();
-    await LanguageService().changeLanguage(Platform.environment['ARAPCA_UI'] ?? 'ar');
-    await DictionaryLanguage.load();
+  SharedPreferences.setMockInitialValues({});
+  await setUpFakePlugins();
+  await LanguageService().changeLanguage(Platform.environment['ARAPCA_UI'] ?? 'ar');
+  await DictionaryLanguage.load();
+}
+
+/// Test sonunda eski değerlerine dönmeli (framework denetler).
+Future<void> _finish(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  debugDisableShadows = true;
+  await LanguageService().changeLanguage('tr');
+}
+
+void main() {
+  // Yalnız bunlar için: flutter test … --name İngilizce
+  testWidgets('İngilizce arama görselleri', skip: _out == null, (tester) async {
+    await _prepare(tester);
+    await tester.runAsync(DatabaseService.ensureSearchCacheReady);
+    Widget view(EnglishResult result, {bool dark = false}) => Padding(
+          padding: const EdgeInsets.fromLTRB(5, 8, 5, 8),
+          child: EnglishResultView(
+            result: result,
+            isDarkMode: dark,
+            onWord: (_) {},
+            cardBuilder: (word, {required key, required open}) =>
+                SearchResultCard(key: key, word: word, initiallyExpanded: open, onTap: () {}),
+          ),
+        );
+    final queries = Platform.environment['ARAPCA_ARA']?.split(',') ??
+        ['book', 'went', 'light', 'building', 'record', 'boo', 'look for', 'good'];
+    for (final query in queries) {
+      final result = (await tester.runAsync(() => EnglishDictionary.search(query)))!;
+      for (final dark in [false, if (query == queries.first) true]) {
+        await _pump(tester, dark: dark, view(result, dark: dark));
+        await _shot(tester, '13-ingilizce-${query.replaceAll(' ', '-')}${dark ? '-koyu' : ''}');
+      }
+    }
+    await _finish(tester);
+  });
+
+  testWidgets('Arapça arayüz görselleri', skip: _out == null, (tester) async {
+    await _prepare(tester);
     final words = (await tester.runAsync(EmbeddedWords.load))!;
     WordModel word(String headword) => WordModel.fromJson(words.firstWhere(
           (w) => _marksSorted('${w['harekeliKelime']}') == _marksSorted(headword),
@@ -249,10 +290,7 @@ void main() {
       await _shot(tester, '12-tanitim-$page');
     }
 
-    await tester.pumpWidget(const SizedBox());
-    // Test sonunda eski değerine dönmeli (framework denetler).
-    debugDisableShadows = true;
-    await LanguageService().changeLanguage('tr');
+    await _finish(tester);
   });
 }
 

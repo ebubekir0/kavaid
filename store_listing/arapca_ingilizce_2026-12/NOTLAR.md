@@ -51,7 +51,7 @@ Puanlar arama puanıdır, Suudi Arabistan / Mısır (5 = en düşük, – = bili
 - **iOS anahtar kelimeler:** ad ve alt başlıktaki altı kelime tekrar edilmedi. انكليزي (Irak ve Şam) ile
   انقليزي (Körfez) aynı kelimenin başka yazılışları; نت "بدون نت" aramaları için; تركي sözlük ve çeviri
   Türkçeyi desteklediği için var. Bu dördünün arama puanı elimde yoktu.
-- **`dictionary` (iPhone 40/42) konmadı:** 11 harf tutuyor ve düşük puanlı uygulamayı ilk 10'a taşımıyor.
+- **`dictionary` (iPhone 40/42) konmadı:** virgülüyle 11 karakter tutuyor ve düşük puanlı uygulamayı ilk 10'a taşımıyor.
   Bu kelimenin yeri İngilizce mağaza adıdır; kelimeler diller arasında birleşmiyor.
 - **Yazım:** aranan ifadelerde halkın yazdığı hemzesiz biçim (انجليزي، انترنت), cümlelerde doğru yazım
   (الإنجليزية، الإنترنت) kullanıldı.
@@ -103,7 +103,8 @@ App Store (ar-SA):
 ترجمة,ترجمه,مترجم,معاني,معنى,كلمات,الكلمات,انكليزي,لهجات,فصحى,جذر,بدون,انترنت,شرح,تعلم,صرف,نحو,فعل
 ```
 
-Eski uzun açıklamalar ve iOS tanıtım metni bu depoda yok: değiştirmeden önce konsoldan kopyala.
+Yayındaki uzun açıklamalar ve iOS tanıtım metni bu depoda yok (`store_listing/ar.txt` daha eski bir
+sürüm): değiştirmeden önce konsoldan kopyala.
 
 ## Kontrol edilmesi gerekenler
 

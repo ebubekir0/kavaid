@@ -8,6 +8,7 @@ import unicodedata
 
 from arabic import canon, noun_stem, skeleton
 from entries import ADVERBIAL
+from phrasal import ARABIC
 
 NO_RECORD = -1
 
@@ -67,6 +68,13 @@ class Overrides:
         return re.search('(?<![ء-ْٰٱ])' + text + '(?![ء-ْٰٱ])', self._sentences) is not None
 
     def _find(self, low, pos, text):
+        verb, _, harf = text.rpartition(' ')
+        if pos in 'va' and harf in ARABIC.values():         # يَنْظُرُ إِلَى، فَخُورٌ بِـ: kayıt kelimenin kendisi
+            found, i = self._find_word(low, pos, verb)
+            return f'{found} {harf}', i
+        return self._find_word(low, pos, text)
+
+    def _find_word(self, low, pos, text):
         """Yazılışın kaydı. '~x': kaydı yok, yalnız örnek cümlelerde geçiyor; '123:x': belirli kayıt."""
         words, types = self.c.words, self.c.types
         if text[0] == '~':

@@ -6,6 +6,7 @@
 #   ~x      kaydı yok, yalnız örnek cümlelerde geçiyor (maddede görünür, kartı açılmaz)
 #   123:x   belirli kayıt; x aynı kelimenin örnek cümlelerde geçen başka bir hâli olabilir
 #   +tür    otomatik karşılıkların yerine değil önüne eklenir
+#   fiilin aldığı harf-i cer ardına yazılır: يَنْظُرُ إِلَى
 #   = -     madde yapılmaz (verideki tek karşılık yanıltıcı)
 #   ! 123   o kayıt hiçbir maddede karşılık olmaz (en alttaki liste)
 # Türler: n isim, v fiil, a sıfat, r zarf, pron zamir, prep harf-i cer, part edat, int soru,
@@ -330,7 +331,6 @@ leave = v: يَتْرُكُ، يُغَادِرُ، يَدَعُ، يَنْصَر
 right = a: صَحِيحٌ، أَيْمَنُ، صَوَابٌ | n: حَقٌّ، يَمِينٌ
 left = a: أَيْسَرُ | n: يَسَارٌ
 get = v: يَحْصُلُ، يَنَالُ، يُصْبِحُ
-go to = v: يَذْهَبُ، يَتَوَجَّهُ
 enemy = n: عَدُوٌّ، خَصْمٌ
 let = v: يَدَعُ، يَسْمَحُ، يَتْرُكُ
 drink = v: يَشْرَبُ | n: مَشْرُوبٌ، شَرَابٌ
@@ -391,7 +391,6 @@ age = n: الْعُمْرُ، سِنٌّ، عَصْرٌ
 nation = n: أُمَّةٌ، شَعْبٌ، دَوْلَةٌ
 nature = n: طَبِيعَةٌ، طَبْعٌ
 youth = n: شَبَابٌ، شَابٌّ، فَتًى
-believe in = v: يُؤْمِنُ
 dark = a: مُظْلِمٌ، دَاكِنٌ، غَامِقٌ | n: ظَلَامٌ
 hit = v: يَضْرِبُ، يُصِيبُ، يَصْدِمُ | n: ضَرْبَةٌ
 quality = n: جَوْدَةٌ، صِفَةٌ، نَوْعِيَّةٌ
@@ -438,7 +437,6 @@ daily = a: يَوْمِيٌّ | r: يَوْمِيًّا
 display = v: يَعْرِضُ، يُظْهِرُ | n: عَرْضٌ
 expert = n: خَبِيرٌ، مُخْتَصٌّ | a: خَبِيرٌ
 general = a: عَامٌّ
-hope for = v: يَرْجُو، يَأْمُلُ، يَتَمَنَّى
 transport = v: يَنْقُلُ | n: نَقْلٌ
 appointed = a: مُعَيَّنٌ
 arrival = n: وُصُولٌ، الْقُدُومُ
@@ -462,6 +460,71 @@ nurse = n: مُمَرِّضَةٌ، مُمَرِّضٌ | v: يُرْضِعُ
 saying = n: قَوْلٌ، مَقُولَةٌ
 heading = n: عُنْوَانٌ
 bad = a: سَيِّئٌ، رَدِيءٌ
+booking = n: الْحَجْزُ
+shipping = n: اَلشَّحْنُ
+typing = n: طِبَاعَةٌ
+setting = n: بِيئَةٌ
+lockers, closers, blockers, choppers, zippers, stabbers = -
+
+# --- edatlı fiiller ve sıfatlar (kalanı kayıtların harf-i cer bilgisinden: phrasal.py) ---
+go to = v: يَذْهَبُ إِلَى، يَتَوَجَّهُ إِلَى
+come to = v: يَأْتِي إِلَى، يَجِيءُ إِلَى
+come from = v: يَأْتِي مِنْ
+live in = v: يَعِيشُ فِي، يَسْكُنُ فِي
+stay in = v: يَبْقَى فِي، يَمْكُثُ فِي
+sleep in = v: يَنَامُ فِي
+live with = v: يَعِيشُ مَعَ
+speak with = v: يَتَحَدَّثُ مَعَ، يَتَكَلَّمُ مَعَ
+speak to, talk to = v: يَتَحَدَّثُ إِلَى، يُكَلِّمُ
+speak about = v: يَتَحَدَّثُ عَنْ، يَتَكَلَّمُ عَنْ
+talk about = v: يَتَحَدَّثُ عَنْ، يَتَكَلَّمُ عَنْ
+depend on, rely on, count on, rely upon = v: يَعْتَمِدُ عَلَى
+think of = v: يُفَكِّرُ فِي
+learn from = v: يَتَعَلَّمُ مِنْ
+hope for = v: يَأْمُلُ فِي، يَرْجُو، يَتَمَنَّى
+intend to = v: يَنْوِي، يَعْتَزِمُ
+swear by = v: يُقْسِمُ بِـ، يَحْلِفُ بِـ
+refer to = v: يُشِيرُ إِلَى، يُحِيلُ إِلَى
+recover from = v: يَتَعَافَى مِنْ، يَبْرَأُ مِنْ
+concentrate on = v: يُرَكِّزُ عَلَى
+call for = v: يَتَطَلَّبُ، يَسْتَدْعِي
+depart from = v: يَنْطَلِقُ مِنْ، يَنْصَرِفُ عَنْ
+compete with = v: يُنَافِسُ
+dispose of = v: يَتَخَلَّصُ مِنْ
+attach to = v: يُلْحِقُ بِـ
+go through = v: يَمُرُّ بِـ
+look into = v: يَبْحَثُ فِي
+keep on = v: يَسْتَمِرُّ فِي
+put on = v: يَلْبَسُ، يَرْتَدِي
+look forward to = v: يَتَطَلَّعُ إِلَى
+take part in = v: يُشَارِكُ فِي، يَشْتَرِكُ فِي
+take care of = v: يَعْتَنِي بِـ، يَهْتَمُّ بِـ
+sit down = v: يَجْلِسُ
+come in, get in = v: يَدْخُلُ
+get out = v: يَخْرُجُ
+get on = v: يَرْكَبُ
+fall asleep = v: يَنَامُ
+hurry up = v: يُسْرِعُ
+show up = v: يَظْهَرُ
+fill in = v: يَمْلَأُ
+shut down = v: يُغْلِقُ
+come across = v: يُصَادِفُ
+throw away = v: يَرْمِي
+carry out = v: يُنَفِّذُ، يَقُومُ بِـ
+point out = v: يُشِيرُ إِلَى
+drop in = v: يَزُورُ
+have to = v: يَجِبُ عَلَى
+full of = a: مَلِيءٌ بِـ
+proud of = a: فَخُورٌ بِـ
+afraid of = a: خَائِفٌ مِنْ
+interested in = a: مُهْتَمٌّ بِـ
+able to = a: قَادِرٌ عَلَى
+similar to = a: مُشَابِهٌ لِـ، شَبِيهٌ بِـ
+because of = prep: بِسَبَبِ
+instead of = prep: بَدَلًا مِنْ
+according to = prep: وَفْقًا لِـ
+a lot of, lots of = a: كَثِيرٌ مِنْ
+work at, account for, walk with, sing with, stand at, change with, act with, find in, meet in, mention in, take for, slip on, come with = -
 
 # --- verideki hatalı ya da yanıltıcı yazılışlar: hiçbir maddede karşılık olmaz (kayıtlara dokunulmaz) ---
 # Biçim:  ! kayıt başlık (yerine kullanılan)
@@ -650,3 +713,4 @@ bad = a: سَيِّئٌ، رَدِيءٌ
 ! 50579 وَخَذَ (أَخَذَ)
 ! 11908 شِعْبٌ (شَعْبٌ)
 ! 32011 حَاسِنٌ (حَسَنٌ)
+! 14605 أَشَارَكَ (doğrusu شَارَكَ, 10082)

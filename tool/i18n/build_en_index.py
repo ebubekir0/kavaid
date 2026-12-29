@@ -37,12 +37,14 @@ from dictionary_source import load_dictionary  # noqa: E402
 from entries import FUNCTION_WORDS, Entries  # noqa: E402
 from evidence import CHUNK, Evidence, Reader, example_pairs, in_parallel  # noqa: E402
 from overrides import NO_RECORD, Overrides, excluded_records  # noqa: E402
+from phrasal import Phrasal  # noqa: E402
 
 FORMAT = 'kavaid-en-ar-1'
 OUT = 'assets/data/lang/en_ar.txt.xz'
 OVERRIDES = os.path.join(ROOT, 'en_index', 'overrides.txt')
 MAX_EXAMPLES = 2
 WORDNET_TYPES = 'nvar'
+BASE_FIRST = {'saw', 'sent', 'bit'}     # geçmiş zaman anlamı kendi maddesinden (testere, gönderilmiş, gem) çok yaygın
 
 
 def dictionary_version():
@@ -60,6 +62,7 @@ class Index:
         self.reader = Reader(self.cands, forms, present)
         self.evidence = Evidence(self.cands, self.reader)
         self.builder = Entries(self.cands, self.evidence, present)
+        self.phrasal = Phrasal(self.cands, self.evidence, self.builder)
         self.overrides = Overrides(OVERRIDES, self.cands, self.builder)
         if self.overrides.errors:
             raise SystemExit('overrides.txt:\n  ' + '\n  '.join(self.overrides.errors))
@@ -71,19 +74,24 @@ class Index:
 
     def weight(self, low):
         """Suggestion sırası ve yalın biçim seçimi için yaygınlık: örnek cümlelerde ve WordNet'te geçme sayısı."""
-        return round(10 * math.log2(1 + self.evidence.en.get(low, 0) + sum(english.WNPOS.get(low, {}).values()) / 4))
+        used = self.phrasal.total.get(low) or self.evidence.en.get(low, 0)
+        return round(10 * math.log2(1 + used + sum(english.WNPOS.get(low, {}).values()) / 4))
 
     def _is_headword(self, low):
-        if ' ' not in low:
+        if ' ' not in low or low in self.overrides.entries:
             return True
         w = low.split()
         if w[0] == 'be':
             return False
-        return low in english.WNPOS or len(w) == 2 and w[1] in _PREPOSITIONS and (low, 'v') in self.cands.table
+        return low in english.WNPOS or len(w) == 2 and w[1] in _PREPOSITIONS and any(
+            self.evidence.both[(low, key)] >= 2 for key in self.cands.table.get((low, 'v'), ()))
 
     def _entry(self, low):
         chosen = self.overrides.entries.get(low)
         if chosen is None:
+            verbs = self.phrasal.build(low)
+            if verbs:
+                return [('v', verbs)]
             return [] if low in FUNCTION_WORDS else self.builder.build(low)
         groups = [(pos, [(text, i, None, self.cands.keys[i] if i != NO_RECORD else None) for text, i in items])
                   for pos, _, items in chosen]
@@ -93,7 +101,7 @@ class Index:
 
     def build_entries(self):
         table = {low for low, _ in self.cands.table} | set(self.overrides.entries)
-        lows = sorted(x for x in table if self._is_headword(x))
+        lows = sorted({x for x in table if self._is_headword(x)} | set(self.phrasal.headwords()))
         chunks = [lows[a:a + 500] for a in range(0, len(lows), 500)]
         for part in in_parallel(lambda ls: [(low, self._entry(low)) for low in ls], chunks):
             self.entries.update((low, groups) for low, groups in part if groups)
@@ -102,6 +110,8 @@ class Index:
 
     def _own_first(self, low, readings, ratio):
         """'building' önce kendi maddesiyle, 'saw' önce see ile açılır."""
+        if low in BASE_FIRST:
+            return False
         kinds = {k for _, _, k in readings}
         top = {pos: items[0][2] or 9 for pos, items in self.entries[low]}
         if low in self.overrides.entries or ratio >= 0.15 or kinds & {'cmp', 'sup'}:
@@ -122,8 +132,12 @@ class Index:
             strong = max(items[0][2] or 9 for _, items in self.entries[low])
             bases = list(dict.fromkeys(b for b, _, _ in readings))
             if low not in self.overrides.entries and ratio < 0.15 and strong < 3:
-                del self.entries[low]                       # led, sizes: kendi maddesi zayıf, yalını yeter
-                self.aliases[low] = '>' + ','.join(bases)
+                activity = _activity(low, self.entries.pop(low))
+                if activity:
+                    self.entries[low] = [('n', activity)]   # driving: önce drive, sonra سِيَاقَةٌ
+                    self.bases[low] = [(b, True) for b in bases]
+                else:
+                    self.aliases[low] = '>' + ','.join(bases)   # led, sizes: kendi maddesi zayıf, yalını yeter
             else:
                 own_first = self._own_first(low, readings, ratio)
                 self.bases[low] = [(b, not own_first) for b in bases]
@@ -171,6 +185,7 @@ class Index:
 
     def pick_examples(self):
         """Her tür kümesi için, karşılığın gerçekten geçtiği kısa ve yalın bir örnek: kelime -> ['kayıt.sıra']."""
+        self.phrasal.add_to(self.evidence._phrases)
         wanted = collections.defaultdict(set)
         for low, groups in self.entries.items():
             for _, items in groups:
@@ -249,6 +264,17 @@ class Index:
             yield low, '\t'.join([head, str(self.weight(low)), main, '|'.join(parts), ','.join(examples[low]), bases])
         for low, target in self.aliases.items():
             yield low, f'{low}\t{target}'
+
+
+_AGENT = re.compile('^(مُ(?!.َا.َ.َةٌ)|.َا.ِ)')
+
+
+def _activity(low, groups):
+    """-ing biçiminin mastar karşılıkları (selling: بَيْعٌ); yapanı anlatanlar (بَائِعٌ، مُمْسِكٌ) dışında. Zayıfsa boş."""
+    if not low.endswith('ing') or 'n' not in english.WNPOS.get(low, {}):
+        return []
+    items = [x for x in dict(groups).get('n', ()) if not _AGENT.match(x[0])]
+    return items if items and (items[0][2] or 0) >= 2 else []
 
 
 def _same_word(a, b):

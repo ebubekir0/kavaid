@@ -1,13 +1,13 @@
 # Arapça mağaza metinleri: Arapça–İngilizce sözlük (29 Aralık 2026)
 
 `play_ar.txt` Google Play'in Arapça, `ios_ar-SA.txt` App Store'un Arapça (ar-SA) metinleridir.
-Uygulamada Arapça–Arapça sözlük kaldırıldı; Arapça kullananlar Arapça–İngilizce sözlük görüyor. İngilizce
-kelime yazınca da İngilizce–Arapça madde açılıyor: üstte İngilizce kelime ve okunuşu, altında Arapça karşılıkları.
+Uygulama Arapça kullanana Arapça–İngilizce sözlükle açılıyor; Arapça–Arapça sözlük ise seçenek (ilk açılışta sorulur,
+sonra Profil'den değişir). Bu yüzden mağazada ana konu Arapça–İngilizce, Arapça–Arapça kısa bir bölüm. İngilizce kelime yazınca da İngilizce–Arapça madde açılıyor: üstte İngilizce kelime ve okunuşu, altında Arapça karşılıkları.
 
 ## Önce bunu bil
 
 **Bu metinler yalnız yeni uygulama sürümüyle birlikte yayına girmeli.** Yayındaki sürüm Arapça kullanana
-hâlâ Arapça–Arapça sözlük açıyor. Metin önce çıkarsa vaat ile uygulama uyuşmaz; eski metin yeni sürümle
+Arapça–Arapça sözlük açıyor. Metin önce çıkarsa vaat ile uygulama uyuşmaz; eski metin yeni sürümle
 kalırsa da aynı sorun olur.
 
 - **Google Play:** metin ve sürüm ayrı onaylanır. "Yönetilen yayınlama" açıkken ikisi de onaylanınca aynı
@@ -23,12 +23,12 @@ kalırsa da aynı sorun olur.
 |---|---|---|---|
 | play_ar.txt | TITLE | 25 | 30 |
 | play_ar.txt | SHORT | 80 | 80 |
-| play_ar.txt | FULL | 2342 | 4000 |
+| play_ar.txt | FULL | 2512 | 4000 |
 | ios_ar-SA.txt | NAME | 25 | 30 |
 | ios_ar-SA.txt | SUBTITLE | 30 | 30 |
 | ios_ar-SA.txt | KEYWORDS | 97 | 100 |
 | ios_ar-SA.txt | PROMO | 165 | 170 |
-| ios_ar-SA.txt | DESCRIPTION | 2558 | 4000 |
+| ios_ar-SA.txt | DESCRIPTION | 2728 | 4000 |
 
 SHORT ve SUBTITLE tam sınırda: bir harf eklenirse sığmaz.
 
@@ -50,8 +50,9 @@ Puanlar arama puanıdır, Suudi Arabistan / Mısır (5 = en düşük, – = bili
 - **Başlıkta 5 harf boş:** marka ile birlikte sığan yararlı bir kelime yok. Play'de ileride denenebilecek
   başka başlık: `قاموس عربي انجليزي عربي: قواعد` (30).
 - **iOS anahtar kelimeler:** ad ve alt başlıktaki altı kelime tekrar edilmedi. انكليزي (Irak ve Şam) ile
-  انقليزي (Körfez) aynı kelimenin başka yazılışları; نت "بدون نت" aramaları için; تركي sözlük ve çeviri
-  Türkçeyi desteklediği için var. Bu dördünün arama puanı elimde yoktu.
+  انقليزي (Körfez) aynı kelimenin başka yazılışları; نت "بدون نت" aramaları için; معجم Arapça–Arapça
+  seçeneği için (addaki عربي ile "معجم عربي" olur; eski addaki kelimeydi, yeri tamamen kaybolmasın). تركي onun yerine çıkarıldı.
+  Bu kelimelerin arama puanı elimde yoktu.
 - **`dictionary` (iPhone 40/42) konmadı:** virgülüyle 11 karakter tutuyor ve düşük puanlı uygulamayı ilk 10'a taşımıyor.
   Bu kelimenin yeri İngilizce mağaza adıdır; kelimeler diller arasında birleşmiyor.
 - **Yazım:** aranan ifadelerde halkın yazdığı hemzesiz biçim (انجليزي، انترنت), cümlelerde doğru yazım
@@ -66,9 +67,29 @@ Açıklamalardaki "إنجليزي عربي" bölümü yeni İngilizce madde kart
   Amerikan İngilizcesi sesiyle.
 - İlk görev notundaki "İngilizce seslendirme yok, yazma" uyarısı bu kartla geçerliliğini yitirdi.
 
+## Önerilen sıra (30 Aralık 2026)
+
+1. **Ana Arapça sayfa Arapça–İngilizce olsun.** Suudi / Mısır puanı قاموس عربي انجليزي için Play'de 35/14, iPhone'da 35/–;
+   قاموس عربي عربي için Play'de 5/5 (en düşük). Şimdiki Play başlığı neredeyse aranmayan ifadeyle başlıyor.
+2. **App Store'da İngilizce (U.K.) alanını da doldur.** Suudi Arabistan, BAE ve Mısır'da App Store'un varsayılan dili
+   İngilizce (U.K.), Arapça ek dildir; ikisinin ad, alt başlık ve anahtar kelimeleri ayrı ayrı aranır, birbirine eklenmez.
+   İngilizce adda "Arabic English Dictionary" aynen geçsin (dictionary iPhone'da 40/42). Bu alanın şu an dolu olup
+   olmadığını buradan göremedim.
+3. **Mısır'a özel Play sayfası.** Mısır'da قاموس انجليزي عربي بدون انترنت (25), قاموس عربي انجليزي'den (14) çok aranıyor.
+   Play'de ülkeye özel sayfa açılabiliyor (bir ülke yalnız bir özel sayfada olabilir). Başlık önerisi:
+   `قاموس انجليزي عربي بدون نت` (26). Ana metin yayına girip ölçüldükten sonra.
+4. **Arapça–Arapça için ayrı sayfa, en son.** Play özel sayfayı belirli arama kelimelerine bağlıyor (قاموس عربي عربي,
+   معجم عربي); App Store'da özel ürün sayfasına anahtar kelime atanıyor. Arama az olduğu için getirisi küçük olur.
+5. **İlk ekran görüntüsü** İngilizce kelime yazılmış kartı göstersin (Arapça karşılık, okunuş), ikincisi Arapça kelime
+   kartını, üçüncüsü çekim tablosunu. Arayüz Arapça olmalı.
+6. **Ölçüm:** metin değişince 3-4 hafta başka şey değiştirme; eski ve yeni sırayı aynı kelimelerde karşılaştır.
+
+Kaynaklar: Apple "App Store localizations" ve "Custom product pages", Google Play "Create custom store listings" yardım
+sayfaları (30 Aralık 2026; yalnız arama sonuçlarındaki özetlerinden, panelde denenmedi).
+
 ## Bilerek yazılmayanlar
 
-- Arapça–Arapça sözlük ve معجم kelimesi.
+- Başlıkta Arapça–Arapça: قاموس عربي عربي aramasının Play puanı 5/5, yani en düşük. Açıklamada bir bölümü var.
 - İngiliz (Britanya) okunuşu ve İngilizce dilbilgisi: yok.
 - İnternetsiz çeviri: çeviri internet ister, metinde açıkça yazıyor.
 - Sesli arama yalnız Arapça dinliyor; metinde "Arapça sesli arama" diye geçiyor.
@@ -78,16 +99,16 @@ Açıklamalardaki "إنجليزي عربي" bölümü yeni İngilizce madde kart
 
 ## Sürüm notu önerisi (Arapça)
 
-Arapça–Arapça sözlüğü kullananlar değişikliği görecek; önceden söylemek iyi olur:
+Arapça–Arapça sözlüğü kullananlar güncellemede kendi sözlüklerinde kalır; yenisini bu not duyurur:
 
 ```
-• أصبح القاموس عربي–إنجليزي: معانٍ بالإنجليزية وجمل مترجمة
+• قاموس عربي–إنجليزي: معانٍ بالإنجليزية وجمل مترجمة
 • اكتب كلمة إنجليزية لترى نطقها ومقابلها العربي وأمثلة عليها
-• لم يعد القاموس العربي–العربي متوفرًا. قوائمك وكلماتك المحفوظة باقية كما هي
+• للتبديل بينه وبين القاموس العربي–العربي: الملف الشخصي > لغة القاموس
 ```
 
-(Sözlük artık Arapça–İngilizce: İngilizce anlamlar ve çevrili cümleler. İngilizce kelime yaz; okunuşunu,
-Arapça karşılığını ve örneklerini gör. Arapça–Arapça sözlük artık yok. Listelerin ve kayıtlı kelimelerin olduğu gibi duruyor.)
+(Arapça–İngilizce sözlük: İngilizce anlamlar ve çevrili cümleler. İngilizce kelime yaz; okunuşunu, Arapça karşılığını
+ve örneklerini gör. Arapça–Arapça sözlükle arasında geçmek için: Profil > Sözlük dili.)
 
 ## Geri dönüş: eski metinler
 

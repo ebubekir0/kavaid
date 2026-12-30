@@ -71,10 +71,11 @@ Açıklamalardaki "إنجليزي عربي" bölümü yeni İngilizce madde kart
 
 1. **Ana Arapça sayfa Arapça–İngilizce olsun.** Suudi / Mısır puanı قاموس عربي انجليزي için Play'de 35/14, iPhone'da 35/–;
    قاموس عربي عربي için Play'de 5/5 (en düşük). Şimdiki Play başlığı neredeyse aranmayan ifadeyle başlıyor.
-2. **App Store'da İngilizce (U.K.) alanını da doldur.** Suudi Arabistan, BAE ve Mısır'da App Store'un varsayılan dili
+2. **App Store'da İngilizce (U.K.) alanını denetle.** Suudi Arabistan, BAE ve Mısır'da App Store'un varsayılan dili
    İngilizce (U.K.), Arapça ek dildir; ikisinin ad, alt başlık ve anahtar kelimeleri ayrı ayrı aranır, birbirine eklenmez.
-   İngilizce adda "Arabic English Dictionary" aynen geçsin (dictionary iPhone'da 40/42). Bu alanın şu an dolu olup
-   olmadığını buradan göremedim.
+   İngilizce adda "Arabic English Dictionary" aynen geçsin (dictionary iPhone'da 40/42). App Store
+   metinleri 7.3.4 sürümünde 47 dilde girildi, yani bu alan büyük ihtimalle dolu; yalnız adını denetle, doluysa ve
+   bu ifade varsa dokunma.
 3. **Mısır'a özel Play sayfası.** Mısır'da قاموس انجليزي عربي بدون انترنت (25), قاموس عربي انجليزي'den (14) çok aranıyor.
    Play'de ülkeye özel sayfa açılabiliyor (bir ülke yalnız bir özel sayfada olabilir). Başlık önerisi:
    `قاموس انجليزي عربي بدون نت` (26). Ana metin yayına girip ölçüldükten sonra.

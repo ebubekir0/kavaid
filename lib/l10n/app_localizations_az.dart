@@ -1600,6 +1600,27 @@ class AppLocalizationsAz extends AppLocalizations {
   String get dictionaryLanguageHint => 'Söz mənalarının dili';
 
   @override
+  String get prepositionsLabel => 'Hərfi-cərlə';
+
+  @override
+  String get tashkeelToggle => 'Hərəkə';
+
+  @override
+  String get tashkeelSettingHint => 'Tərif və nümunələrdə hərəkələri göstər';
+
+  @override
+  String get arabicArabicDictionary => 'Ərəbcə–ərəbcə lüğət';
+
+  @override
+  String get introDictionaryQuestion => 'Hansı lüğəti istəyirsən?';
+
+  @override
+  String get meaningsInEnglish => 'Mənalar ingiliscə';
+
+  @override
+  String get explanationsInArabic => 'İzahlar ərəbcə';
+
+  @override
   String get puanGonder => 'Göndər';
 
   @override

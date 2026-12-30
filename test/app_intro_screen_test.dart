@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kavaid/data/embedded_words.dart';
 import 'package:kavaid/l10n/l10n.dart';
+import 'package:kavaid/services/dictionary_language.dart';
 import 'package:kavaid/services/language_service.dart';
 import 'package:kavaid/widgets/app_intro_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,6 +52,7 @@ void main() {
     expect(find.text('Dillerini seç'), findsOneWidget);
     expect(find.byKey(const Key('intro-app-language')), findsOneWidget);
     expect(find.byKey(const Key('intro-dictionary-language')), findsOneWidget);
+    expect(find.byKey(const Key('intro-dictionary-ar')), findsNothing);
 
     await tester.tap(find.byKey(const Key('intro-next')));
     await tester.pumpAndSettle();
@@ -164,6 +166,47 @@ void main() {
     final arabic = await badge('ar', 'قاموس عربي–إنجليزي');
     expect(arabic.dx, closeTo(english.dx, 0.5));
     expect(arabic.dy, closeTo(english.dy, 0.5));
+  });
+
+  testWidgets('Arapça arayüzde hangi sözlük istendiği sorulur; İngilizce seçili gelir', (tester) async {
+    tester.view.physicalSize = const Size(360, 780); // telefon
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await LanguageService().changeLanguage('tr');
+      DictionaryLanguage.current.value = 'tr';
+    });
+    SharedPreferences.setMockInitialValues({LanguageService.appIntroPendingKey: true});
+    await LanguageService().changeLanguage('ar');
+    await DictionaryLanguage.load();
+    await _open(tester);
+
+    bool selected(String code) =>
+        tester
+            .widget<Icon>(find.descendant(of: find.byKey(Key('intro-dictionary-$code')), matching: find.byType(Icon)))
+            .icon ==
+        Icons.check_circle_rounded;
+
+    expect(find.text('أي قاموس تريد؟'), findsOneWidget);
+    expect(find.text('قاموس عربي–إنجليزي'), findsOneWidget);
+    expect(find.text('قاموس عربي–عربي'), findsOneWidget);
+    expect((selected('en'), selected('ar')), (true, false));
+
+    await tester.ensureVisible(find.byKey(const Key('intro-dictionary-ar')));
+    await tester.tap(find.byKey(const Key('intro-dictionary-ar')));
+    await tester.pumpAndSettle();
+    expect((selected('en'), selected('ar')), (false, true));
+    expect(await EmbeddedWords.meaningLang(), 'ar');
+    expect(await EmbeddedWords.isExplicit(), isTrue);
+
+    // Sonraki sayfa seçilen sözlüğü anlatır
+    await tester.tap(find.byKey(const Key('intro-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('قاموس عربي–عربي'), findsOneWidget);
+    expect(find.text('قاموس عربي–إنجليزي'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('intro-skip')));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Geç ile kapanır; AI sayfası görülmediyse AI kartı kalır', (

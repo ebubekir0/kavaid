@@ -1587,6 +1587,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dictionaryLanguageHint => 'Kelime anlamlarının dili';
 
   @override
+  String get prepositionsLabel => 'Harf-i cerle';
+
+  @override
+  String get tashkeelToggle => 'Hareke';
+
+  @override
+  String get tashkeelSettingHint => 'Tanım ve örneklerde harekeleri göster';
+
+  @override
+  String get arabicArabicDictionary => 'Arapça–Arapça sözlük';
+
+  @override
+  String get introDictionaryQuestion => 'Hangi sözlüğü istersin?';
+
+  @override
+  String get meaningsInEnglish => 'Anlamlar İngilizce';
+
+  @override
+  String get explanationsInArabic => 'Açıklamalar Arapça';
+
+  @override
   String get puanGonder => 'Gönder';
 
   @override

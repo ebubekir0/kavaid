@@ -1603,6 +1603,27 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dictionaryLanguageHint => 'শব্দের অর্থের ভাষা';
 
   @override
+  String get prepositionsLabel => 'হরফে জারসহ';
+
+  @override
+  String get tashkeelToggle => 'হরকত';
+
+  @override
+  String get tashkeelSettingHint => 'সংজ্ঞা ও উদাহরণে হরকত দেখান';
+
+  @override
+  String get arabicArabicDictionary => 'আরবি–আরবি অভিধান';
+
+  @override
+  String get introDictionaryQuestion => 'কোন অভিধান চান?';
+
+  @override
+  String get meaningsInEnglish => 'অর্থ ইংরেজিতে';
+
+  @override
+  String get explanationsInArabic => 'ব্যাখ্যা আরবিতে';
+
+  @override
   String get puanGonder => 'পাঠান';
 
   @override

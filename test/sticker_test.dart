@@ -21,6 +21,12 @@ void main() {
     expect(StickerLabels.of(word('شکریہ، آپ کا شکریہ'), lang: 'ur').choices, ['شکریہ', 'آپ کا شکریہ']);
   });
 
+  test('Arapça–Arapça sözlükte yazı kapalı başlar, İngilizce karşılık seçilebilir', () {
+    final labels = StickerLabels.of(word('coffee, cafe'), lang: 'ar');
+    expect(labels.initial, isEmpty);
+    expect(labels.choices, ['Coffee', 'Cafe']);
+  });
+
   test('İlk yazı tipi nesih ve yazılıdır, ikincisi yazısız gelir', () {
     expect(StickerFont.values.take(2), [StickerFont.nesih, StickerFont.baloo]);
     expect(StickerFont.values.where((f) => !f.withLabel), [StickerFont.baloo]);

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/embedded_words.dart';
 import 'app_startup_service.dart';
+import 'arabic_definitions.dart';
 import 'database_service.dart';
 
 /// Sözlük (anlam) dilini değiştirir: tercihi kaydeder, arama fihristini bırakır ve açılış
@@ -32,6 +33,7 @@ class DictionaryLanguage {
     await EmbeddedWords.setMeaningLang(lang, explicit: explicit);
     if (old == lang) return;
     DatabaseService.restartSearch();
+    await ArabicDefinitions.instance.initialize();
     unawaited(AppStartupService.instance.retry());
     current.value = lang;
   }

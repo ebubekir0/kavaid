@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import '../models/custom_word.dart';
 import 'save_button.dart';
 import 'package:kavaid/l10n/l10n.dart';
+import '../services/arabic_definitions.dart';
 import '../services/emsile_meanings.dart';
 import '../utils/text_direction.dart';
 
@@ -111,6 +112,7 @@ class _EmsileViewState extends State<EmsileView> {
   @override
   void initState() {
     super.initState();
+    _prefetchArabic();
     // Türkçe dışındaki sözlük dillerinde fiil anlamları o dilin paketinden
     EmsileMeanings.instance.version.addListener(_onMeaningsLoaded);
     EmsileMeanings.instance.ensureLoaded();
@@ -126,9 +128,21 @@ class _EmsileViewState extends State<EmsileView> {
     super.dispose();
   }
 
+  /// Arapça anlam dilinde listedeki fiillerin maddelerini veritabanından okur;
+  /// yeni madde geldiyse anlamlar görünsün diye yeniden çizer.
+  Future<void> _prefetchArabic() async {
+    final verbs = widget.verbs;
+    if (verbs == null || !ArabicDefinitions.instance.isActive) return;
+    final heads = [
+      for (final v in verbs) ...[_e(v, 1), v['mazi']?.toString() ?? ''],
+    ];
+    if (await ArabicDefinitions.instance.prefetchHeadwords(heads) && mounted) setState(() {});
+  }
+
   @override
   void didUpdateWidget(EmsileView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(widget.verbs, oldWidget.verbs)) _prefetchArabic();
     // Arama moduna girildiğinde (yeni bir arama yapıldığında) açık kartları kapat
     if (widget.isSearchMode && !oldWidget.isSearchMode) {
       _expandedIds.clear();
@@ -345,9 +359,15 @@ class _EmsileViewState extends State<EmsileView> {
   }
 
   /// Fiilin anlamları. Verideki anlamlar Türkçe: İngilizce/Endonezce/Malayca/
-  /// Urducada o dilin paketi gelir (yoksa ya da paket yüklenmediyse boş;
-  /// Türkçe gösterilmez).
+  /// Urducada o dilin paketi gelir (yoksa ya da paket yüklenmediyse boş; Türkçe
+  /// gösterilmez). Arapça–Arapça'da fiilin Arapça maddesi, maddesi yoksa İngilizcesi.
   List<String> _meaningsOf(Map<String, dynamic> verb) {
+    final arabic = ArabicDefinitions.instance;
+    if (arabic.isActive) {
+      final entry = arabic.ofHeadword(_e(verb, 1)) ?? arabic.ofHeadword(verb['mazi']?.toString() ?? '');
+      final senses = entry?['senses'] as List? ?? const [];
+      if (senses.isNotEmpty) return [for (final s in senses) (s as Map)['d'].toString()];
+    }
     final meanings = EmsileMeanings.instance;
     if (meanings.usesPack) return meanings.of(verb['id'] as int) ?? const [];
     return [for (final a in verb['anlamlar'] as List<dynamic>? ?? const []) a.toString()];

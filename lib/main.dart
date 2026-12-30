@@ -44,6 +44,7 @@ import 'package:provider/provider.dart';
 import 'services/purchase_manager.dart';
 import 'package:kavaid/l10n/l10n.dart';
 import 'package:kavaid/services/learn_language.dart';
+import 'services/arabic_definitions.dart';
 import 'services/dictionary_language.dart';
 
 // Custom ScrollBehavior - overscroll glow efektini kaldırmak için
@@ -403,8 +404,9 @@ Future<void> main() async {
 
       // Arayüz dili ilk kareden önce belli olsun (tek SharedPreferences okuması)
       await LanguageService().initialize();
-      // Sözlük dili de belli olsun; kaldırılmış bir dil kayıtlıysa yerine geçene burada geçilir
+      // Sözlük dili de belli olsun
       await DictionaryLanguage.load();
+      await ArabicDefinitions.instance.initialize();
       // Öğren sekmesi hangi anlam dillerinde açık (küçük JSON, alt menü ilk karede doğru çıksın)
       await LearnLanguage.loadMeta();
 

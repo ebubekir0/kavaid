@@ -95,10 +95,13 @@ void main() {
       expect(all.toSet(), hasLength(all.length));
     });
 
-    test('Arapça–Arapça ipuçları yok: Arapça istenirse İngilizcesi gelir', () async {
-      TestWidgetsFlutterBinding.ensureInitialized();
-      expect(WordGameService.supportedLangs, isNot(contains('ar')));
-      expect(await WordGameService.loadLevels('ar'), same(await WordGameService.loadLevels('en')));
+    test('Arapça ipucu cevabın kendisini içermez', () {
+      for (final level in _levelsOf('ar')) {
+        for (final w in level) {
+          final plain = GameWord(w.clue, '').answer.split(RegExp(r'\s+'));
+          expect(plain, isNot(contains(w.answer)), reason: w.display);
+        }
+      }
     });
   });
 
@@ -305,7 +308,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    for (final lang in ['ur', 'en']) {
+    for (final lang in ['ar', 'ur', 'en']) {
       await tester.runAsync(() => WordGameService.loadLevels(lang));
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(

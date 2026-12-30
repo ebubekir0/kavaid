@@ -23,6 +23,7 @@ import 'package:kavaid/l10n/l10n.dart';
 import 'package:kavaid/models/word_model.dart';
 import 'package:kavaid/screens/translation_screen.dart';
 import 'package:kavaid/services/database_service.dart';
+import 'package:kavaid/services/arabic_definitions.dart';
 import 'package:kavaid/services/dictionary_language.dart';
 import 'package:kavaid/services/emsile_meanings.dart';
 import 'package:kavaid/services/english_dictionary.dart';
@@ -146,6 +147,66 @@ Future<void> _finish(WidgetTester tester) async {
 }
 
 void main() {
+  // Arapça–Arapça sözlük seçeneği: tanıtımdaki soru (normal ve küçük telefon) ve kartlar
+  testWidgets('Arapça–Arapça görselleri', skip: _out == null, (tester) async {
+    await _prepare(tester);
+    for (final (name, height) in [('normal', 780.0), ('kucuk', 640.0)]) {
+      for (final dark in [false, true]) {
+        tester.view.physicalSize = Size(1080, height * 3);
+        await _pump(tester, SizedBox(height: height, child: AppIntroScreen(isDarkMode: dark, onDone: () {})), dark: dark);
+        await _shot(tester, '20-soru-$name${dark ? '-koyu' : ''}');
+      }
+    }
+    tester.view.physicalSize = const Size(1080, 2340);
+
+    SharedPreferences.setMockInitialValues({EmbeddedWords.meaningLangKey: 'ar'});
+    await DictionaryLanguage.load();
+    await ArabicDefinitions.instance.initialize();
+    final words = (await tester.runAsync(EmbeddedWords.load))!;
+    WordModel word(String headword) => WordModel.fromJson(
+        words.firstWhere((w) => _marksSorted('${w['harekeliKelime']}') == _marksSorted(headword)));
+    Widget card(String headword, {bool open = false}) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          child: SearchResultCard(word: word(headword), onTap: () {}, initiallyExpanded: open),
+        );
+    await _pump(tester, Column(children: [for (final h in ['كِتَابٌ', 'كَتَبَ', 'رَغَّبَ', 'حَسَنٌ']) card(h)]));
+    await _shot(tester, '21-kapali');
+    await _pump(tester, card('كِتَابٌ', open: true));
+    await _shot(tester, '22-acik-isim');
+    await _pump(tester, card('كَتَبَ', open: true), dark: true);
+    await _shot(tester, '23-acik-fiil-koyu');
+
+    final sample = Platform.environment['ARAPCA_EMSILE'];
+    if (sample != null) {
+      final verbs = (jsonDecode(File(sample).readAsStringSync()) as List).cast<Map<String, dynamic>>();
+      await tester.runAsync(EmsileMeanings.instance.ensureLoaded);
+      // Testte veritabanı yok: maddeler paketten verilir
+      for (final v in verbs) {
+        for (final h in ['${v['mazi']}', '${((v['emsile_24'] as List).first as Map)['arapca']}']) {
+          ArabicDefinitions.instance.setHeadword(
+              h, words.where((w) => w['harekeliKelime'] == h).firstOrNull?['dilbilgiselOzellikler']?['arDef']);
+        }
+      }
+      await _pump(
+        tester,
+        SizedBox(
+          height: 760,
+          child: CustomScrollView(slivers: [EmsileView(isDarkMode: false, verbs: verbs, isPremium: true)]),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 800));
+      await _shot(tester, '24-emsile');
+      await tester.tap(find.text('كَتَبَ').first);
+      await tester.pump();
+      await _shot(tester, '25-emsile-acik');
+    }
+
+    SharedPreferences.setMockInitialValues({});
+    await DictionaryLanguage.load();
+    await ArabicDefinitions.instance.initialize();
+    await _finish(tester);
+  });
+
   // Yalnız bunlar için: flutter test … --name İngilizce
   testWidgets('İngilizce arama görselleri', skip: _out == null, (tester) async {
     await _prepare(tester);

@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kavaid/data/embedded_words.dart';
-import 'package:kavaid/data/lang_packs_meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -31,17 +28,15 @@ void main() {
     });
   }
 
-  test('Arapça–Arapça sözlük yok: dil listesinde, pakette ve oyunda Arapça bulunmaz', () {
-    expect(EmbeddedWords.availableLangs, ['tr', 'en', 'id', 'ms', 'ur']);
-    expect(langPacks.keys, isNot(contains('ar')));
-    expect(File('assets/data/lang/ar.json.xz').existsSync(), isFalse);
-    expect(File('assets/data/oyun/ar.json').existsSync(), isFalse);
-  });
-
-  test('Kaldırılan ar kayıtlıysa sözlük İngilizcesiyle aynıdır, Arapça madde eklenmez', () async {
+  test('ar: Arapça madde eklenir, anlam ve örnek çevirileri İngilizce kalır', () async {
     final w = await kitapIn('ar');
-    expect(w, await kitapIn('en'));
-    expect((w['dilbilgiselOzellikler'] as Map).keys, isNot(contains('arDef')));
+    final grammar = {...w['dilbilgiselOzellikler'] as Map};
+    final entry = grammar.remove('arDef') as Map;
+    expect(entry['s'] as List, isNotEmpty);
+
+    final english = await kitapIn('en');
+    expect((english['dilbilgiselOzellikler'] as Map).keys, isNot(contains('arDef')));
+    expect({...w, 'dilbilgiselOzellikler': grammar}, english);
   });
 
   test('Dil paketi kayıt sırasını, id ve Arapça alanları değiştirmez', () async {

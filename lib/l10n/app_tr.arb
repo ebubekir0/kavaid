@@ -2012,6 +2012,34 @@
   "@dictionaryLanguageHint": {
     "description": "Sözlük dili ayarının açıklaması."
   },
+  "prepositionsLabel": "Harf-i cerle",
+  "@prepositionsLabel": {
+    "description": "Arapça kelime kartında harf-i cerli (edatlı) kullanımlar bölümünün kısa başlığı; Arapçada \"مع حروف الجر\"."
+  },
+  "tashkeelToggle": "Hareke",
+  "@tashkeelToggle": {
+    "description": "Arapça kelime kartında tanım ve örneklerde harekeyi açıp kapatan düğme; Arapçada \"التشكيل\"."
+  },
+  "tashkeelSettingHint": "Tanım ve örneklerde harekeleri göster",
+  "@tashkeelSettingHint": {
+    "description": "Profildeki hareke ayarının açıklaması (yalnız Arapça anlam dilinde görünür)."
+  },
+  "arabicArabicDictionary": "Arapça–Arapça sözlük",
+  "@arabicArabicDictionary": {
+    "description": "Sözlük dili listesinde Arapça seçeneğinin altındaki açıklama."
+  },
+  "introDictionaryQuestion": "Hangi sözlüğü istersin?",
+  "@introDictionaryQuestion": {
+    "description": "Tanıtımın ilk sayfasında yalnız Arapça arayüzde: Arapça–İngilizce mi Arapça–Arapça mı sorusu."
+  },
+  "meaningsInEnglish": "Anlamlar İngilizce",
+  "@meaningsInEnglish": {
+    "description": "Aynı soruda Arapça–İngilizce seçeneğinin altındaki açıklama."
+  },
+  "explanationsInArabic": "Açıklamalar Arapça",
+  "@explanationsInArabic": {
+    "description": "Aynı soruda Arapça–Arapça seçeneğinin altındaki açıklama."
+  },
   "puanGonder": "Gönder",
   "simdiDegil": "Şimdi değil",
   "kacYildizVerirsin": "Kaç yıldız verirsin?",

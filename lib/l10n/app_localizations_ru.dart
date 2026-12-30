@@ -1636,6 +1636,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dictionaryLanguageHint => 'Язык значений слов';
 
   @override
+  String get prepositionsLabel => 'С предлогами';
+
+  @override
+  String get tashkeelToggle => 'Огласовки';
+
+  @override
+  String get tashkeelSettingHint =>
+      'Показывать огласовки в определениях и примерах';
+
+  @override
+  String get arabicArabicDictionary => 'Арабско-арабский словарь';
+
+  @override
+  String get introDictionaryQuestion => 'Какой словарь вам нужен?';
+
+  @override
+  String get meaningsInEnglish => 'Значения на английском';
+
+  @override
+  String get explanationsInArabic => 'Объяснения на арабском';
+
+  @override
   String get puanGonder => 'Отправить';
 
   @override

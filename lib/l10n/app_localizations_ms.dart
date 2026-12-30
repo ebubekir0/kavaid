@@ -1618,6 +1618,27 @@ class AppLocalizationsMs extends AppLocalizations {
   String get dictionaryLanguageHint => 'Bahasa makna perkataan';
 
   @override
+  String get prepositionsLabel => 'Dengan Harf-i Cer';
+
+  @override
+  String get tashkeelToggle => 'Baris';
+
+  @override
+  String get tashkeelSettingHint => 'Papar baris pada takrif dan contoh';
+
+  @override
+  String get arabicArabicDictionary => 'Kamus Arab–Arab';
+
+  @override
+  String get introDictionaryQuestion => 'Kamus yang mana anda mahu?';
+
+  @override
+  String get meaningsInEnglish => 'Makna dalam bahasa Inggeris';
+
+  @override
+  String get explanationsInArabic => 'Penerangan dalam bahasa Arab';
+
+  @override
   String get puanGonder => 'Hantar';
 
   @override

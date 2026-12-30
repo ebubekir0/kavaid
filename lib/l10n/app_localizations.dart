@@ -3010,6 +3010,48 @@ abstract class AppLocalizations {
   /// **'Kelime anlamlarının dili'**
   String get dictionaryLanguageHint;
 
+  /// Arapça kelime kartında harf-i cerli (edatlı) kullanımlar bölümünün kısa başlığı; Arapçada "مع حروف الجر".
+  ///
+  /// In tr, this message translates to:
+  /// **'Harf-i cerle'**
+  String get prepositionsLabel;
+
+  /// Arapça kelime kartında tanım ve örneklerde harekeyi açıp kapatan düğme; Arapçada "التشكيل".
+  ///
+  /// In tr, this message translates to:
+  /// **'Hareke'**
+  String get tashkeelToggle;
+
+  /// Profildeki hareke ayarının açıklaması (yalnız Arapça anlam dilinde görünür).
+  ///
+  /// In tr, this message translates to:
+  /// **'Tanım ve örneklerde harekeleri göster'**
+  String get tashkeelSettingHint;
+
+  /// Sözlük dili listesinde Arapça seçeneğinin altındaki açıklama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arapça–Arapça sözlük'**
+  String get arabicArabicDictionary;
+
+  /// Tanıtımın ilk sayfasında yalnız Arapça arayüzde: Arapça–İngilizce mi Arapça–Arapça mı sorusu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi sözlüğü istersin?'**
+  String get introDictionaryQuestion;
+
+  /// Aynı soruda Arapça–İngilizce seçeneğinin altındaki açıklama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anlamlar İngilizce'**
+  String get meaningsInEnglish;
+
+  /// Aynı soruda Arapça–Arapça seçeneğinin altındaki açıklama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklamalar Arapça'**
+  String get explanationsInArabic;
+
   /// No description provided for @puanGonder.
   ///
   /// In tr, this message translates to:

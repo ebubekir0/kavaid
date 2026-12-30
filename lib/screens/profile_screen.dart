@@ -36,6 +36,7 @@ import 'dart:async';
 import '../services/language_service.dart';
 import '../widgets/language_tile.dart';
 import '../widgets/dictionary_language_tile.dart';
+import '../widgets/tashkeel_tile.dart';
 import 'package:kavaid/l10n/l10n.dart';
 
 part 'profile_debug_tools.dart';
@@ -1086,6 +1087,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 // Sözlük (anlam) dili
                 DictionaryLanguageTile(isDarkMode: isDarkMode),
+
+                // Arapça–Arapça maddelerde hareke (yalnız Arapça anlam dilinde görünür)
+                TashkeelTile(isDarkMode: isDarkMode),
 
                 // Paylaşım butonu - UI ile uyumlu
                 GestureDetector(

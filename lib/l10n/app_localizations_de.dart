@@ -1635,6 +1635,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dictionaryLanguageHint => 'Sprache der Wortbedeutungen';
 
   @override
+  String get prepositionsLabel => 'mit Präpositionen';
+
+  @override
+  String get tashkeelToggle => 'Vokalzeichen';
+
+  @override
+  String get tashkeelSettingHint =>
+      'Vokalzeichen in Definitionen und Beispielen zeigen';
+
+  @override
+  String get arabicArabicDictionary => 'Arabisch–arabisches Wörterbuch';
+
+  @override
+  String get introDictionaryQuestion => 'Welches Wörterbuch möchtest du?';
+
+  @override
+  String get meaningsInEnglish => 'Bedeutungen auf Englisch';
+
+  @override
+  String get explanationsInArabic => 'Erklärungen auf Arabisch';
+
+  @override
   String get puanGonder => 'Senden';
 
   @override

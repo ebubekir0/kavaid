@@ -52,7 +52,7 @@ class GameScreen extends StatefulWidget {
 
   final bool isDarkMode;
 
-  /// Sözlük dili (ipuçlarının dili): tr, en, id, ms, ur.
+  /// Sözlük dili (ipuçlarının dili): tr, en, ar, id, ms, ur.
   final String lang;
 
   /// Alt gezinme çubuğu ve reklam için bırakılan boşluk.
@@ -455,7 +455,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   }
 
   Widget _clueCard(_Scene scene, Color fg) {
-    final rtl = widget.lang == 'ur';
+    final rtl = widget.lang == 'ar' || widget.lang == 'ur';
     Widget clue({required bool small}) => Text(
       _word.clue,
       key: small ? null : const ValueKey('game-clue'),

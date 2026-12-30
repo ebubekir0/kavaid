@@ -102,6 +102,24 @@ void main() {
     }
   });
 
+  test('Arapça–Arapça sözlükte cevabı çeviri olan sorular sorulmaz, harf-i cer sorulur', () async {
+    addTearDown(() async {
+      await LanguageService().changeLanguage('tr');
+      await EmbeddedWords.setMeaningLang('tr');
+    });
+    await LanguageService().changeLanguage('ar');
+    await EmbeddedWords.setMeaningLang('ar');
+    final questions = source();
+    final asked = <QuestionKind>{};
+    for (var i = 0; i < 22; i++) {
+      asked.addAll((await questions.renew()).map((q) => q.kind));
+    }
+    expect(asked, containsAll([QuestionKind.meaning, QuestionKind.preposition]));
+    for (final kind in asked) {
+      expect(kind.needsTranslation, isFalse, reason: '$kind');
+    }
+  });
+
   test('Arapça arayüzde Türkçe ya da Urduca sözlük seçiliyse soruda çeviri gösterilmez', () async {
     addTearDown(() async {
       await LanguageService().changeLanguage('tr');

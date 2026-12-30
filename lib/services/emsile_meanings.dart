@@ -16,7 +16,8 @@ import 'search_ranking.dart' show containsArabic, foldLatin, normalizeArabic;
 /// hep mastar biçimindedir ("to open"). Maddesi olmayan fiilde boş kalır
 /// (tool/i18n/build_emsile_packs.py).
 /// Kendi sözlüğü olmayan arayüz dilleri (Arapça dahil) İngilizce sözlükle açıldığı için
-/// İngilizceyi görür.
+/// İngilizceyi görür. Arapça–Arapça'da anlam fiilin Arapça maddesinden gelir (EmsileView);
+/// İngilizce paket maddesi olmayan fiiller ve İngilizce arama içindir.
 class EmsileMeanings {
   EmsileMeanings._();
 
@@ -32,12 +33,18 @@ class EmsileMeanings {
   Map<int, String> _folded = const {};
   Future<void>? _loading;
 
+  /// Geçerli sözlük dilinin paketi.
+  static String get _currentPack {
+    final lang = EmbeddedWords.currentLang;
+    return lang == 'ar' ? 'en' : lang;
+  }
+
   /// Bu sözlük dilinde çekim anlamları paketten mi gelir?
-  bool get usesPack => _langs.contains(EmbeddedWords.currentLang);
+  bool get usesPack => _langs.contains(_currentPack);
 
   /// Geçerli sözlük dilinin paketi yüklü değilse yükler (aynı anda bir kez).
   Future<void> ensureLoaded() {
-    final lang = EmbeddedWords.currentLang;
+    final lang = _currentPack;
     if (!_langs.contains(lang) || lang == _lang) return Future.value();
     return _loading ??= _load(lang).whenComplete(() => _loading = null);
   }
@@ -47,7 +54,7 @@ class EmsileMeanings {
       final data = await rootBundle.load('assets/data/lang/emsile_$lang.json.xz');
       final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
       final parsed = await Isolate.run(() => _decode(bytes));
-      if (EmbeddedWords.currentLang != lang) return;
+      if (_currentPack != lang) return;
       _byId = parsed.$1;
       _folded = parsed.$2;
       _lang = lang;
@@ -74,13 +81,13 @@ class EmsileMeanings {
       containsArabic(text) ? normalizeArabic(text) : foldLatin(text);
 
   /// Fiilin anlamları; paket yüklü değilse ya da fiil pakette yoksa null.
-  List<String>? of(int id) => _lang == EmbeddedWords.currentLang ? _byId[id] : null;
+  List<String>? of(int id) => _lang == _currentPack ? _byId[id] : null;
 
   /// Anlamında [query] geçen fiiller, en iyi eşleşme başta: anlamın kendisi,
   /// anlamın başı, bir kelimenin başı, içinde geçen. Eşitlikte fiilin ilk anlamı öne geçer:
   /// "understand" önce فَهِمَ, sonra bunu üçüncü anlamı olarak taşıyan أَبْصَرَ.
   List<int> search(String query, {int limit = 300}) {
-    if (_lang != EmbeddedWords.currentLang) return const [];
+    if (_lang != _currentPack) return const [];
     final q = _fold(query.trim());
     if (q.isEmpty) return const [];
     final ranked = <(int, int, int)>[];

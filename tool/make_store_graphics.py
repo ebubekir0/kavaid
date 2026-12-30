@@ -97,8 +97,8 @@ LOCAL_SLIDES = [
         'pk': (['Learn Arabic', 'vocabulary'], 'Save words and review them as flashcards'),
     }),
     ('language', (0, 120, 220), (0, 160, 200), {
-        'en': (['Meanings in', '5 languages'], 'English, Urdu, Indonesian, Malay, Turkish'),
-        'ar': (['المعاني', 'بلغات أخرى'], 'التركية والأردية والإندونيسية والملايوية'),
+        'en': (['Meanings in', '6 languages'], 'English, Arabic, Urdu, Indonesian, Malay, Turkish'),
+        'ar': (['المعاني', 'بلغات أخرى'], 'العربية والتركية والأردية والإندونيسية والملايوية'),
         'pk': (['Choose Urdu', 'meanings'], 'Profile > Dictionary language: Urdu or English'),
     }),
 ]

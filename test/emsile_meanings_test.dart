@@ -84,10 +84,11 @@ void main() {
     expect(EmsileMeanings.instance.usesPack, isFalse);
   });
 
-  test('Arapça–Arapça sözlükten gelen kullanıcı fiil anlamlarını İngilizce görür', () async {
+  test('Arapça–Arapça: Arapça maddesi olmayan fiiller ve arama için İngilizce paket yüklenir', () async {
     SharedPreferences.setMockInitialValues({'flutter.meaning_lang': 'ar'});
     await EmbeddedWords.meaningLang();
     await EmsileMeanings.instance.ensureLoaded();
     expect(EmsileMeanings.instance.of(ketebe), contains('to write'));
+    expect(EmsileMeanings.instance.search('understand').first, 4649);
   });
 }

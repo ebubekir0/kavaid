@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:kavaid/l10n/l10n.dart';
 
 import '../models/word_model.dart';
+import '../services/arabic_definitions.dart';
 import '../services/search_ranking.dart' show containsArabic;
 import 'search_result_card_parts.dart';
 
@@ -111,7 +112,8 @@ class _DictionaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = colors;
     final dark = c.isDark;
-    final showExamples = word.ornekCumleler?.isNotEmpty == true;
+    final entry = ArabicDefinitions.instance.of(word);
+    final showExamples = entry == null && word.ornekCumleler?.isNotEmpty == true;
     final hasMeaning = word.sadeAnlam?.isNotEmpty == true || word.harfiCerler.isNotEmpty;
     final hasForms = _hasPlural || _hasConjugation;
 
@@ -131,14 +133,21 @@ class _DictionaryCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             WordHeadline(word: word, isDarkMode: dark),
-            if (hasMeaning) ...[
+            if (entry != null) ...[
               const SizedBox(height: 6),
-              MeaningText(word: word, isDarkMode: dark, expanded: true),
-            ],
-            if (hasForms || showExamples) ...[
-              const SizedBox(height: 12),
-              Container(height: 0.8, color: c.hairline),
-              const SizedBox(height: 10),
+              ArabicQuickLine(word: word, entry: entry, isDarkMode: dark, expanded: true),
+              ArabicDefinitionView(word: word, entry: entry, isDarkMode: dark),
+              if (hasForms) const SizedBox(height: 12),
+            ] else ...[
+              if (hasMeaning) ...[
+                const SizedBox(height: 6),
+                MeaningText(word: word, isDarkMode: dark, expanded: true),
+              ],
+              if (hasForms || showExamples) ...[
+                const SizedBox(height: 12),
+                Container(height: 0.8, color: c.hairline),
+                const SizedBox(height: 10),
+              ],
             ],
             PluralBox(word: word, isDarkMode: dark),
             ConjugationRow(word: word, isDarkMode: dark),

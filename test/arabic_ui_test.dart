@@ -5,11 +5,13 @@ import 'package:kavaid/data/embedded_words.dart';
 import 'package:kavaid/l10n/l10n.dart';
 import 'package:kavaid/models/word_model.dart';
 import 'package:kavaid/services/dictionary_language.dart';
+import 'package:kavaid/services/arabic_definitions.dart';
 import 'package:kavaid/services/emsile_meanings.dart';
 import 'package:kavaid/services/language_service.dart';
 import 'package:kavaid/widgets/ai_chat_sheet.dart';
 import 'package:kavaid/widgets/emsile_view.dart';
 import 'package:kavaid/widgets/search_result_card.dart';
+import 'package:kavaid/widgets/search_result_card_parts.dart' show arabicDisplay;
 import 'package:kavaid/widgets/word_share_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -103,6 +105,29 @@ void main() {
       });
     }
 
+    testWidgets('Arapça–Arapça sözlük: Arapça açıklama gelir, İngilizce anlam ve çeviri görünmez', (tester) async {
+      await useUi(tester, 'ar', dictionary: 'ar');
+      await ArabicDefinitions.instance.initialize();
+      addTearDown(() async {
+        await useUi(tester, 'tr');
+        await ArabicDefinitions.instance.initialize();
+      });
+      final kitab = await word(tester, 'كِتَابٌ');
+      final senses = ArabicDefinitions.instance.of(kitab)!['senses'] as List;
+      await pump(tester, SearchResultCard(word: kitab, onTap: () {}, initiallyExpanded: true));
+
+      for (final sense in senses) {
+        expect(find.text(arabicDisplay(sense['d'] as String)), findsOneWidget);
+      }
+      expect(find.text('كُتُبٌ'), findsOneWidget);
+      expect(rich('book'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await pump(tester, SingleChildScrollView(child: Center(child: WordShareCard(word: kitab))));
+      expect(find.text(arabicDisplay(senses.first['d'] as String)), findsOneWidget);
+      expect(rich('book'), findsNothing);
+    });
+
     testWidgets('Urduca anlam sağdan sola kalır', (tester) async {
       await useUi(tester, 'ur');
       expect(EmbeddedWords.currentLang, 'ur');
@@ -162,6 +187,28 @@ void main() {
         expect(text.getMinIntrinsicWidth(double.infinity), lessThanOrEqualTo(text.constraints.maxWidth));
         expect(text.didExceedMaxLines, isFalse, reason: meaning);
       }
+    });
+
+    testWidgets('Arapça–Arapça sözlük: anlam Arapça maddeden, maddesi olmayan fiilde İngilizce', (tester) async {
+      await useUi(tester, 'ar', dictionary: 'ar');
+      await ArabicDefinitions.instance.initialize();
+      addTearDown(() async {
+        await useUi(tester, 'tr');
+        await ArabicDefinitions.instance.initialize();
+      });
+      final arDef = (await word(tester, 'كَتَبَ')).dilbilgiselOzellikler!['arDef'] as Map;
+      ArabicDefinitions.instance
+        ..setHeadword('كَتَبَ', arDef)
+        ..setHeadword('فَهِمَ', null);
+      await tester.runAsync(EmsileMeanings.instance.ensureLoaded);
+      final fahima = {...kataba, 'id': 4649, 'mazi': 'فَهِمَ', 'muzari': 'يَفْهَمُ', 'emsile_24': const []};
+      await pump(
+        tester,
+        CustomScrollView(slivers: [EmsileView(isDarkMode: false, isPremium: true, verbs: [kataba, fahima])]),
+      );
+      expect(find.text(((arDef['s'] as List).first as List).first as String), findsOneWidget);
+      expect(find.text('TO WRITE'), findsNothing);
+      expect(find.text('TO UNDERSTAND'), findsOneWidget);
     });
 
     for (final (ui, meaning, chip) in [('ar', 'TO WRITE', 'to record'), ('tr', 'YAZDI', 'kaydetti')]) {

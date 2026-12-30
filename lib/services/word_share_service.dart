@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/embedded_words.dart';
 import '../models/word_model.dart';
 import '../widgets/word_share_card.dart';
+import 'arabic_definitions.dart';
 import 'turkce_analytics_service.dart';
 
 /// Kelime kartını paylaşır: önce önizleme (zemin rengi ve açık/koyu kart seçimi), sonra kartın
@@ -50,7 +51,7 @@ class WordShareService {
       .replaceAll(_spaces, '-');
 
   /// Kelimenin sitedeki sayfası. Sözlük dili sitenin dil yoluyla aynıdır
-  /// (tr, en, id, ms, ur). `ref=app` sitede iki işe yarar: uygulamadan gelen
+  /// (tr, en, ar, id, ms, ur). `ref=app` sitede iki işe yarar: uygulamadan gelen
   /// ziyaret ayırt edilir ve sayfası olmayan kelimede arama sonucuna yönlendirilir.
   static String urlOf(WordModel word) {
     final lang = EmbeddedWords.currentLang;
@@ -60,8 +61,19 @@ class WordShareService {
     return '$siteOrigin/$lang/word/${Uri.encodeComponent(slug)}?ref=app';
   }
 
-  /// Paylaşılacak anlam: sözlük dilindeki sade anlam (harf-i cersiz).
-  static String meaningOf(WordModel word) => word.sadeAnlam?.trim() ?? '';
+  /// Paylaşılacak anlam: Arapça sözlükte ilk tanım, diğer dillerde sade anlam.
+  static String meaningOf(WordModel word) {
+    final entry = ArabicDefinitions.instance.of(word);
+    final senses = entry?['senses'];
+    if (senses is List && senses.isNotEmpty) {
+      final first = senses.first;
+      if (first is Map) {
+        final definition = first['d']?.toString().trim() ?? '';
+        if (definition.isNotEmpty) return definition;
+      }
+    }
+    return word.sadeAnlam?.trim() ?? '';
+  }
 
   /// Görselin yanında giden yazı: yalnız sitenin kısa adresi. Kelime ve anlam zaten görselde;
   /// kelime sayfasının adresi Arapça harfler yüzünden "%D9%83…" diye uzun ve okunmaz

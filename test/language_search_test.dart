@@ -32,6 +32,8 @@ void main() {
     'ms': {'buku': 'كِتَابٌ', 'air': 'مَاءٍ', 'menulis': 'كَتَبَ'},
     // Urduca klavye ک/ی yazar; Arapça başlıkta da aranır
     'ur': {'کتاب': 'كِتَابٌ', 'پانی': 'مَاءٍ', 'لکھنا': 'كَتَبَ'},
+    // Arapça–Arapça: İngilizce yazınca da bulunur
+    'ar': {'كتاب': 'كِتَابٌ', 'ماء': 'مَاءٍ', 'كتب': 'كَتَبَ', 'book': 'كِتَابٌ'},
   };
 
   for (final MapEntry(key: lang, value: queries) in cases.entries) {

@@ -148,6 +148,22 @@ void main() {
       'cekimler': <String, dynamic>{},
     };
 
+    testWidgets('uzun anlam kelimesi ortasından bölünmez', (tester) async {
+      await useUi(tester, 'ar');
+      await tester.runAsync(EmsileMeanings.instance.ensureLoaded);
+      final fahima = {...kataba, 'id': 4649, 'mazi': 'فَهِمَ', 'muzari': 'يَفْهَمُ'};
+      final ajama = {...kataba, 'id': 470, 'mazi': 'أَعْجَمَ', 'muzari': 'يُعْجِمُ'};
+      await pump(
+        tester,
+        CustomScrollView(slivers: [EmsileView(isDarkMode: false, isPremium: true, verbs: [fahima, ajama])]),
+      );
+      for (final meaning in ['TO UNDERSTAND', 'TO MAKE INCOMPREHENSIBLE']) {
+        final text = tester.renderObject<RenderParagraph>(find.text(meaning));
+        expect(text.getMinIntrinsicWidth(double.infinity), lessThanOrEqualTo(text.constraints.maxWidth));
+        expect(text.didExceedMaxLines, isFalse, reason: meaning);
+      }
+    });
+
     for (final (ui, meaning, chip) in [('ar', 'TO WRITE', 'to record'), ('tr', 'YAZDI', 'kaydetti')]) {
       testWidgets('$ui arayüzü: fiil sağda ve önce mâzi, anlam sözlük dilinde solda', (tester) async {
         await useUi(tester, ui);

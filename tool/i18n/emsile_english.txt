@@ -1,0 +1,656 @@
+# Çekim (emsile) bölümünün elle yazılan İngilizce anlamları: "<emsile id> <mazi>: to …, to …"
+# build_emsile_packs.py okur. Anlamlar uygulamanın sözlüğündeki İngilizce anlamlardan gelir, burada yalnız
+# mastar biçimine getirilmişlerdir; sözlükte dayanağı olmayan anlam eklenmemiştir. Sözlükteki maddesi başka bir
+# fiile ait ya da çelişkili görünen fiiller (شَاحَ: شَاحًا "to be stingy", اِنْحَسَبَ: "withdrawal" …) bilerek
+# yazılmadı, anlamları boş kalır.
+
+# --- Kuralın çeviremediği anlamlar ("his voice became hoarse", "night fell") ---
+25 آنَ: to be time, to be due, to arrive (of a moment)
+34 أَبَحَّ: to become hoarse, to become raspy, to become croaky
+250 أَرْبَحَ: to gain, to make a profit
+466 أَعْتَمَ: to become dark, to grow dark
+521 أَغْلَى: to increase the price, to make more expensive
+688 أَنَى: to arrive (of a time), to reach maturity, to become ripe
+805 أَيَّنَ: to ask where, to determine the place, to set the time
+1054 اِخْتَدَمَ: to take as a servant, to be served by someone
+1178 اِسْتَحْسَرَ: to become exhausted, to become helpless, to lose strength
+1430 اِعْتَمَّ: to become dark, to wear a turban
+2577 تَلَجْلَجَ: to stammer, to hesitate, to falter
+4021 صَاهَلَ: to neigh
+4022 صَبَأَ: to apostatize, to change one's religion, to rise (of a star)
+4816 كَبِدَ: to suffer from liver disease, to have liver pain, to be sad, to be grieved
+5398 هَوَّدَ: to Judaize
+
+# --- Sözlükte yalnız başka bir çekimi olan fiiller (أَجْلَسَ: أَجْلَسْتُ "I seated") ---
+1 ءَامَنَ: to believe, to trust, to have faith, to attest
+3 آبَ: to return, to come back, to turn back
+47 أَبْخَلَ: to become stingy, to become miserly
+100 أَثْلَجَ: to gladden, to comfort, to cool, to snow
+127 أَجْلَسَ: to seat, to make sit
+130 أَجْنَحَ: to incline, to lean, to head towards
+141 أَحَدَّ: to sharpen, to limit, to intensify
+190 أَخْضَلَ: to wet, to moisten, to water
+223 أَدْمَجَ: to incorporate, to integrate, to merge, to blend
+226 أَدْمَى: to make bleed, to wound
+246 أَرِقَ: to stay awake, to spend the night sleepless, to lose sleep
+251 أَرْبَدَ: to turn dark-colored, to become angry, to redden
+275 أَرْكَبَ: to let ride, to seat
+276 أَرْكَزَ: to focus, to concentrate, to fix, to plant
+290 أَزِفَ: to approach, to draw near
+297 أَزْلَفَ: to bring near, to make accessible
+347 أَسْكَنَ: to settle, to accommodate, to house, to calm
+351 أَسْمَرَ: to become tanned, to turn brown
+352 أَسْمَعَ: to make hear, to let hear
+353 أَسْمَنَ: to make fat, to feed
+354 أَسْمَى: to name, to call
+387 أَشْكَى: to complain, to bemoan, to voice a grievance
+390 أَشْهَدَ: to call to witness, to take as a witness, to testify to
+402 أَصْدَقَ: to speak the truth, to keep a promise, to be honest, to be faithful
+431 أَطَارَ: to make fly, to launch
+458 أَعَالَ: to support, to provide for
+462 أَعَفَّ: to keep chaste, to protect, to keep pure
+464 أَعْتَدَ: to prepare, to provide, to make ready
+494 أَعْنَتَ: to cause difficulty, to burden, to distress
+501 أَعْيَى: to exhaust, to tire out, to render incapable, to incapacitate
+535 أَفَضَّ: to pour out, to spread, to divulge
+580 أَقْحَمَ: to force into, to push into, to insert, to involve in
+711 أَنْشَبَ: to stick, to plunge, to fasten, to fix
+714 أَنْشَزَ: to raise, to lift, to revive, to resurrect, to stir up
+723 أَنْغَضَ: to shake one's head, to bob one's head
+814 إِخْضَارَّ: to turn green, to become verdant
+830 احْتَكَرَ: to monopolize
+871 اسْتَعْظَمَ: to deem great, to overestimate, to consider significant
+880 اسْتَقْدَمَ: to recruit, to bring in, to invite, to summon
+881 اسْتَقْرَأَ: to examine, to investigate, to read carefully
+887 اسْتَنْبَأَ: to ask for information, to inquire, to seek news
+906 اصْطَلَى: to warm oneself, to be exposed to fire
+908 اصْفَرَّ: to turn yellow, to become pale
+921 اغْتَالَ: to assassinate, to kill secretly, to murder by ambush
+922 اغْرَوْرَقَ: to well up, to fill, to be covered
+927 اقْتَتَلَ: to fight each other, to battle, to clash
+936 امْتَنَّ: to be grateful, to bestow a favor, to reproach with a favor
+970 اِتَّسَخَ: to become dirty, to become soiled, to become stained
+994 اِجْتَرَعَ: to gulp, to swallow, to drink in gulps
+997 اِجْتَلَى: to reveal, to make clear, to display, to discover
+1074 اِدَّارَكَ: to catch up with each other, to reach each other
+1108 اِرْتَعَبَ: to be terrified, to tremble with fear, to be horrified
+1169 اِسْتَحَبَّ: to prefer, to like, to favor, to consider good
+1219 اِسْتَزَادَ: to seek more, to request an increase, to ask for an addition
+1265 اِسْتَعْبَرَ: to shed tears, to weep, to take a lesson
+1324 اِسْتَمَاتَ: to fight to the death, to struggle desperately, to persevere
+1340 اِسْتَنْسَخَ: to copy, to reproduce, to transcribe
+1347 اِسْتَنْفَضَ: to exhaust, to use up, to empty, to exert
+1446 اِغْتَمَرَ: to be submerged, to be overwhelmed, to be covered with
+1579 اِنْحَالَ: to dissolve, to break down, to melt, to loosen
+1605 اِنْزَاحَ: to move away, to be displaced, to shift, to slip away
+1611 اِنْسَاقَ: to be driven, to drift, to follow mindlessly, to be swayed
+1620 اِنْشَعَبَ: to branch out, to divide, to diverge
+1622 اِنْصَاعَ: to obey, to submit, to comply
+1671 اِنْهَدَمَ: to collapse, to fall down, to be ruined, to be leveled
+1692 بَارَزَ: to fight a duel, to challenge, to face off
+1695 بَارَّ: to be dutiful, to honor
+1703 بَاغَتَ: to catch off guard, to ambush, to surprise, to take by surprise
+1809 تَآكَلَ: to erode, to corrode, to wear away, to decay
+1810 تَآلَفَ: to be compatible, to grow accustomed to each other, to become close
+1850 تَبَأَّسَ: to become wretched, to become destitute, to fall into poverty
+1861 تَبَايَعَ: to trade with each other, to make a deal, to pledge allegiance
+1862 تَبَايَنَ: to differ, to diverge, to vary
+1863 تَبَتَّلَ: to devote oneself to worship, to turn entirely to Allah, to renounce worldly life
+1872 تَبَرَ: to destroy, to annihilate, to break into pieces
+1894 تَتَامَّ: to be completed, to become whole, to be finished
+1901 تَثَبَّتَ: to verify, to confirm, to investigate, to remain steadfast
+1911 تَجَامَلَ: to be courteous to each other, to show mutual politeness, to act with mutual indulgence
+1960 تَحَامَى: to avoid, to shun, to stay away from, to protect oneself from
+1963 تَحَبَّبَ: to try to endear oneself, to seek closeness, to express affection
+1966 تَحَجَّرَ: to petrify, to become hard, to become emotionless, to freeze
+1975 تَحَرَّجَ: to hesitate, to be uncomfortable, to feel reluctant, to consider sinful
+1976 تَحَرَّرَ: to free oneself, to liberate oneself, to get rid of
+1978 تَحَرَّشَ: to harass, to molest, to bother, to provoke
+2006 تَحَوَّرَ: to evolve, to mutate, to change, to transform
+2055 تَدَاخَلَ: to intermingle, to overlap, to interfere, to intertwine, to merge
+2096 تَرَابَطَ: to be interconnected, to be linked, to be intertwined
+2102 تَرَاشَقَ: to throw at each other, to pelt each other, to exchange fire
+2103 تَرَاصَّ: to join tightly together, to line up closely, to cluster together
+2104 تَرَاضَى: to agree, to reach a consensus, to accept mutually
+2129 تَرَضَّى: to seek approval, to be pleased, to satisfy
+2138 تَرَقْرَقَ: to ripple, to sparkle, to glisten
+2151 تَزَامَنَ: to happen simultaneously, to coincide, to occur at the same time
+2178 تَسَالَمَ: to make peace, to reconcile, to reach an agreement
+2208 تَسَمَّمَ: to be poisoned
+2236 تَشَرَّبَ: to absorb, to soak up, to imbibe
+2255 تَشَوَّفَ: to look forward to, to expect, to yearn for
+2291 تَضَارَبَ: to conflict, to contradict, to clash, to disagree
+2294 تَضَامَّ: to join together, to support each other, to unite, to stick together
+2308 تَطَاحَنَ: to fight intensely, to grind each other, to clash violently
+2314 تَطَفَّلَ: to intrude, to gatecrash, to meddle, to sponge off
+2324 تَظَالَمَ: to treat each other unjustly, to wrong each other
+2366 تَعَزَّى: to find consolation, to be comforted, to console oneself
+2384 تَعَمَّقَ: to deepen, to become ingrained
+2401 تَغَايَرَ: to become different, to vary, to change
+2410 تَغَلَّظَ: to thicken, to become hard, to become coarse
+2422 تَفَاتَحَ: to open to each other, to open up to each other
+2431 تَفَانَى: to sacrifice oneself, to devote oneself, to strive hard
+2498 تَقَسَّمَ: to divide among themselves, to share, to split
+2502 تَقَصَّى: to investigate, to examine thoroughly, to trace, to search for
+2550 تَكَنَّفَ: to surround, to encompass, to enclose, to protect
+2554 تَكَوَّرَ: to become spherical, to curl up, to roll up, to form a ball
+2555 تَكَوَّمَ: to pile up, to gather, to accumulate
+2566 تَلَاطَمَ: to crash into each other, to strike each other, to surge (waves)
+2571 تَلَالَا: to sparkle, to glitter, to shimmer, to gleam
+2600 تَلَوَّنَ: to change color, to become multicolored, to diversify, to vary
+2614 تَمَاوَجَ: to wave, to surge, to undulate, to ripple
+2628 تَمَرْكَزَ: to be centered, to be concentrated, to be positioned
+2633 تَمَضْمَضَ: to rinse one's mouth
+2640 تَمَلَّقَ: to fawn over, to flatter, to be sycophantic
+2662 تَنَادَى: to call to each other, to summon each other, to shout to one another
+2710 تَنَفَّخَ: to inflate, to swell, to puff up
+2747 تَوَاتَرَ: to follow one another, to occur successively, to arrive in sequence
+2772 تَوَثَّبَ: to spring, to leap, to assault, to charge
+2799 تَوَظَّفَ: to get a job, to be employed, to enter service
+2842 ثَقَفَ: to educate, to train, to catch
+2894 جَبَلَ: to create, to shape
+2962 جَلَفَ: to scrape off, to strip, to clear away
+2972 جَمَرَ: to gather, to collect, to bring together, to turn into embers, to kindle
+3004 حَارَ: to be confused, to hesitate, to be bewildered, to be perplexed
+3011 حَاضَّ: to encourage, to incite, to egg on
+3100 حَصَّ: to distribute, to divide (into shares)
+3112 حَظَّ: to bestow a share upon, to grant luck
+3214 خَرَبَ: to destroy, to ruin, to wreck, to demolish
+3252 خَضِرَ: to become green, to turn green, to become verdant
+3266 خَفِشَ: to have weak eyesight
+3268 خَفَّ: to become light
+3280 خَلَّ: to empty, to leave, to vacate
+3339 دَرَجَ: to climb, to advance, to progress, to grow up
+3436 رَأَبَ: to mend, to fix, to reconcile, to reform
+3478 رَتَبَ: to organize, to arrange, to tidy up, to put in order
+3515 رَزَخَ: to be burdened, to be crushed, to be weighed down
+3522 رَسَفَ: to walk in shackles, to walk with difficulty, to trudge along
+3527 رَشَدَ: to find the right way, to be guided, to become mature, to act sensibly
+3579 رَقَّقَ: to thin, to soften, to make sensitive, to weaken
+3583 رَكَزَ: to focus, to concentrate, to fix, to plant, to stabilize
+3596 رَمَى: to throw, to fling, to aim at, to accuse, to charge
+3624 زَانَ: to decorate, to adorn, to beautify
+3669 زَوَّرَ: to forge, to falsify, to doctor
+3821 سَنَدَ: to support, to prop up
+3843 سَيَّبَ: to leave, to abandon, to let go, to let be
+3866 شَاطَرَ: to share with, to partake with, to divide with
+3884 شَبَكَ: to braid, to weave, to entangle, to interconnect, to network
+3930 شَرَّ: to commit evil, to do bad
+3952 شَفَقَ: to feel compassion, to pity
+3967 شَلَّ: to paralyze, to cripple, to disable, to stall
+3970 شَمَلَ: to include, to encompass, to cover, to take in
+4040 صَدِئَ: to rust, to oxidize, to become dull, to lose effectiveness
+4158 طَاحَ: to fall, to collapse, to perish, to go down
+4216 طَهَّرَ: to clean, to purify, to sanitize, to sanctify
+4243 عَاجَلَ: to hurry, to act quickly, to hasten
+4248 عَارَ: to lend, to borrow
+4264 عَاقَلَ: to reason, to deliberate, to discuss
+4307 عَجَبَ: to be amazed, to be surprised, to wonder, to admire
+4337 عَرَّى: to expose, to lay bare, to strip
+4351 عَسَّ: to patrol at night, to stand night watch, to investigate secretly, to inspect
+4369 عَضَلَ: to hinder, to make difficult, to complicate
+4396 عَلَّ: to become sick, to become ill
+4408 عَنَا: to humble oneself, to submit
+4432 غَارَ: to be jealous, to raid, to attack
+4439 غَاضَبَ: to be angry with, to be furious with, to be upset with
+4440 غَاطَ: to descend, to defecate
+4481 غَسَّلَ: to wash, to cleanse
+4488 غَشَّى: to cover, to envelop, to wrap
+4491 غَصَّ: to choke on, to be crowded with, to be clogged with
+4520 غَنِمَ: to obtain booty, to gain, to win, to profit from
+4543 فَاصَلَ: to negotiate, to haggle, to separate, to dispute
+4579 فَرَخَ: to hatch, to breed, to sprout
+4587 فَرَغَ: to finish, to complete, to become free, to empty
+4617 فَضْفَضَ: to open up, to pour one's heart out, to confide
+4627 فَقَأَ: to gouge, to burst, to split
+4634 فَكَرَ: to think, to ponder, to contemplate, to reason
+4679 قَبَسَ: to fetch fire, to get light, to gain knowledge, to benefit
+4689 قَحَطَ: to suffer drought, to experience famine, to have no harvest
+4734 قَشَّ: to sweep, to clean, to gather
+4745 قَضَفَ: to break, to smash, to snap off
+4749 قَطَعَ: to cut, to sever, to cross, to traverse, to pluck
+4755 قَفَذَ: to jump, to leap, to bound
+4760 قَفَّى: to follow, to track, to send after
+4832 كَرَبَ: to sadden, to grieve, to distress, to approach
+4868 كَنَفَ: to protect, to shelter, to take under one's wing
+4906 لَبَّبَ: to grab by the collar, to seize by the throat
+4982 لَيَّنَ: to soften, to make flexible, to ease
+5031 مَسَخَ: to transform, to deform
+5049 مَعَّنَ: to examine deeply, to contemplate, to scrutinize
+5085 نَاجَشَ: to outbid in a sale, to deceive
+5106 نَافَعَ: to be useful, to provide benefit, to be advantageous
+5125 نَبَا: to move away, to deviate, to be unsuited to
+5167 نَحُفَ: to become thin, to lose weight, to become slender
+5202 نَسَلَ: to come out quickly, to rush out, to emerge rapidly
+5231 نَطَّ: to jump, to leap, to spring
+5232 نَظُفَ: to become clean, to become pure
+5300 نَهَرَ: to scold, to rebuke, to turn away harshly
+5319 هَاتَفَ: to call on the phone
+5412 وَاخَى: to befriend, to make a brother of, to form a bond with
+5425 وَالَفَ: to bring together, to reconcile, to adapt, to harmonize
+5446 وَجَّدَ: to find, to discover, to see, to encounter
+5458 وَدَّعَ: to bid farewell to, to see off, to leave, to entrust
+5470 وَرَّثَ: to bequeath, to cause
+5476 وَزَنَ: to weigh, to measure, to evaluate, to compare
+5573 وَمَضَ: to flash, to glimmer, to twinkle, to shimmer
+
+# --- Sözlükte yalnız masdarı ya da masdarla aynı yazılan ismi olan fiiller (أَقْلَى: إِقْلَاءٌ "frying") ---
+35 أَبَدَ: to be eternal, to last forever
+43 أَبَّدَ: to perpetuate, to make everlasting, to imprison for life
+44 أَبَّنَ: to commemorate, to eulogize, to mourn
+92 أَثَّمَ: to accuse of sin, to declare sinful, to blame
+98 أَثْقَنَ: to perfect, to master, to do thoroughly, to attain proficiency
+111 أَجَمَّ: to rest, to relax, to repose
+156 أَحْرَضَ: to instigate, to incite, to encourage
+167 أَحْفَى: to conceal, to hide, to wear down, to erase
+170 أَحْمَى: to heat up, to warm up
+186 أَخْرَقَ: to burn, to ignite, to set fire to, to pierce
+244 أَرَبَ: to need, to desire
+281 أَرْهَفَ: to sharpen, to make sensitive, to refine
+330 أَسْخَى: to be generous, to give freely, to bestow
+367 أَشَعَّ: to radiate, to emit, to glow
+391 أَشْهَرَ: to advertise, to announce, to make public, to reveal
+397 أَصَّلَ: to ground, to establish, to root, to substantiate
+463 أَعَلَّ: to alter a weak letter (in grammar)
+467 أَعْثَرَ: to cause to stumble, to trip someone, to hinder
+491 أَعْمَرَ: to reconstruct, to develop, to make habitable, to cultivate
+506 أَغَمَّ: to become clouded, to cover, to conceal, to sadden
+532 أَفَالَ: to reject, to cancel, to rescind, to break, to refuse
+543 أَفْحَشَ: to become indecent, to be excessive, to act shamelessly, to use lewd speech
+577 أَقْبَضَ: to deliver, to transfer possession, to convey
+579 أَقْتَرَ: to be stingy, to be frugal, to be poor
+598 أَقْلَى: to fry
+631 أَلْحَفَ: to persist, to insist, to importune
+676 أَمْلَلَ: to bore, to weary, to make tiresome
+695 أَنْبَطَ: to extract water, to bring to light, to discover, to uncover
+703 أَنْحَى: to bend, to incline, to direct
+731 أَنْقَى: to purify, to clean, to refine, to select
+733 أَنْمَى: to develop, to grow, to cultivate, to increase
+750 أَهْرَقَ: to pour, to spill, to shed, to discharge
+858 اسْتَدَامَ: to make permanent, to sustain, to continue
+889 اسْتَنْزَلَ: to bring down, to dislodge, to remove from office, to extract
+948 اِبْتَذَلَ: to make banal, to vulgarize, to trivialize
+969 اِتَّزَنَ: to be balanced, to be stable, to be moderate
+995 اِجْتَزَأَ: to be content, to suffice, to extract a part
+1026 اِحْتَشَمَ: to be modest, to be decent, to be reserved, to be shy
+1039 اِحْتَنَقَ: to suffocate, to be short of breath, to choke, to be congested
+1059 اِخْتَضَبَ: to be dyed, to be stained with henna, to be colored
+1065 اِخْتَنَثَ: to be soft, to be effeminate, to be affected
+1082 اِدْهَمَّ: to become deep green, to become dark, to turn blackish
+1113 اِرْتَكَمَ: to accumulate, to pile up, to cluster
+1124 اِزْمَهَلَّ: to disappear, to fade away, to diminish, to vanish
+1140 اِسْتَبْشَعَ: to deem ugly, to find disgusting, to disapprove of, to abhor
+1146 اِسْتَتَابَ: to call to repentance, to seek repentance, to exhort to repent
+1149 اِسْتَتْبَعَ: to entail, to imply, to cause to follow
+1160 اِسْتَجْدَمَ: to utilize, to employ, to recruit, to use
+1163 اِسْتَجْلَى: to clarify, to elucidate, to investigate, to reveal, to clear up
+1171 اِسْتَحَدَّ: to innovate, to create something new, to modernize, to introduce
+1203 اِسْتَدْمَرَ: to colonize, to occupy a territory, to cultivate land, to rehabilitate
+1263 اِسْتَعَفَّ: to be chaste, to be modest, to abstain, to restrain oneself
+1288 اِسْتَفْرَغَ: to vomit, to evacuate, to empty, to exhaust
+1290 اِسْتَفْصَلَ: to seek detailed information, to ask for clarification, to inquire
+1307 اِسْتَكَدَّ: to strive hard, to work diligently, to make a great effort
+1315 اِسْتَلَذَّ: to find pleasure in, to enjoy, to relish
+1316 اِسْتَلَفَ: to borrow (money), to take a loan
+1328 اِسْتَمْطَرَ: to ask for rain, to pray for rain
+1329 اِسْتَمْكَنَ: to settle, to take root, to establish oneself, to gain mastery, to find opportunity
+1330 اِسْتَمْنَعَ: to abstain, to avoid, to refrain
+1331 اِسْتَمْنَى: to masturbate, to ejaculate
+1373 اِسْتَوْلَدَ: to breed, to reproduce, to cultivate, to produce offspring
+1398 اِصْطَهَدَ: to oppress, to persecute, to suppress, to harass
+1415 اِعْتَجَرَ: to wear a head covering, to veil, to wrap a turban
+1420 اِعْتَسَفَ: to behave arbitrarily, to tyrannize, to oppress, to deviate
+1449 اِغْتَنَى: to become wealthy, to prosper, to become self-sufficient
+1452 اِفْتَتَنَ: to be infatuated, to be fascinated, to be enchanted, to be seduced
+1458 اِفْتَضَّ: to break a seal, to open, to pierce, to deflower
+1463 اِقْتَدَحَ: to strike fire, to spark, to ignite
+1473 اِقْتَضَبَ: to summarize, to be concise, to abbreviate
+1499 اِلْتَاثَ: to be confused, to be entangled, to be disordered, to be complicated
+1531 اِنْبَلَجَ: to dawn, to emerge, to appear, to rise
+1544 اِنْتَشَلَ: to extract, to recover, to rescue, to retrieve
+1548 اِنْتَضَدَ: to be stacked, to be piled up, to be arranged
+1565 اِنْتَهَبَ: to plunder, to loot, to pillage, to steal
+1610 اِنْسَاحَ: to spread, to flow, to melt, to diffuse, to expand
+1637 اِنْعَكَفَ: to devote oneself, to seclude oneself, to be immersed, to engage deeply
+1649 اِنْفَقَّ: to split, to crack, to cleave, to open
+1652 اِنْفَلَجَ: to crack, to split, to burst
+1676 اِهْتَاجَ: to be agitated, to be excited, to be restless
+1683 بَؤُسَ: to be miserable, to be wretched, to be distressed, to be poor
+1697 بَازَى: to be parallel, to match, to align, to equal, to oppose
+1704 بَاغَضَ: to hate each other, to bear a mutual grudge
+1731 بَدُنَ: to be obese, to be overweight
+1736 بَذُؤَ: to be obscene, to be vulgar, to be indecent, to be rude
+1745 بَرِصَ: to have vitiligo, to have leprosy
+1765 بَشُعَ: to be hideous, to be ugly, to be horrible, to be repulsive
+1774 بَطَّنَ: to line, to cover the inside, to upholster, to fill the inside
+1779 بَعَّضَ: to partition, to divide into parts, to segment
+1784 بَكَرَ: to be early, to start early
+1792 بَلُدَ: to be dull, to be slow of mind, to be stupid, to be insensitive, to be apathetic
+1793 بَلِهَ: to be foolish, to be stupid, to be simple-minded
+1808 تَآسَى: to console, to share grief, to be a source of comfort
+1840 تَأْتَأَ: to stutter, to stammer
+1874 تَبَرَّجَ: to display one's adornment, to show off one's beauty, to dress ostentatiously
+1890 تَبَّبَ: to destroy, to ruin, to cause perdition
+1900 تَثَاوَبَ: to yawn
+1912 تَجَانَبَ: to avoid, to shun, to keep away
+1913 تَجَانَسَ: to be homogeneous, to harmonize, to be uniform, to be consistent
+1921 تَجَبَّرَ: to tyrannize, to oppress, to be arrogant, to dominate
+1935 تَجَعَّدَ: to wrinkle, to crease, to curl
+1936 تَجَلَّدَ: to be patient, to endure, to restrain oneself
+1945 تَجَنَّنَ: to become insane, to go crazy, to have a fit of madness
+1954 تَحَاشَى: to avoid, to shun, to stay away from, to evade
+1958 تَحَالَفَ: to form an alliance, to form a coalition, to unite, to make a treaty
+1959 تَحَامَلَ: to be prejudiced, to be biased, to be unfair
+1962 تَحَايَلَ: to deceive, to trick, to swindle, to be crafty
+1972 تَحَذَّرَ: to be cautious, to avoid, to take precautions, to be careful
+1989 تَحَصَّلَ: to obtain, to attain, to accumulate, to form, to occur
+1993 تَحَفَّزَ: to be motivated, to be ready, to be eager, to be stimulated
+2005 تَحَنَّنَ: to show compassion, to be merciful, to be affectionate, to be tender
+2007 تَحَوَّطَ: to take precautions, to protect oneself, to hedge, to be cautious, to surround
+2010 تَحَيَّزَ: to be biased, to be prejudiced, to be partial, to incline
+2011 تَحَيَّلَ: to deceive, to trick, to be cunning
+2017 تَخَاطَرَ: to communicate by telepathy, to read minds
+2018 تَخَاطَفَ: to snatch, to grab, to snatch from each other, to scramble
+2026 تَخَثَّرَ: to coagulate, to freeze, to solidify, to thicken
+2032 تَخَصَّرَ: to slim one's waist, to condense, to summarize
+2037 تَخَفَّضَ: to decline, to be reduced, to be lowered
+2047 تَخَلْخَلَ: to loosen, to shake, to be diluted, to be displaced
+2048 تَخَمَّرَ: to ferment, to rise, to mature
+2049 تَخَوَّفَ: to fear, to be anxious, to be apprehensive, to dread
+2054 تَدَابَرَ: to turn away from one another, to turn one's back, to be mutually estranged
+2084 تَدَيَّنَ: to be religious, to be pious, to observe religion
+2089 تَذَلَّلَ: to be submissive, to humiliate oneself, to fawn
+2099 تَرَاحَمَ: to show mercy to one another, to have compassion
+2108 تَرَاكَبَ: to be superimposed, to be stacked, to overlap, to be layered
+2124 تَرَسَّبَ: to settle as sediment, to be deposited, to accumulate
+2136 تَرَقَّقَ: to thin, to weaken, to soften, to become delicate
+2141 تَرَمَّلَ: to become a widow
+2162 تَزَلَّفَ: to fawn, to be sycophantic, to ingratiate oneself
+2164 تَزَمَّتَ: to be strict, to be rigid, to be fanatical, to be extreme
+2179 تَسَامَحَ: to be tolerant, to forgive, to be lenient, to indulge
+2188 تَسَبَّتَ: to verify, to investigate, to ascertain
+2197 تَسَفَّلَ: to descend, to be degraded, to be lowly, to flow downwards
+2231 تَشَبَّعَ: to be saturated, to be full, to be satisfied
+2237 تَشَرَّدَ: to become homeless, to be a vagrant, to wander
+2239 تَشَرْذَمَ: to be fragmented, to split, to form factions, to disintegrate
+2240 تَشَظَّى: to fragment, to splinter, to shatter, to disintegrate
+2242 تَشَعَّثَ: to be disheveled, to be untidy, to be messy
+2244 تَشَفَّى: to recover, to heal, to gloat (in revenge)
+2250 تَشَمَّسَ: to sunbathe
+2251 تَشَمَّعَ: to develop cirrhosis, to accumulate, to aggregate, to harden
+2253 تَشَنَّجَ: to cramp, to have a spasm, to contract, to be stiff
+2254 تَشَهَّدَ: to recite the tashahhud, to bear witness, to testify
+2258 تَشَيَّعَ: to adopt Shiism, to follow a group, to be partisan
+2269 تَصَافَى: to reconcile, to be sincere with one another, to become friends
+2274 تَصَحَّرَ: to become desert
+2281 تَصَلَّبَ: to harden, to stiffen, to solidify, to be rigid, to be intransigent
+2285 تَصَوَّفَ: to become a Sufi, to follow Sufism, to purify oneself spiritually
+2297 تَضَحَّى: to sacrifice, to devote oneself, to deny oneself, to let go of
+2312 تَطَرَّفَ: to be extreme, to be radical, to go to extremes, to be excessive
+2321 تَطَوَّلَ: to encroach, to be arrogant, to be too long, to be insolent
+2327 تَظَلَّمَ: to complain, to express a grievance
+2331 تَعَادَلَ: to be in equilibrium, to be equal, to draw (in a match), to be balanced
+2335 تَعَاشَقَ: to love each other, to share deep affection
+2350 تَعَايَشَ: to coexist, to live together, to tolerate each other
+2360 تَعَرَّجَ: to wind, to curve, to zigzag, to bend
+2368 تَعَسَّفَ: to be arbitrary, to tyrannize, to be unjust, to oppress
+2371 تَعَصَّبَ: to be fanatical, to be intolerant, to be bigoted, to be partisan, to be prejudiced
+2373 تَعَطَّشَ: to thirst, to long intensely, to desire strongly
+2376 تَعَفَّفَ: to abstain, to be chaste, to be modest, to refrain
+2377 تَعَفَّنَ: to decay, to decompose, to rot, to putrefy
+2379 تَعَقَّلَ: to reason, to be rational, to deliberate, to be discreet
+2386 تَعَنَّتَ: to be stubborn, to be obstinate, to be intransigent
+2405 تَغَرْغَرَ: to gargle
+2428 تَفَاضَلَ: to be differentiated, to be distinguished, to rival in merit
+2435 تَفَتَّأَ: to persist, to continue, to persevere
+2439 تَفَجَّعَ: to grieve, to mourn, to lament, to feel sorrow
+2440 تَفَحَّشَ: to be obscene, to be lewd, to be indecent, to be vulgar
+2442 تَفَخَّمَ: to be pompous, to be arrogant, to thicken
+2444 تَفَرَّدَ: to be unique, to be singular, to be alone
+2458 تَفَكَّكَ: to disintegrate, to fragment, to dissolve, to fall apart, to decompose
+2463 تَفَلْطَحَ: to flatten, to become broad, to become depressed
+2477 تَقَادَمَ: to age, to become obsolete, to become ancient
+2500 تَقَشَّفَ: to live austerely, to be frugal, to live simply
+2504 تَقَعَّرَ: to be concave, to be hollow, to sink
+2509 تَقَنَّعَ: to mask oneself, to veil oneself, to cover oneself, to disguise oneself
+2513 تَقَوَّلَ: to fabricate, to talk groundlessly, to slander, to spread false rumors
+2528 تَكَافَلَ: to show solidarity, to support each other
+2535 تَكَتَّلَ: to form a bloc, to group, to gather, to cluster, to pile up
+2536 تَكَثَّرَ: to boast of numbers, to accumulate wealth, to strive for abundance
+2546 تَكَلَّسَ: to calcify, to harden
+2561 تَلَاحَمَ: to be cohesive, to be integrated, to show solidarity, to bond tightly
+2567 تَلَاعَبَ: to manipulate, to tamper, to play games, to commit fraud
+2568 تَلَافَى: to avoid, to evade, to prevent, to rectify, to remedy
+2608 تَمَاسَّ: to be in contact, to touch each other
+2612 تَمَانَعَ: to obstruct each other, to conflict, to be incompatible
+2615 تَمَايَزَ: to be differentiated, to be distinguished, to separate, to diverge
+2622 تَمَدَّحَ: to praise oneself, to boast
+2642 تَمَلَّلَ: to be bored, to be weary, to be restless
+2666 تَنَاسَخَ: to be reincarnated, to transmigrate (souls), to succeed one another
+2674 تَنَاظَرَ: to be symmetrical, to correspond, to debate, to be analogous
+2676 تَنَاغَمَ: to harmonize, to be in concord, to be attuned
+2683 تَنَامَى: to grow, to develop, to increase, to rise, to proliferate
+2697 تَنَدَّرَ: to joke, to tease, to make witty remarks, to mock
+2711 تَنَفَّرَ: to be averse, to find repugnant, to avoid
+2714 تَنَقَّصَ: to decrease, to be reduced, to diminish, to decline
+2719 تَنَمَّرَ: to bully, to harass, to intimidate
+2727 تَهَافَتَ: to rush, to crowd, to collapse, to decay
+2732 تَهَتَّكَ: to be torn, to leak, to be indecent, to be reckless
+2733 تَهَجَّدَ: to pray at night, to perform the tahajjud prayer, to keep vigil
+2735 تَهَجَّى: to spell, to sound out letters
+2741 تَهَنَّثَ: to devote oneself to worship, to seclude oneself, to be pious
+2742 تَهَوَّرَ: to be reckless, to be rash, to be impulsive, to be audacious
+2744 تَهَوَّنَ: to neglect, to be indifferent, to underestimate, to disregard
+2758 تَوَازَنَ: to be balanced, to be in equilibrium, to be stable, to be equal
+2764 تَوَاغَلَ: to go deep, to penetrate, to get immersed in, to go to extremes
+2778 تَوَحَّدَ: to unite, to integrate, to be single
+2785 تَوَرَّقَ: to leaf out, to sprout leaves
+2794 تَوَشَّعَ: to expand, to spread out, to elaborate
+2820 تَيَامَنَ: to turn to the right, to move to the right, to favor the right
+2824 تَيَمَّنَ: to seek blessing, to start with the right, to deem auspicious
+2832 ثَبَرَ: to destroy, to ruin
+2839 ثَرِيَ: to be wealthy, to be rich, to prosper
+2847 ثَلَجَ: to snow
+2851 ثَلَّثَ: to triple, to divide into three
+2883 جَانَسَ: to be homogeneous, to be similar, to be congenial, to be alike
+2886 جَاهَلَ: to feign ignorance, to pretend not to know
+2935 جَزَفَ: to act randomly, to act without measure, to act recklessly
+2946 جَشَأَ: to belch, to burp
+2948 جَشِعَ: to be greedy, to be insatiable, to be rapacious
+2951 جَعَّدَ: to curl, to make wavy, to wrinkle, to crease
+2953 جَعْجَعَ: to rumble, to make noise, to talk emptily, to argue futilely
+2983 جَنَّدَ: to conscript, to recruit, to mobilize
+3010 حَاضَرَ: to lecture, to give a presentation
+3105 حَضَّضَ: to incite, to encourage, to provoke
+3120 حَفَّرَ: to dig, to excavate, to carve, to drill
+3147 حَمِيَ: to protect, to defend, to safeguard
+3162 حَوْسَبَ: to compute, to digitize, to process data
+3166 حَيَّدَ: to neutralize, to sideline, to make neutral, to disable
+3222 خَرَّضَ: to incite, to instigate, to encourage, to agitate
+3223 خَرَّقَ: to tear, to perforate, to break, to violate
+3235 خَسَّنَ: to improve, to enhance, to better, to correct
+3239 خَشُنَ: to be rough, to be harsh, to be coarse, to be rude, to be stern
+3241 خَشْخَشَ: to rustle, to crinkle
+3263 خَفَطَ: to fade, to diminish, to soften, to become quiet
+3331 دَحَرَ: to drive away, to expel, to repel
+3334 دَحْدَجَ: to roll, to cause to roll
+3353 دَعَرَ: to be immoral, to be unchaste, to be lewd, to be indecent
+3372 دَلَّسَ: to deceive, to defraud, to mislead, to conceal a defect
+3386 دَنُؤَ: to be base, to be mean, to be contemptible
+3393 دَهَقَ: to fill to the brim
+3454 رَاضَ: to train, to exercise, to discipline
+3465 رَاهَقَ: to reach adolescence, to reach puberty
+3486 رَجَحَ: to outweigh, to be superior, to prevail, to predominate
+3498 رَخَا: to be prosperous, to be abundant, to be affluent, to be at ease
+3508 رَدُؤَ: to be bad, to be of poor quality, to be inferior, to be flawed
+3518 رَزَنَ: to be sober, to be dignified, to be serious, to be deliberate
+3530 رَشَمَ: to stamp, to mark, to leave an impression, to embroider, to tattoo
+3535 رَصُلَ: to be solid, to be firm, to be sturdy, to be stable
+3541 رَضَّ: to crush, to pound, to break, to bruise
+3542 رَطَبَ: to be humid, to be damp, to be moist
+3545 رَعَدَ: to thunder
+3547 رَعَضَ: to shiver from fear, to rumble
+3552 رَغَدَ: to live in abundance, to prosper, to live in comfort
+3553 رَغَمَ: to force, to compel
+3560 رَفَسَ: to kick
+3564 رَفَهَ: to prosper, to live in comfort, to live in luxury, to be affluent
+3588 رَكَّ: to be weak, to be of poor quality, to be clumsy (in style), to be flimsy
+3592 رَمَزَ: to symbolize
+3605 رَهِبَ: to fear, to dread, to revere, to be in awe of
+3625 زَاوَجَ: to match, to pair, to combine, to harmonize
+3631 زَجَّى: to pass, to spend, to direct, to dispatch, to facilitate
+3680 سَاجَلَ: to debate, to contend, to rival
+3686 سَارَّ: to make happy, to delight, to please
+3691 سَاعَرَ: to price, to value, to set a price
+3695 سَالَمَ: to reconcile, to live in peace, to be amicable
+3702 سَاوَقَ: to synchronize, to align, to be in concord
+3720 سَجَعَ: to write rhymed prose, to rhyme
+3727 سَحَجَ: to abrade, to scrape, to excoriate
+3784 سَكَرَ: to be drunk, to be intoxicated, to be in ecstasy
+3802 سَلَّلَ: to filter, to leak, to remove secretly, to drain, to infiltrate
+3869 شَاغَلَ: to distract, to preoccupy, to bother
+3871 شَافَهَ: to speak face to face, to communicate orally
+3876 شَاكَلَ: to be similar, to be suitable, to harmonize, to conform, to match
+3894 شَجَا: to be sad, to be sorrowful, to mourn
+3900 شَحَبَ: to turn pale, to look wan
+3908 شَخَرَ: to snore
+3919 شَرَخَ: to crack, to split
+3921 شَرَطَ: to set as a condition, to make conditional
+3926 شَرُسَ: to be fierce, to be savage, to be aggressive, to be vicious
+3931 شَرْعَنَ: to legalize, to legitimize, to enact
+3938 شَظِفَ: to suffer hardship, to be poor, to be destitute
+3943 شَعْبَذَ: to perform sleight of hand, to conjure, to trick
+3944 شَعْوَذَ: to practice witchcraft, to practice sorcery, to perform sleight of hand, to trick
+3950 شَفَطَ: to suck, to vacuum
+3961 شَكَلَ: to shape, to form
+3972 شَمَّتَ: to smell
+3978 شَنُعَ: to be ugly, to be atrocious, to be evil, to be shameful
+3985 شَهُِمَ: to be valiant, to be chivalrous, to be courageous, to be noble-minded
+3998 صَاتَ: to make a sound, to shout, to call
+4006 صَادَمَ: to collide, to clash, to skirmish, to confront
+4013 صَافَ: to spend the summer
+4032 صَحَّفَ: to make a transcription error, to corrupt a text, to misread
+4044 صَدَّى: to clap, to applaud, to echo
+4071 صَفْصَطَ: to use sophistry, to argue fallaciously
+4099 ضَؤُلَ: to be small, to be meager, to be insignificant, to be scarce
+4104 ضَارَبَ: to speculate, to enter a profit-sharing partnership
+4114 ضَبَحَ: to pant, to wheeze
+4120 ضَجَّعَ: to lay down on the side, to recline
+4130 ضَرَا: to be ferocious, to be aggressive, to be intense, to be greedy
+4143 ضَفَّرَ: to braid, to weave, to plait, to intertwine
+4148 ضَمَّمَ: to gather, to assemble, to collect, to group
+4150 ضَنِيَ: to become extremely thin, to waste away, to be ill, to be distressed
+4174 طَبَلَ: to drum
+4189 طَشَّرَ: to scatter, to disperse
+4199 طَقْطَقَ: to clatter, to click, to rattle
+4218 طَوِعَ: to be willing, to obey, to volunteer
+4222 طَوَّلَ: to lengthen, to prolong, to delay, to extend
+4224 طَيَّرَ: to fly, to launch into the air
+4250 عَازَ: to be poor, to need, to lack, to want
+4278 عَاهَلَ: to make a treaty, to make an agreement, to make a covenant
+4299 عَتَدَ: to prepare, to equip, to supply
+4313 عَجْرَفَ: to be arrogant, to be insolent, to be haughty, to be harsh, to be rude
+4321 عَدَّى: to make transitive, to pass on, to transmit, to infect
+4328 عَرَسَ: to wed, to marry, to celebrate a wedding
+4366 عَصَّ: to grip tightly, to grasp firmly, to press, to force
+4397 عَلَّفَ: to feed, to fodder, to provide forage
+4425 عَوَّمَ: to float, to float (a currency)
+4441 غَاطَى: to cover, to veil
+4445 غَالَطَ: to argue fallaciously, to use sophistry, to deceive, to mislead
+4449 غَايَرَ: to differ, to diverge, to vary, to oppose
+4452 غَبَا: to be stupid, to be foolish, to be dull, to lack understanding
+4458 غَثَى: to be nauseous, to feel sick
+4487 غَشَّشَ: to cheat, to deceive, to defraud, to scam
+4492 غَصَّرَ: to shorten, to neglect, to fall short, to fail
+4507 غَلَّسَ: to set out in the dark, to start early in the morning
+4510 غَلَّلَ: to chain, to shackle, to bind, to imprison
+4525 غَوَّرَ: to deepen, to sink, to recede, to pit
+4531 فَأْفَأَ: to stutter, to stammer
+4539 فَادَى: to redeem, to ransom, to sacrifice, to compensate
+4557 فَتِيَ: to be young
+4568 فَحَّ: to hiss
+4569 فَحَّطَ: to drift, to skid, to drive recklessly
+4573 فَدَحَ: to be grave, to be severe, to be serious
+4586 فَرَعَ: to branch
+4590 فَرَمَ: to mince, to chop, to shred
+4624 فَظَّ: to be rude, to be harsh, to be stern, to be hard-hearted
+4629 فَقَرَ: to be poor, to be destitute
+4650 فَهْرَسَ: to catalog, to index, to make a register
+4652 فَوَّجَ: to group, to divide into groups, to dispatch in groups
+4654 فَوَّقَ: to make successful, to enable to excel, to facilitate achievement
+4668 قَاظَ: to be intensely hot
+4671 قَامَرَ: to gamble, to bet, to risk
+4687 قَتَّرَ: to economize, to be stingy, to cut back
+4694 قَدَمَ: to arrive, to come, to reach
+4707 قَرَصَ: to sting, to bite, to pinch
+4718 قَرْصَنَ: to commit piracy, to pirate
+4720 قَرْقَعَ: to rattle, to clatter, to clank, to crash
+4726 قَسَرَ: to force, to compel
+4751 قَطَّرَ: to distill, to drip, to refine
+4769 قَلَّصَ: to reduce, to shorten, to diminish, to downsize
+4797 قَيَّمَ: to evaluate, to appraise, to assess, to value
+4801 كَابَرَ: to be obstinate, to be stubborn, to resist, to defy
+4829 كَدَّ: to work hard, to strive, to exert oneself, to toil
+4845 كَسَلَ: to be lazy, to be slothful, to be lethargic, to be apathetic
+4860 كَلْبَشَ: to handcuff, to arrest
+4872 كَهَنَ: to soothsay, to divine, to tell fortunes
+4883 لَؤُمَ: to be base, to be ignoble, to be mean, to be parsimonious
+4889 لَاحَى: to dispute, to quarrel, to argue
+4896 لَاعَنَ: to curse each other, to divorce by sworn curses
+4900 لَامَسَ: to touch, to contact
+4904 لَبُقَ: to be tactful, to be polite, to be elegant, to be clever
+4926 لَدَّ: to enjoy, to relish, to delight in
+4942 لَعْثَمَ: to stutter, to stammer, to fumble
+4944 لَغَزَ: to speak in riddles, to speak obscurely
+4947 لَغِطَ: to make noise, to cause commotion
+4961 لَقْلَقَ: to clatter (stork), to chatter, to talk emptily
+4968 لَمَّحَ: to insinuate, to hint, to allude, to gesture, to suggest
+4973 لَهَمَ: to devour, to eat gluttonously
+4996 مَالَأَ: to support, to be partisan, to fawn
+4997 مَانَعَ: to object, to resist, to oppose, to prevent
+5002 مَجَدَ: to be glorious, to be honored
+5003 مَجَنَ: to be shameless, to be impudent, to be impertinent, to be lewd
+5020 مَرَنَ: to be flexible, to be elastic, to be resilient, to be adaptable
+5026 مَرْكَزَ: to concentrate, to centralize, to focus, to cluster
+5070 مَهَلَ: to act slowly, to take one's time
+5081 نَابَذَ: to be hostile, to conflict, to clash, to show open enmity
+5083 نَاثَرَ: to scatter, to disperse, to spread, to sprinkle
+5084 نَاجَزَ: to confront, to clash, to duel, to battle
+5096 نَاصَفَ: to halve, to share equally, to divide equally
+5110 نَاقَصَ: to invite tenders, to bid
+5112 نَاكَدَ: to annoy, to harass, to vex
+5113 نَاكَفَ: to wrangle, to bicker
+5140 نَتَحَ: to transpire, to secrete, to sweat
+5162 نَحَسَ: to bring bad luck
+5169 نَخَا: to be proud, to be arrogant, to be vain
+5186 نَزَا: to leap, to jump
+5195 نَسَأَ: to postpone, to delay
+5205 نَشَبَ: to break out, to erupt, to flare up
+5212 نَشَّأَ: to bring up, to raise, to nurture, to develop
+5218 نَصَفَ: to halve
+5253 نَفَلَ: to do voluntarily, to give as booty
+5257 نَقَا: to be pure, to be clean, to be clear, to be innocent
+5266 نَقَطَ: to dot, to punctuate, to mark, to drip
+5271 نَقِهَ: to convalesce, to recover
+5272 نَقِيَ: to be pure, to be clean, to be clear, to be innocent
+5281 نَكَصَ: to retreat, to back down, to renege, to turn back
+5291 نَمَّرَ: to mark with spots, to make tiger-patterned, to speckle
+5295 نَمْذَجَ: to model, to simulate, to pattern
+5318 هَاتَرَ: to talk nonsense, to argue pointlessly, to bicker
+5334 هَتَنَ: to rain lightly, to drizzle
+5342 هَجَّنَ: to hybridize, to crossbreed
+5388 هَمْهَمَ: to mumble, to murmur, to hum, to mutter
+5401 هَوَّى: to ventilate, to aerate
+5414 وَارَبَ: to be evasive, to be indirect, to trick
+5416 وَازَنَ: to balance, to equalize, to budget
+5443 وَجِعَ: to ache, to feel pain
+5463 وَرَعَ: to be pious, to abstain, to be scrupulous
+5464 وَرَقَ: to put out leaves
+5477 وَزَّرَ: to appoint as a minister, to serve as a minister
+5493 وَشَمَ: to tattoo, to mark, to imprint
+5501 وَصَّفَ: to describe, to characterize, to qualify, to define
+5510 وَضَّبَ: to arrange, to organize, to pack, to prepare
+5525 وَعَّرَ: to make rugged, to make difficult, to complicate, to make rough
+5546 وَقُحَ: to be impudent, to be insolent, to be shameless, to be audacious
+5548 وَقَّتَ: to time, to schedule, to set
+5584 وَهَّنَ: to weaken, to debilitate, to demean, to devalue

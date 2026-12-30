@@ -417,7 +417,7 @@ class _EmsileViewState extends State<EmsileView> {
                   
                   // 2. Sol: Anlam (Sayı prefixi yok)
                   Expanded(
-                    child: Text(
+                    child: _WholeWordsText(
                       anlam,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -425,10 +425,6 @@ class _EmsileViewState extends State<EmsileView> {
                         fontWeight: FontWeight.w700,
                         color: _ccAnlam,
                       ),
-                      textAlign: TextAlign.start,
-                      textDirection: textDirectionOf(anlam),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
                     ),
                   ),
                   
@@ -993,5 +989,37 @@ class _EmsileViewState extends State<EmsileView> {
         ],
       ),
     );
+  }
+}
+
+/// En çok iki satırlık anlam. En uzun kelimesi satıra sığmıyorsa yazı küçülür;
+/// yoksa kelime ortasından bölünürdü ("UNDERST / AND").
+class _WholeWordsText extends StatelessWidget {
+  const _WholeWordsText(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final direction = textDirectionOf(text);
+    final full = DefaultTextStyle.of(context).style.merge(style);
+    return LayoutBuilder(builder: (context, constraints) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: full),
+        textDirection: direction,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final scale = constraints.maxWidth / painter.minIntrinsicWidth; // en uzun kelimeye göre
+      painter.dispose();
+      return Text(
+        text,
+        style: scale >= 1 ? full : full.apply(fontSizeFactor: scale * 0.98, letterSpacingFactor: scale * 0.98),
+        textAlign: TextAlign.start,
+        textDirection: direction,
+        overflow: TextOverflow.ellipsis,
+        maxLines: 2,
+      );
+    });
   }
 }

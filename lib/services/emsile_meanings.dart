@@ -12,8 +12,9 @@ import 'search_ranking.dart' show containsArabic, foldLatin, normalizeArabic;
 ///
 /// emsile.db'deki anlamlar Türkçe. İngilizce, Endonezce, Malayca ve Urducada
 /// `assets/data/lang/emsile_<dil>.json.xz` kullanılır: anlam o dilin sözlüğünde aynı
-/// fiilin (yoksa masdarının ya da muzarisinin) maddesinden gelir, kartla aynıdır;
-/// maddesi olmayan fiilde boş kalır (tool/i18n/build_emsile_packs.py).
+/// fiilin (yoksa masdarının ya da muzarisinin) maddesinden gelir, kartla aynıdır; İngilizcede
+/// hep mastar biçimindedir ("to open"). Maddesi olmayan fiilde boş kalır
+/// (tool/i18n/build_emsile_packs.py).
 /// Kendi sözlüğü olmayan arayüz dilleri (Arapça dahil) İngilizce sözlükle açıldığı için
 /// İngilizceyi görür.
 class EmsileMeanings {
@@ -76,27 +77,32 @@ class EmsileMeanings {
   List<String>? of(int id) => _lang == EmbeddedWords.currentLang ? _byId[id] : null;
 
   /// Anlamında [query] geçen fiiller, en iyi eşleşme başta: anlamın kendisi,
-  /// anlamın başı, bir kelimenin başı, içinde geçen.
+  /// anlamın başı, bir kelimenin başı, içinde geçen. Eşitlikte fiilin ilk anlamı öne geçer:
+  /// "understand" önce فَهِمَ, sonra bunu üçüncü anlamı olarak taşıyan أَبْصَرَ.
   List<int> search(String query, {int limit = 300}) {
     if (_lang != EmbeddedWords.currentLang) return const [];
     final q = _fold(query.trim());
     if (q.isEmpty) return const [];
-    final ranked = <(int, int)>[];
+    final ranked = <(int, int, int)>[];
     for (final MapEntry(key: id, value: text) in _folded.entries) {
       if (!text.contains(q)) continue;
-      var best = 3;
-      for (final m in text.split('\n')) {
+      var best = 4, position = 0;
+      for (final (i, m) in text.split('\n').indexed) {
+        if (!m.contains(q)) continue;
         final part = m.startsWith('to ') && !q.startsWith('to ') ? m.substring(3) : m;
         final r = part == q
             ? 0
             : part.startsWith(q)
                 ? 1
                 : (part.contains(' $q') ? 2 : 3);
-        if (r < best) best = r;
+        if (r < best) (best, position) = (r, i);
       }
-      ranked.add((best, id));
+      ranked.add((best, position, id));
     }
-    ranked.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
-    return [for (final r in ranked.take(limit)) r.$2];
+    ranked.sort((a, b) {
+      if (a.$1 != b.$1) return a.$1.compareTo(b.$1);
+      return a.$2 != b.$2 ? a.$2.compareTo(b.$2) : a.$3.compareTo(b.$3);
+    });
+    return [for (final r in ranked.take(limit)) r.$3];
   }
 }

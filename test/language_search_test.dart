@@ -41,6 +41,8 @@ void main() {
       'livre': 'كِتَابٌ', 'eau': 'مَاءٍ', 'écrire': 'كَتَبَ', 'ecrire': 'كَتَبَ', 'École': 'مَدْرَسَةٌ',
     },
     'bn': {'বই': 'كِتَابٌ', 'পানি': 'مَاءٍ', 'লেখা': 'كَتَبَ'},
+    // Arapça–Arapça: İngilizce yazınca da bulunur
+    'ar': {'كتاب': 'كِتَابٌ', 'ماء': 'مَاءٍ', 'كتب': 'كَتَبَ', 'book': 'كِتَابٌ'},
   };
 
   for (final MapEntry(key: lang, value: queries) in cases.entries) {

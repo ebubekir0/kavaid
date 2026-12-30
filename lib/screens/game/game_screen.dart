@@ -456,7 +456,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   }
 
   Widget _clueCard(_Scene scene, Color fg) {
-    final rtl = widget.lang == 'ur';
+    final rtl = widget.lang == 'ar' || widget.lang == 'ur';
     Widget clue({required bool small}) => Text(
       _word.clue,
       key: small ? null : const ValueKey('game-clue'),

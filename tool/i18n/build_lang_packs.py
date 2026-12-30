@@ -1,19 +1,17 @@
 """Uygulamanın içine konan dil paketlerini üretir (anlam dili tr dışındaysa sözlük bunlarla kurulur).
 
 Kullanım (kavaid klasöründen):
-    python tool/i18n/build_lang_packs.py               # en id ms ur
+    python tool/i18n/build_lang_packs.py               # en ar id ms ur fr bn
     python tool/i18n/build_lang_packs.py --langs en id
 
 Girdi : assets/data/sozluk.json.xz (kayıt sırası), content/master/wid_map.json,
         content/lang/<dil>/dict_final.jsonl
 Çıktı : assets/data/lang/<dil>.json.xz     sozluk.json.xz ile aynı sırada liste
-          [anlam, [örnek çevirileri]] — anlam uygulamanın biçiminde (a, b||HARFI_CER:harf=x)
-          o dilde sonucu olmayan kayıt: null (uygulama Türkçe hâlini gösterir)
+          çeviri dilleri: [anlam, [örnek çevirileri]] — anlam uygulamanın biçiminde (a, b||HARFI_CER:harf=x)
+          ar: {"s": [[tanım, örnek]], "p": [[harf-i cerli kalıp, anlam]]} (örnek metin olarak)
+          o dilde sonucu olmayan kayıt: null (uygulama Türkçe/İngilizce hâlini gösterir)
         lib/data/lang_packs_meta.dart          paket yolları, sürümleri ve boyutları
 xz, gzip'e göre paketleri ≈ %35 küçültür; uygulama paketi yalnız dil seçilince bir kez çözer.
-
-Arapça–Arapça sözlük Aralık 2026'da kaldırıldı: Arapça arayüz Arapça–İngilizce sözlük kullanır.
-Bu yüzden ar paketi üretilmez, `--langs ar` da kabul edilmez.
 """
 import argparse
 import datetime
@@ -31,11 +29,22 @@ from check_app_compat import to_app_anlam  # noqa: E402
 
 OUT_DIR = 'assets/data/lang'
 META = 'lib/data/lang_packs_meta.dart'
-LANGS = ['en', 'id', 'ms', 'ur', 'fr', 'bn']
+LANGS = ['en', 'ar', 'id', 'ms', 'ur', 'fr', 'bn']
 
 
 def translation_item(res):
     return [to_app_anlam(res), [e.strip() for e in res.get('examples') or []]]
+
+
+def arabic_item(res, rec):
+    examples = [o.get('arapcaCümle') or o.get('arapcaCumle') or ''
+                for o in rec.get('ornekCumleler') or [] if isinstance(o, dict)]
+    senses = []
+    for s in res['senses']:
+        ex = s.get('ex', -1)
+        text = examples[ex] if isinstance(ex, int) and 0 <= ex < len(examples) else (s.get('ext') or '')
+        senses.append([s['d'], text])
+    return {'s': senses, 'p': [[p['h'], p['m']] for p in res.get('preps') or []]}
 
 
 def main():
@@ -57,12 +66,12 @@ def main():
         with open(f'{args.content}/lang/{lang}/dict_final.jsonl', encoding='utf-8') as f:
             results = {row['wid']: row['result'] for row in map(json.loads, f)}
         items, filled = [], 0
-        for wid in wids:
+        for rec, wid in zip(data, wids):
             res = results.get(wid)
             if not res or not res.get('senses'):
                 items.append(None)
                 continue
-            items.append(translation_item(res))
+            items.append(arabic_item(res, rec) if lang == 'ar' else translation_item(res))
             filled += 1
         payload = json.dumps(items, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
         packed = lzma.compress(payload, preset=9 | lzma.PRESET_EXTREME)

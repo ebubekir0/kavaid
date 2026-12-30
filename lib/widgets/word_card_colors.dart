@@ -18,6 +18,8 @@ class WordCardColors {
     required this.sectionBorder,
     required this.hairline,
     required this.exampleText,
+    required this.quote,
+    required this.quoteText,
     required this.accent,
     required this.accentText,
   });
@@ -51,6 +53,10 @@ class WordCardColors {
   /// Arapça örnek cümle.
   final Color exampleText;
 
+  /// Arapça maddede örnek balonu zemini ve yazısı.
+  final Color quote;
+  final Color quoteText;
+
   /// Bölüm etiketleri, harf-i cerler, seslendirme simgesi.
   final Color accent;
 
@@ -81,6 +87,8 @@ class WordCardColors {
     sectionBorder: Color(0xFFDCDCE0),
     hairline: Color(0xFFE3E3E8),
     exampleText: Color(0xFF1C1C1E),
+    quote: Color(0xFFF2F5FA),
+    quoteText: Color(0xFF5A6478),
     accent: Color(0xFF007AFF),
     accentText: Color(0xFF007AFF),
   );
@@ -97,6 +105,8 @@ class WordCardColors {
     sectionBorder: Color(0x9948484A),
     hairline: Color(0x8048484A),
     exampleText: Color(0xFFE5E5EA),
+    quote: Color(0xFF2C2C2E),
+    quoteText: Color(0xFFAEAEB2),
     accent: Color(0xFF007AFF),
     accentText: Color(0xFF4DA3FF),
   );
@@ -115,6 +125,8 @@ class WordCardColors {
         sectionBorder: sectionBorder ?? this.sectionBorder,
         hairline: hairline,
         exampleText: exampleText,
+        quote: quote,
+        quoteText: quoteText,
         accent: accent ?? this.accent,
         accentText: accentText ?? this.accentText,
       );

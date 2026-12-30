@@ -1635,6 +1635,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dictionaryLanguageHint => 'Langue des significations';
 
   @override
+  String get prepositionsLabel => 'Avec prép.';
+
+  @override
+  String get tashkeelToggle => 'Voyelles';
+
+  @override
+  String get tashkeelSettingHint =>
+      'Afficher les voyelles dans les définitions et exemples';
+
+  @override
+  String get arabicArabicDictionary => 'Dictionnaire arabe–arabe';
+
+  @override
+  String get introDictionaryQuestion => 'Quel dictionnaire souhaitez-vous ?';
+
+  @override
+  String get meaningsInEnglish => 'Sens en anglais';
+
+  @override
+  String get explanationsInArabic => 'Explications en arabe';
+
+  @override
   String get puanGonder => 'Envoyer';
 
   @override

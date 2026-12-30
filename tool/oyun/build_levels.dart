@@ -18,7 +18,7 @@ import 'dart:math';
 
 import 'package:archive/archive.dart';
 
-const langs = ['tr', 'en', 'id', 'ms', 'ur'];
+const langs = ['tr', 'en', 'ar', 'id', 'ms', 'ur'];
 const wordsPerLevel = 5;
 const levelCount = 300;
 
@@ -27,6 +27,7 @@ final _noise = RegExp(r'[ـٰٓ-ٟۖ-ۭ]');
 final _markRun = RegExp(r'[ً-ْ]+');
 final _arabicWord = RegExp(r'^[ء-ي]+$');
 final _vocalRun = RegExp(r'[ء-ْ]+');
+final _plainRun = RegExp(r'[ء-ي]+');
 
 /// Harekesiz yazılış: oyunda çarka dizilen harfler.
 String bare(String s) => s.replaceAll(_marks, '');
@@ -96,6 +97,28 @@ String? clueOf(String raw, {required String sep, int maxLen = 40}) {
     len += sep.length + p.length;
   }
   return out.join(sep);
+}
+
+/// Arapça–Arapça sözlükte ipucu tanımdır; cevabı içeren tanım ipucu olamaz.
+String? arabicClue(Object? item, String answer) {
+  if (item is! Map) return null;
+  final target = norm(answer);
+  for (final sense in item['s'] as List? ?? const []) {
+    if (sense is! List || sense.isEmpty) continue;
+    var def = (sense.first as String).trim().replaceAll(RegExp(r'[.。]+$'), '');
+    // Uzun tanımın ilk cümleciği yeter.
+    if (norm(def).length > 40) def = def.split(RegExp('[،؛]')).first.trim();
+    final plain = norm(def);
+    if (plain.length < 8 || plain.length > 50) continue;
+    if (_plainRun.allMatches(plain).any((m) {
+      final t = m.group(0)!;
+      return t == target || t.endsWith(target) && t.length <= target.length + 3;
+    })) {
+      continue;
+    }
+    return def;
+  }
+  return null;
 }
 
 /// Sözlük biçimi mi: mazi fiil ya da yalın (merfu) isim/sıfat. Değilse null, öyleyse tür.
@@ -254,6 +277,8 @@ void main(List<String> args) {
       String? c;
       if (lang == 'tr') {
         c = clueOf(tr, sep: ', ');
+      } else if (lang == 'ar') {
+        c = arabicClue(packs['ar']![i], b);
       } else {
         final item = packs[lang]![i];
         if (item is List && (item[0] as String).isNotEmpty) {
@@ -315,7 +340,7 @@ void main(List<String> args) {
     if (n >= levels.length) continue;
     stdout.writeln('bolum ${n + 1}: ${levels[n].map((c) => '${c.word} = ${c.clues['tr']}').join(' | ')}');
   }
-  for (final lang in ['en', 'id', 'ur']) {
+  for (final lang in ['en', 'ar', 'id', 'ur']) {
     if (levels.length < 20) break;
     stdout.writeln('$lang bolum 20: ${levels[19].map((c) => '${c.word} = ${c.clues[lang]}').join(' | ')}');
   }

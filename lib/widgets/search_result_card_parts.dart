@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../models/word_model.dart';
+import '../services/arabic_definitions.dart';
 import '../services/language_service.dart';
 import '../services/search_ranking.dart' show foldTurkishChar;
 import 'package:kavaid/l10n/l10n.dart';
@@ -710,6 +711,228 @@ class CardActionButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Arapça anlam dilinde kartın üst satırı: ilk (en yaygın) anlamın şerhi. Kart
+/// açılınca yerinde kalır, altına bu anlamın örneği gelir; diğer anlamlar
+/// ArabicDefinitionView'da ٢'den başlar.
+class ArabicQuickLine extends StatelessWidget {
+  const ArabicQuickLine({
+    super.key,
+    required this.word,
+    required this.entry,
+    required this.isDarkMode,
+    required this.expanded,
+  });
+
+  final WordModel word;
+  final Map<String, dynamic> entry;
+  final bool isDarkMode;
+  final bool expanded;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: ArabicDefinitions.instance.showTashkeel,
+        builder: (context, _, _) => _build(WordCardColors.of(context, isDarkMode)),
+      );
+
+  Widget _build(WordCardColors c) {
+    final senses = entry['senses'] as List? ?? const [];
+    if (senses.isEmpty) return const SizedBox.shrink();
+    final first = Map<String, dynamic>.from(senses.first as Map);
+    final example = expanded ? arabicExampleOf(word, first) : null;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      // Numara yok: kart açılınca ilk satır yerinden kaymaz
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            // Kapalıyken tek satır: Arapça tanım satırı Latin anlamdan uzun
+            // boylu; iki satırda kartlar diğer dillerden belirgin büyüyordu.
+            child: Text(
+              arabicDisplay(first['d'].toString()),
+              maxLines: expanded ? null : 1,
+              overflow: expanded ? null : TextOverflow.ellipsis,
+              // Açılınca renk değişmesin; satır yerinde ve aynı kalır
+              style: arabicDefinitionStyle(c),
+            ),
+          ),
+          if (example != null) arabicExampleQuote(example, c),
+        ],
+      ),
+    );
+  }
+}
+
+final _tashkeel = RegExp('[ً-ْٰ]');
+
+/// Tanım, örnek ve harf-i cerli anlam metni: hareke kapalıysa harekeleri atılır (veride tam harekeli durur).
+String arabicDisplay(String text) =>
+    ArabicDefinitions.instance.showTashkeel.value ? text : text.replaceAll(_tashkeel, '');
+
+/// Tanım yazısı: yazı tipi verilmez, Arap harfleri telefonun Arapça fontuyla çizilir.
+TextStyle arabicDefinitionStyle(WordCardColors c) =>
+    TextStyle(fontSize: 18, height: 1.5, color: c.primary);
+
+/// Anlamın örnek cümlesi: kelimenin kendi örneklerinden biri (model sırasını seçer);
+/// hiçbiri uymuyorsa modelin yazdığı kısa örnek (`ext`).
+String? arabicExampleOf(WordModel word, Map<String, dynamic> sense) {
+  final examples = word.ornekCumleler ?? const <Map<String, dynamic>>[];
+  final i = sense['ex'];
+  if (i is! int || i < 0 || i >= examples.length) {
+    final written = sense['ext']?.toString().trim() ?? '';
+    return written.isEmpty ? null : written;
+  }
+  final e = examples[i];
+  final text = (e['arapcaCumle'] ?? e['arapcaCümle'] ?? e['arapca'] ?? '').toString();
+  return text.isEmpty ? null : text;
+}
+
+/// Örnek cümle: tanımdan ayrılsın diye açık zeminli, yuvarlak köşeli bir balonda,
+/// ScheherazadeNew ile (tanımlar telefonun düz Arapça fontuyla).
+Widget arabicExampleQuote(String text, WordCardColors c) => Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+      decoration: BoxDecoration(
+        color: c.quote,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        arabicDisplay(text),
+        style: ArabicTextStyles.example.copyWith(
+          fontSize: 18,
+          fontWeight: FontWeight.w500,
+          color: c.quoteText,
+        ),
+      ),
+    );
+
+/// Arapça–Arapça madde, kart açılınca: diğer anlamlar (numarasız, her birinin altında
+/// kendi örneği), anlama bağlanmamış örnekler ve kelimeyle birlikte harf-i cerli
+/// anlamlar. İlk anlam ve örneği üst satırda (ArabicQuickLine).
+class ArabicDefinitionView extends StatelessWidget {
+  const ArabicDefinitionView({
+    super.key,
+    required this.word,
+    required this.entry,
+    required this.isDarkMode,
+  });
+
+  final WordModel word;
+  final Map<String, dynamic> entry;
+  final bool isDarkMode;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: ArabicDefinitions.instance.showTashkeel,
+        builder: (context, _, _) => _build(WordCardColors.of(context, isDarkMode)),
+      );
+
+  Widget _build(WordCardColors c) {
+    final senses = [
+      for (final m in entry['senses'] as List? ?? const []) Map<String, dynamic>.from(m as Map),
+    ];
+    final preps = [
+      for (final m in entry['preps'] as List? ?? const []) Map<String, dynamic>.from(m as Map),
+    ];
+    final examples = word.ornekCumleler ?? const <Map<String, dynamic>>[];
+    // Anlamların altında gösterilen örnekler metinle eşlenir: tam sözlükte örnek numara (ex) yerine metin (ext) gelir
+    final shown = {for (final s in senses) arabicExampleOf(word, s)?.trim()};
+    final definition = arabicDefinitionStyle(c);
+
+    final children = <Widget>[
+      for (var i = 1; i < senses.length; i++)
+        Padding(
+          // Numara yok; anlamlar, her birinin altındaki örnek balonuyla ayrılır
+          padding: const EdgeInsets.only(top: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: Text(arabicDisplay(senses[i]['d'].toString()), style: definition),
+              ),
+              if (arabicExampleOf(word, senses[i]) case final ex?) arabicExampleQuote(ex, c),
+            ],
+          ),
+        ),
+      // Hiçbir anlama bağlanmamış örnekler
+      for (var i = 0; i < examples.length; i++)
+        if (arabicExampleOf(word, {'ex': i, 'ext': ''}) case final ex? when !shown.contains(ex.trim()))
+          Padding(padding: const EdgeInsets.only(top: 4), child: arabicExampleQuote(ex, c)),
+      if (preps.isNotEmpty) ...[
+        // Bölüm başlığı ve ince çizgi: «مع حروف الجر ────»
+        Padding(
+          padding: const EdgeInsets.only(top: 12, bottom: 2),
+          child: Row(
+            children: [
+              Text(
+                l10n.prepositionsLabel,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.secondary),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Container(height: 0.8, color: c.hairline),
+              ),
+            ],
+          ),
+        ),
+        for (final p in preps) _prepRow(c, p, definition),
+      ],
+    ];
+    if (children.isEmpty) return const SizedBox.shrink();
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    );
+  }
+
+  /// Harf-i cerli anlam (anlamlardan bir boy küçük), kelimeyle birlikte: «قَامَ بِـ  تَوَلَّاهُ وَأَنْجَزَهُ».
+  Widget _prepRow(WordCardColors c, Map<String, dynamic> p, TextStyle definition) {
+    var head = p['h'].toString().trim();
+    var meaning = p['m'].toString().trim();
+    // Model bazen anlamı «رَجَعَ إِلَيْهِ: …» diye başlığıyla yazıyor
+    final colon = meaning.indexOf(':');
+    if (colon > 0 && colon < 30) {
+      head = meaning.substring(0, colon).trim();
+      meaning = meaning.substring(colon + 1).trim();
+    } else {
+      final bare = head.replaceAll(RegExp(r'[ً-ْـ+]'), '');
+      if (bare.length == 1) head = '${head.replaceAll(RegExp(r'[ـ+]'), '')}ـ';
+      head = '${word.harekeliKelime ?? word.kelime} $head';
+    }
+    // Solda mavi zeminli kalıp («لَاحَ لَهُ»), yanında anlamı; uzun anlam kalıbın yanında alt satıra geçer
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 150),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+              decoration: BoxDecoration(
+                color: c.accentSoft(0.09, 0.22),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(head, style: ArabicTextStyles.form.copyWith(fontSize: 19, color: c.accent)),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(arabicDisplay(meaning), style: definition),
+            ),
+          ),
+        ],
       ),
     );
   }

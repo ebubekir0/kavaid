@@ -1635,6 +1635,28 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictionaryLanguageHint => 'Bahasa arti kata';
 
   @override
+  String get prepositionsLabel => 'Dengan Preposisi';
+
+  @override
+  String get tashkeelToggle => 'Harakat';
+
+  @override
+  String get tashkeelSettingHint =>
+      'Tampilkan harakat pada definisi dan contoh';
+
+  @override
+  String get arabicArabicDictionary => 'Kamus Arab–Arab';
+
+  @override
+  String get introDictionaryQuestion => 'Kamus mana yang Anda inginkan?';
+
+  @override
+  String get meaningsInEnglish => 'Arti dalam bahasa Inggris';
+
+  @override
+  String get explanationsInArabic => 'Penjelasan dalam bahasa Arab';
+
+  @override
   String get puanGonder => 'Kirim';
 
   @override

@@ -46,6 +46,12 @@ enum QuestionKind {
   /// Arapça arayüz istisna: sözlüğü Arapça–İngilizcedir, İngilizce karşılık Arapça soruda sorulur
   /// (كيف نقول «book» بالعربية؟).
   bool get showsTranslation => this == reverse || this == sentenceReverse;
+
+  /// Cevabı bir çeviri olanlar; anlamı da Arapça olan sözlükte sorulmaz.
+  bool get needsTranslation => switch (this) {
+    reverse || phrase || sentenceMeaning || sentenceReverse => true,
+    _ => false,
+  };
 }
 
 /// Ana ekrandaki hazır soru. Cevabı sözlük kartında yazar; yapay zekâ kullanılmaz.
@@ -210,7 +216,8 @@ class DictionaryQuestions {
 
     final ui = l10n.localeName, dictionary = EmbeddedWords.currentLang;
     final translates = dictionary == ui || (ui == 'ar' && dictionary == 'en');
-    bool canAsk(QuestionKind kind) => translates || !kind.showsTranslation;
+    bool canAsk(QuestionKind kind) =>
+        dictionary == 'ar' ? !kind.needsTranslation : translates || !kind.showsTranslation;
 
     final picked = <DictionaryQuestion>[];
     final all = await pools();

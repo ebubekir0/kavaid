@@ -106,7 +106,7 @@ class _IntroPage {
 /// Her sayfada en fazla iki işaret: sade ve tek bakışta anlaşılır.
 List<_IntroPage> get _introPages => [
   _IntroPage(
-    title: l10n.arapcaTurkceSozluk,
+    title: DictionaryLanguage.current.value == 'ar' ? l10n.arabicArabicDictionary : l10n.arapcaTurkceSozluk,
     text: l10n.arapcaYaDaTurkceYaz,
     image: 'assets/intro/dictionary.webp',
     color: Color(0xFF007AFF),
@@ -492,9 +492,11 @@ class _LanguagePageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final arabic = LanguageService().uiLocale.languageCode == 'ar';
     return _PanelPage(
       color: _languagePageColor,
       icon: Icons.translate_rounded,
+      hideIconIfTight: arabic,
       title: l10n.introLanguageTitle,
       text: l10n.introLanguageText,
       dark: dark,
@@ -508,11 +510,100 @@ class _LanguagePageView extends StatelessWidget {
           onChanged: DictionaryLanguage.followUiLanguage,
         ),
         const SizedBox(height: 12),
-        DictionaryLanguageTile(
-          key: const Key('intro-dictionary-language'),
-          isDarkMode: dark,
-        ),
+        // Arapça arayüzde iki sözlük vardır; hangisi olduğu listeye saklanmadan sorulur
+        if (arabic)
+          _ArabicDictionaryChoice(dark: dark)
+        else
+          DictionaryLanguageTile(
+            key: const Key('intro-dictionary-language'),
+            isDarkMode: dark,
+          ),
       ],
+    );
+  }
+}
+
+/// Arapça arayüzde ilk sayfadaki soru: Arapça–İngilizce (seçili gelir) mi, Arapça–Arapça mı.
+/// Diğer sözlük dilleri Profil'deki listede.
+class _ArabicDictionaryChoice extends StatelessWidget {
+  final bool dark;
+
+  const _ArabicDictionaryChoice({required this.dark});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: DictionaryLanguage.current,
+      builder: (context, current, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 10),
+            child: Text(
+              l10n.introDictionaryQuestion,
+              style: _inter(size: 16, weight: FontWeight.w700, color: dark ? Colors.white : Colors.black),
+            ),
+          ),
+          _option('en', l10n.arapcaTurkceSozluk, l10n.meaningsInEnglish, current),
+          const SizedBox(height: 10),
+          _option('ar', l10n.arabicArabicDictionary, l10n.explanationsInArabic, current),
+        ],
+      ),
+    );
+  }
+
+  Widget _option(String code, String title, String hint, String current) {
+    const accent = Color(0xFF007AFF);
+    final selected = code == current;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        key: Key('intro-dictionary-$code'),
+        // Seçili olana dokunmak da "kullanıcı seçti" sayılır
+        onTap: () => DictionaryLanguage.change(code),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: dark ? const Color(0xFF2C2C2E) : Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? accent : (dark ? const Color(0xFF3A3A3C) : const Color(0xFFE5E5EA)),
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: _inter(size: 16, weight: FontWeight.w600, color: dark ? Colors.white : Colors.black),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      hint,
+                      style: _inter(
+                        size: 13,
+                        weight: FontWeight.w400,
+                        color: dark ? const Color(0xFF8E8E93) : const Color(0xFF6D6D70),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Icon(
+                selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                color: selected ? accent : const Color(0xFFC7C7CC),
+                size: 24,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -598,6 +689,9 @@ class _PanelPage extends StatelessWidget {
   final Color mutedColor;
   final List<Widget> children;
 
+  /// Alçak ekranda simge gizlenir ki seçeneklerin hepsi kaydırmadan görünsün.
+  final bool hideIconIfTight;
+
   const _PanelPage({
     required this.color,
     required this.icon,
@@ -607,6 +701,7 @@ class _PanelPage extends StatelessWidget {
     required this.textColor,
     required this.mutedColor,
     required this.children,
+    this.hideIconIfTight = false,
   });
 
   @override
@@ -621,27 +716,32 @@ class _PanelPage extends StatelessWidget {
               borderRadius: BorderRadius.circular(28),
               child: ColoredBox(
                 color: color.withValues(alpha: dark ? 0.18 : 0.1),
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 76,
-                          height: 76,
-                          decoration: BoxDecoration(
-                            color: color,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(icon, color: Colors.white, size: 38),
-                        ),
-                        const SizedBox(height: 28),
-                        ...children,
-                      ],
+                child: LayoutBuilder(builder: (context, constraints) {
+                  final tight = hideIconIfTight && constraints.maxHeight < 430;
+                  return Center(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: tight ? 10 : 20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!tight) ...[
+                            Container(
+                              width: 76,
+                              height: 76,
+                              decoration: BoxDecoration(
+                                color: color,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(icon, color: Colors.white, size: 38),
+                            ),
+                            const SizedBox(height: 28),
+                          ],
+                          ...children,
+                        ],
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                }),
               ),
             ),
           ),

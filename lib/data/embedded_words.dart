@@ -17,7 +17,8 @@ export 'embedded_words_meta.dart';
 /// Temel: `assets/data/sozluk.json.xz` (Arapça alanlar + Türkçe anlamlar; yalnız sözlük
 /// sürümü değişince çözülür, her açılışta değil). Anlam dili
 /// Türkçe değilse o dilin paketi (`assets/data/lang/<dil>.json.xz`, aynı kayıt sırasında)
-/// temel verinin üzerine uygulanır: anlam ve örnek çevirileri o dile geçer.
+/// temel verinin üzerine uygulanır: anlam ve örnek çevirileri o dile geçer. Arapça–Arapça'da
+/// İngilizce paket uygulanır, Arapça madde ayrıca `dilbilgiselOzellikler['arDef']` içine konur.
 /// Veri sürümü dille birlikte değiştiği için dil değişince yerel sözlük ve arama fihristi
 /// o dille yeniden kurulur. Veriyi güncellemek: `tool/build_dictionary_asset.py`,
 /// dil paketleri: `tool/i18n/build_lang_packs.py`.
@@ -36,17 +37,14 @@ class EmbeddedWords {
   /// Seçilebilen anlam dilleri: Türkçe (yerleşik) + uygulamadaki paketler.
   static List<String> get availableLangs => ['tr', ...langPacks.keys];
 
-  /// Kaldırılan sözlük dilleri ve yerlerine geçenler. Arapça–Arapça sözlük 7.4.0'dan sonra
-  /// kaldırıldı: onu kullananlar Arapça–İngilizceye geçer ([meaningLang]).
-  static const Map<String, String> _replacedLangs = {'ar': 'en'};
-
   static String? _current;
 
   /// Son okunan anlam dili (senkron erişim; [meaningLang] en az bir kez çağrıldıktan sonra).
   static String get currentLang => _current ?? defaultFor(LanguageService().uiLocale.languageCode);
 
   /// Arayüz diline göre varsayılan anlam dili: o dilin paketi varsa o, Türkçe ise Türkçe,
-  /// sözlüğü olmayan dillerde ve Arapçada İngilizce (Arapça–İngilizce sözlük).
+  /// sözlüğü olmayan dillerde İngilizce. Arapça arayüzde de İngilizce (Arapça–İngilizce);
+  /// Arapça–Arapça sözlüğü isteyen tanıtımda ya da Profil'de seçer.
   ///
   /// Pakistan istisnası: telefonların çoğu İngilizce ayarlı olduğu için arayüz İngilizce
   /// açılır, ama kullanıcı Arapça–Urduca sözlük bekler (mağaza girişi de bunu söyler).
@@ -60,7 +58,7 @@ class EmbeddedWords {
     if (uiLang == 'en' && country == 'PK' && langPacks.containsKey('ur')) {
       return 'ur';
     }
-    return langPacks.containsKey(uiLang) ? uiLang : 'en';
+    return uiLang != 'ar' && langPacks.containsKey(uiLang) ? uiLang : 'en';
   }
 
   /// Cihazın bölge ayarındaki ülke kodu (ör. en_PK → PK); yoksa null.
@@ -73,17 +71,9 @@ class EmbeddedWords {
   /// Anlam dili ayarlara kaydedilmiş mi (ilk açılışta [DictionaryLanguage.load] kaydeder).
   static Future<bool> hasSavedLang() async => await _savedLang() != null;
 
-  /// Ayarlara kaydedilmiş dil; yoksa ya da tanınmıyorsa null. Kaldırılmış bir dil kayıtlıysa
-  /// yerine geçen dil kaydedilir ve o döner: veri sürümü değiştiği için yerel sözlük açılışta
-  /// yeni dille kurulur. Listelere, kayıtlı kelimelere ve "kendisi seçti" işaretine dokunulmaz.
+  /// Ayarlara kaydedilmiş dil; yoksa ya da tanınmıyorsa null.
   static Future<String?> _savedLang() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(meaningLangKey);
-    final replacement = _replacedLangs[saved];
-    if (replacement != null) {
-      await prefs.setString(meaningLangKey, replacement);
-      return replacement;
-    }
+    final saved = (await SharedPreferences.getInstance()).getString(meaningLangKey);
     return saved != null && availableLangs.contains(saved) ? saved : null;
   }
 
@@ -123,7 +113,9 @@ class EmbeddedWords {
   static Future<String> currentVersion() async {
     final lang = await meaningLang();
     final pack = langPacks[lang];
-    return pack == null ? embeddedWordsVersion : '${embeddedWordsVersion}_${lang}_${pack.version}';
+    if (pack == null) return embeddedWordsVersion;
+    final english = lang == 'ar' ? '_${langPacks['en']!.version}' : '';
+    return '${embeddedWordsVersion}_${lang}_${pack.version}$english';
   }
 
   static Future<Uint8List> _asset(String path) async {
@@ -131,20 +123,26 @@ class EmbeddedWords {
     return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   }
 
-  /// Sözlüğün ham baytları: temel veri + seçili dilin paketi (Türkçede null).
+  /// Sözlüğün ham baytları: temel veri, anlamların paketi (Türkçede null, Arapça–Arapça'da
+  /// İngilizce) ve Arapça maddeler (yalnız Arapça–Arapça'da).
   /// Ana izolede çağrılmalı (rootBundle); çözme işi [decode] ile arka planda yapılır.
   static Future<List<Uint8List?>> loadSources() async {
-    final pack = langPacks[await meaningLang()];
-    final base = await _asset(embeddedWordsAsset);
-    return [base, pack == null ? null : await _asset(pack.asset)];
+    final lang = await meaningLang();
+    final arabic = lang == 'ar';
+    final meanings = langPacks[arabic ? 'en' : lang];
+    return [
+      await _asset(embeddedWordsAsset),
+      meanings == null ? null : await _asset(meanings.asset),
+      arabic ? await _asset(langPacks['ar']!.asset) : null,
+    ];
   }
 
   /// [loadSources] çıktısını kelime listesine çözer. Ağır bir iş olduğu için arka plan
   /// izolesinde çağrılmalı.
   static List<Map<String, dynamic>> decode(List<Uint8List?> sources) {
     final words = List<Map<String, dynamic>>.from(_decodeList(sources[0]!));
-    final pack = sources[1];
-    if (pack != null) _applyTranslations(words, _decodeList(pack));
+    if (sources[1] case final meanings?) _applyTranslations(words, _decodeList(meanings));
+    if (sources[2] case final arabic?) _applyArabic(words, _decodeList(arabic));
     return words;
   }
 
@@ -169,6 +167,18 @@ class EmbeddedWords {
         });
       }
       word['ornekCumleler'] = examples;
+    }
+  }
+
+  /// Arapça madde: {"s": [[tanım, örnek]], "p": [[kalıp, anlam]]} (ArabicDefinitions okur).
+  static void _applyArabic(List<Map<String, dynamic>> words, List<dynamic> items) {
+    for (var i = 0; i < words.length && i < items.length; i++) {
+      final item = items[i];
+      if (item is! Map) continue;
+      words[i]['dilbilgiselOzellikler'] = <String, dynamic>{
+        ...?words[i]['dilbilgiselOzellikler'] as Map?,
+        'arDef': item,
+      };
     }
   }
 

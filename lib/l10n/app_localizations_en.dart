@@ -1628,6 +1628,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dictionaryLanguageHint => 'Language of word meanings';
 
   @override
+  String get prepositionsLabel => 'With Prepositions';
+
+  @override
+  String get tashkeelToggle => 'Vowel marks';
+
+  @override
+  String get tashkeelSettingHint =>
+      'Show vowel marks in definitions and examples';
+
+  @override
+  String get arabicArabicDictionary => 'Arabic–Arabic dictionary';
+
+  @override
+  String get introDictionaryQuestion => 'Which dictionary would you like?';
+
+  @override
+  String get meaningsInEnglish => 'Meanings in English';
+
+  @override
+  String get explanationsInArabic => 'Explanations in Arabic';
+
+  @override
   String get puanGonder => 'Submit';
 
   @override

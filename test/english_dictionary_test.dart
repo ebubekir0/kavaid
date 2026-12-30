@@ -37,7 +37,7 @@ void main() {
     for (final query in ['كتاب', 'كِتَابٌ', '123', '', 'qwxzv']) {
       expect(await EnglishDictionary.search(query), isNull, reason: query);
     }
-    for (final (ui, dictionary) in [('en', 'en'), ('tr', 'tr'), ('tr', 'en'), ('ur', 'ur'), ('ar', 'ur')]) {
+    for (final (ui, dictionary) in [('en', 'en'), ('tr', 'tr'), ('tr', 'en'), ('ur', 'ur'), ('ar', 'ur'), ('ar', 'ar')]) {
       await useUi(ui, dictionary: dictionary);
       expect(await EnglishDictionary.search('book'), isNull, reason: '$ui + $dictionary');
     }

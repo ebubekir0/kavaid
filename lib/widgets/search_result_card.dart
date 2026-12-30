@@ -15,6 +15,7 @@ import '../services/emsile_database_service.dart';
 import 'ai_chat_sheet.dart';
 import 'save_button.dart';
 import 'search_result_card_parts.dart';
+import '../services/arabic_definitions.dart';
 import '../services/word_share_service.dart';
 import 'package:kavaid/l10n/l10n.dart';
 import '../features/sticker/sticker_sheet.dart';
@@ -93,6 +94,7 @@ class _SearchResultCardState extends State<SearchResultCard>
   @override
   void initState() {
     super.initState();
+    ArabicDefinitions.instance.loaded.addListener(_onArabicLoaded);
     if (widget.initiallyExpanded) {
       _ensureEmsileLookup();
       _initializeAnimation();
@@ -100,6 +102,10 @@ class _SearchResultCardState extends State<SearchResultCard>
       _isExpanded = _hasEverExpanded = true;
       widget.onOpenChanged?.call(true);
     }
+  }
+
+  void _onArabicLoaded() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -114,6 +120,7 @@ class _SearchResultCardState extends State<SearchResultCard>
 
   @override
   void dispose() {
+    ArabicDefinitions.instance.loaded.removeListener(_onArabicLoaded);
     _animationController?.dispose();
     super.dispose();
   }
@@ -301,7 +308,8 @@ class _SearchResultCardState extends State<SearchResultCard>
       onTap: widget.enableExpand ? _toggleExpanded : null,
       borderRadius: BorderRadius.circular(6),
       child: Container(
-        padding: const EdgeInsets.all(12),
+        // Arapça madde açıkken ilk anlamla ikincisinin arası diğer anlamlarınkiyle aynı kalsın
+        padding: EdgeInsets.fromLTRB(12, 12, 12, _headerExpanded && _arabicEntry != null ? 4 : 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -321,8 +329,20 @@ class _SearchResultCardState extends State<SearchResultCard>
               ],
             ),
 
+            // Arapça–Arapça: ilk anlam; açılınca yerinde kalır, altına örneği gelir
+            if (_arabicEntry case final entry?) ...[
+              const SizedBox(height: 6),
+              _animatedHeader(
+                ArabicQuickLine(
+                  word: widget.word,
+                  entry: entry,
+                  isDarkMode: isDarkMode,
+                  expanded: _headerExpanded,
+                ),
+              ),
+            ]
             // Sözlük dilinde anlam ve harfi cerler (tam genişlikte)
-            if (widget.word.sadeAnlam?.isNotEmpty == true ||
+            else if (widget.word.sadeAnlam?.isNotEmpty == true ||
                 widget.word.harfiCerler.isNotEmpty) ...[
               const SizedBox(height: 6),
               _animatedHeader(
@@ -495,6 +515,9 @@ class _SearchResultCardState extends State<SearchResultCard>
     );
   }
 
+  /// Arapça–Arapça sözlükte kelimenin Arapça maddesi; başka dilde ya da maddesi yoksa null.
+  Map<String, dynamic>? get _arabicEntry => ArabicDefinitions.instance.of(widget.word);
+
   Widget _buildExpandedContent(bool isDarkMode) {
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
@@ -502,13 +525,19 @@ class _SearchResultCardState extends State<SearchResultCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            height: 1.0,
-            color: isDarkMode
-                ? const Color(0xFF48484A)
-                : const Color(0xFFD1D1D6),
-          ),
-          const SizedBox(height: 8),
+          // Arapça madde: diğer anlamlar ve harf-i cerler; çoğul ve çekim kutuları altında
+          if (_arabicEntry case final entry?) ...[
+            ArabicDefinitionView(word: widget.word, entry: entry, isDarkMode: isDarkMode),
+            const SizedBox(height: 12),
+          ] else ...[
+            Container(
+              height: 1.0,
+              color: isDarkMode
+                  ? const Color(0xFF48484A)
+                  : const Color(0xFFD1D1D6),
+            ),
+            const SizedBox(height: 8),
+          ],
 
           // Kök ana kartta kelimenin yanında; çoğul alt kartta
           PluralBox(word: widget.word, isDarkMode: isDarkMode),
@@ -519,15 +548,16 @@ class _SearchResultCardState extends State<SearchResultCard>
           // Emsile (fiil çekimleri tablosu) butonu
           _buildEmsileButton(isDarkMode),
 
-          // Örnek cümleler ve sözlük dilindeki çevirileri
-          ExampleSentences(
-            word: widget.word,
-            isDarkMode: isDarkMode,
-            onSpeak: _ttsService.speak,
-            onMore: _shouldShowAiTeacherButton
-                ? () => _showAiChatSheet(openingMessage: l10n.buKelimeyleSeviyemeUygun5)
-                : null,
-          ),
+          // Örnek cümleler ve sözlük dilindeki çevirileri (Arapça maddede anlamların altında)
+          if (_arabicEntry == null)
+            ExampleSentences(
+              word: widget.word,
+              isDarkMode: isDarkMode,
+              onSpeak: _ttsService.speak,
+              onMore: _shouldShowAiTeacherButton
+                  ? () => _showAiChatSheet(openingMessage: l10n.buKelimeyleSeviyemeUygun5)
+                  : null,
+            ),
 
           // Alt satır: çıkartma ve AI asistanı (paylaş düğmesi başlıkta, AI'ın solunda)
           if (StickerSheet.isSupported || _shouldShowAiTeacherButton)

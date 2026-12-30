@@ -745,6 +745,33 @@ CREATE TABLE IF NOT EXISTS pending_ai_words (
     }
   }
 
+  /// Harekeli başlığa göre kelimelerin dilbilgisi alanı (Arapça maddesi `arDef` burada).
+  Future<Map<String, Map<String, dynamic>>> grammarByHeadwords(Set<String> headwords) async {
+    final out = <String, Map<String, dynamic>>{};
+    if (kIsWeb || headwords.isEmpty) return out;
+    final db = await instance.database;
+    if (db == null) return out;
+    final list = headwords.toList();
+    for (var start = 0; start < list.length; start += 400) {
+      final chunk = list.sublist(start, start + 400 < list.length ? start + 400 : list.length);
+      final rows = await db.query(
+        'words',
+        columns: ['harekeliKelime', 'dilbilgiselOzellikler'],
+        where: 'harekeliKelime IN (${List.filled(chunk.length, '?').join(',')})',
+        whereArgs: chunk,
+      );
+      for (final r in rows) {
+        final raw = r['dilbilgiselOzellikler'];
+        if (raw is! String || raw.isEmpty) continue;
+        final decoded = json.decode(raw);
+        if (decoded is Map) {
+          out[r['harekeliKelime'] as String] = Map<String, dynamic>.from(decoded);
+        }
+      }
+    }
+    return out;
+  }
+
   /// Sözlük dili değişince: arama izolesini ve fihristi bırakır; bir sonraki
   /// [ensureSearchCacheReady] yeni dilin fihristini kurar.
   static void restartSearch() {

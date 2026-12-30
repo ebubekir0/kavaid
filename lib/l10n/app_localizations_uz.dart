@@ -1612,6 +1612,28 @@ class AppLocalizationsUz extends AppLocalizations {
   String get dictionaryLanguageHint => 'So‘z ma’nolari tili';
 
   @override
+  String get prepositionsLabel => 'Harf-i cer bilan';
+
+  @override
+  String get tashkeelToggle => 'Harakat';
+
+  @override
+  String get tashkeelSettingHint =>
+      'Ta’rif va misollarda harakatlarni ko‘rsatish';
+
+  @override
+  String get arabicArabicDictionary => 'Arabcha–arabcha lug‘at';
+
+  @override
+  String get introDictionaryQuestion => 'Qaysi lug‘atni xohlaysiz?';
+
+  @override
+  String get meaningsInEnglish => 'Ma’nolar inglizcha';
+
+  @override
+  String get explanationsInArabic => 'Izohlar arabcha';
+
+  @override
   String get puanGonder => 'Yuborish';
 
   @override

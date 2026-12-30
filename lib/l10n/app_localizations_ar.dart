@@ -1611,6 +1611,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dictionaryLanguageHint => 'لغة معاني الكلمات';
 
   @override
+  String get prepositionsLabel => 'مع حروف الجر';
+
+  @override
+  String get tashkeelToggle => 'التشكيل';
+
+  @override
+  String get tashkeelSettingHint => 'إظهار الحركات في الشروح والأمثلة';
+
+  @override
+  String get arabicArabicDictionary => 'قاموس عربي–عربي';
+
+  @override
+  String get introDictionaryQuestion => 'أي قاموس تريد؟';
+
+  @override
+  String get meaningsInEnglish => 'معاني الكلمات بالإنجليزية';
+
+  @override
+  String get explanationsInArabic => 'شرح الكلمات بالعربية';
+
+  @override
   String get puanGonder => 'إرسال';
 
   @override

@@ -19,7 +19,7 @@ void main() {
         ['free', 'beginner', 'intermediate', 'advanced']);
   });
 
-  test('sekme: Türkçede açık; diğer dillerde hazır kitap varsa açık; anlamı olmayan dilde kapalı', () {
+  test('sekme: Türkçede açık; diğer dillerde hazır kitap varsa açık; Arapça–Arapça\'da kapalı', () {
     DictionaryLanguage.current.value = 'tr';
     expect(LearnLanguage.isEnabled, isTrue);
     final available = LearnLanguage.meta!['available'] as Map;
@@ -27,7 +27,7 @@ void main() {
       DictionaryLanguage.current.value = l;
       expect(LearnLanguage.isEnabled, (available[l] as List).isNotEmpty, reason: l);
     }
-    DictionaryLanguage.current.value = 'de';
+    DictionaryLanguage.current.value = 'ar';
     expect(LearnLanguage.isEnabled, isFalse);
   });
 

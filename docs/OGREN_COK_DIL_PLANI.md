@@ -48,8 +48,6 @@ Türkçede çalışan "Öğren" sekmesini (32 etkileşimli hikâye, kelimeye dok
 
 1. **Hangi dil?** Arayüz dili değil, **sözlük anlam dili** (`DictionaryLanguage.current` / `EmbeddedWords.meaningLang()`). Sözlük zaten bu mantıkla çalışıyor: bn/uz/az/ru/fr/de arayüzlü kullanıcıların anlam dili `en` olur, onlar İngilizce anlamları görür. Böylece 4 dil (en, id, ms, ur) üretmek 10 arayüz dilini kapsar.
 2. **Arapça anlam dili (`ar`)**: Öğren sekmesi kapalı kalır (Arapça metne Arapça kelime anlamı vermek ayrı bir iş).
-   **Güncelleme (29 Aralık 2026):** bu sözlük dili kaldırıldı. Arapça arayüzün sözlüğü İngilizce olduğu için 1. maddedeki
-   kurala göre Öğren sekmesi Arapça arayüzde de İngilizce anlamlarla açıktır.
 3. **Ücretsiz/premium**: Türkçedekiyle aynı (6 ücretsiz, gerisi premium). `isFree` değerleri değişmez.
 4. **Eski satın alınan kitaplar** (Kitab'ul Kıraa, Teysir, Siyer-i Nebi): yalnız Türkçede kalır. "Satın Aldıklarım" düğmesi diğer dillerde gizlenir.
 5. **Türkiye'ye özgü hikâyeler** (Mimar Sinan, Barbaros, Sadaka Taşı, Mevlana): hepsi kalır, adları çevrilir. Kullanıcı çıkarmak isterse `books_meta.json` içinde o dil için `"hidden": true` yazmak yeterli olacak.

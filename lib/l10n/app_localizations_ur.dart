@@ -1609,6 +1609,27 @@ class AppLocalizationsUr extends AppLocalizations {
   String get dictionaryLanguageHint => 'الفاظ کے معانی کی زبان';
 
   @override
+  String get prepositionsLabel => 'حروفِ جر کے ساتھ';
+
+  @override
+  String get tashkeelToggle => 'اعراب';
+
+  @override
+  String get tashkeelSettingHint => 'تعریفات اور مثالوں میں اعراب دکھائیں';
+
+  @override
+  String get arabicArabicDictionary => 'عربی–عربی لغت';
+
+  @override
+  String get introDictionaryQuestion => 'آپ کون سی لغت چاہتے ہیں؟';
+
+  @override
+  String get meaningsInEnglish => 'معانی انگریزی میں';
+
+  @override
+  String get explanationsInArabic => 'وضاحت عربی میں';
+
+  @override
   String get puanGonder => 'بھیجیں';
 
   @override

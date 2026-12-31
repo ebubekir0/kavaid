@@ -532,6 +532,8 @@
   "learnReadOnTap": "القراءة عند اللمس",
   "learnReadingSpeed": "سرعة القراءة: {speed}x",
   "learnPreparing": "جارٍ تجهيز الكتاب...",
+  "kartaDokunTanitim": "اضغط على البطاقة لعرض الجمع والتصريف والأمثلة",
+  "paylasmaTanitim": "أرسل هذه الكلمة إلى أصدقائك كصورة",
   "cikartmaYap": "اصنع ملصقًا",
   "cikartmaTanitim": "أرسل هذه الكلمة ملصقًا في واتساب",
   "cikartmaWhatsappaEkle": "أضف إلى واتساب",

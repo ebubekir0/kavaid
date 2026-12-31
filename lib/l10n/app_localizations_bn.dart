@@ -1785,6 +1785,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get learnPreparing => 'বই প্রস্তুত হচ্ছে...';
 
   @override
+  String get kartaDokunTanitim =>
+      'বহুবচন, ক্রিয়ারূপ ও উদাহরণ দেখতে কার্ডে ট্যাপ করুন';
+
+  @override
+  String get paylasmaTanitim => 'এই শব্দটি ছবি হিসেবে বন্ধুকে পাঠান';
+
+  @override
   String get cikartmaYap => 'স্টিকার বানান';
 
   @override

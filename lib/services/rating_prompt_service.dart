@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,6 +30,10 @@ class RatingPromptService {
 
   /// En fazla kaç kez gösterilir.
   static const maxShows = 2;
+
+  /// iOS'ta kendi yıldız penceremiz açılmaz, yalnız App Store'unki istenir.
+  static bool get usesStorePromptOnly =>
+      defaultTargetPlatform == TargetPlatform.iOS;
 
   static const _tick = Duration(seconds: 10);
 

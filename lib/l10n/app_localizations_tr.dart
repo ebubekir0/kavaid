@@ -1770,6 +1770,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get learnPreparing => 'Kitap içeriği hazırlanıyor...';
 
   @override
+  String get kartaDokunTanitim =>
+      'Karta dokun: çoğulu, çekimi ve örnek cümleleri açılsın';
+
+  @override
+  String get paylasmaTanitim => 'Bu kelimeyi arkadaşına resim olarak gönder';
+
+  @override
   String get cikartmaYap => 'Çıkartma yap';
 
   @override

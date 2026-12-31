@@ -1792,6 +1792,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get learnPreparing => 'جارٍ تجهيز الكتاب...';
 
   @override
+  String get kartaDokunTanitim =>
+      'اضغط على البطاقة لعرض الجمع والتصريف والأمثلة';
+
+  @override
+  String get paylasmaTanitim => 'أرسل هذه الكلمة إلى أصدقائك كصورة';
+
+  @override
   String get cikartmaYap => 'اصنع ملصقًا';
 
   @override

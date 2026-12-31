@@ -532,6 +532,8 @@
   "learnReadOnTap": "Озвучивать по нажатию",
   "learnReadingSpeed": "Скорость чтения: {speed}x",
   "learnPreparing": "Готовим книгу...",
+  "kartaDokunTanitim": "Нажмите на карточку: множественное число, спряжение и примеры",
+  "paylasmaTanitim": "Отправьте это слово другу картинкой",
   "cikartmaYap": "Сделать стикер",
   "cikartmaTanitim": "Отправьте это слово стикером в WhatsApp",
   "cikartmaWhatsappaEkle": "Добавить в WhatsApp",

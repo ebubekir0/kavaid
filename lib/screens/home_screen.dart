@@ -13,6 +13,7 @@ import '../services/credits_service.dart';
 import '../services/book_store_service.dart';
 import '../services/turkce_analytics_service.dart';
 import '../services/quran_dictionary_service.dart';
+import '../services/word_share_service.dart';
 import '../services/emsile_database_service.dart';
 import '../widgets/word_card.dart';
 import '../widgets/search_result_card.dart';
@@ -35,6 +36,8 @@ import '../utils/hide_on_scroll.dart';
 import 'subscription_screen.dart';
 import '../features/questions/dictionary_questions.dart';
 import '../features/questions/question_pills.dart';
+import '../features/intro/share_intro.dart';
+import '../features/intro/tap_card_tip.dart';
 import '../features/sticker/sticker_intro.dart';
 import '../features/sticker/sticker_sheet.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -125,12 +128,15 @@ class _HomeScreenState extends State<HomeScreen>
   static const _aiIntroSeenKey = 'ai_intro_seen_v1';
   bool _showAiIntro = false;
 
+  final TapCardTip _tapCardTip = TapCardTip();
   final StickerIntro _stickerIntro = StickerIntro();
+  final ShareIntro _shareIntro = ShareIntro();
+  // Bu açılışta detay tanıtımı paylaşmanın mı, çıkartmanın mı? İlk kart açılınca belirlenir.
+  Future<bool>? _shareIntroTurn;
+  int _introRequest = 0;
   Timer? _debounceTimer;
   Timer? _interstitialTimer;
   StreamSubscription? _searchSubscription;
-  Timer? _tapHintTimer;
-  OverlayEntry? _tapHintOverlay;
   bool _didAutoOpenKeyboard = false; // Bir kez klavye açıldı mı?
   String _lastSearchText = ''; // Son arama metnini takip et
   bool _hasInternet = true; // İnternet bağlantısı var mı?
@@ -165,11 +171,6 @@ class _HomeScreenState extends State<HomeScreen>
   Timer? _quranUsageTimer;
   static const int _quranTimeLimit = 1800; // 30 dakika (30 * 60)
   static const String _quranUsageKey = 'quran_dictionary_usage_seconds';
-
-  // İPUCU: Sonuç kartına dokun ipucu overlay'i
-  static const String _tapHintKey = 'has_shown_tap_result_hint';
-  bool _hasShownTapHint = false;
-  bool get _debugAlwaysShowHint => kDebugMode;
 
   @override
   bool get wantKeepAlive => true; // Keep alive açık: sekmeler arası geçişte state korunsun
@@ -285,9 +286,6 @@ class _HomeScreenState extends State<HomeScreen>
       if (!mounted) return;
       _loadNativeAd();
     });
-
-    // İpucu flag'ini yükle
-    _loadTapHintFlag();
 
     // Focus listener - artık Arapça klavyeyi KAPATMA
     // Sekme geçişlerinde vs. klavye kapanmasın diye bu kısım kaldırıldı
@@ -428,23 +426,36 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  Future<void> _loadTapHintFlag() async {
-    try {
-      if (_debugAlwaysShowHint) {
-        // Debug modunda her seferinde gösterim serbest
-        _hasShownTapHint = false;
-        return;
-      }
-      final prefs = await SharedPreferences.getInstance();
-      _hasShownTapHint = prefs.getBool(_tapHintKey) ?? false;
-    } catch (_) {}
+  /// Detay açılınca sırası gelen tanıtımı (çıkartma ya da paylaşma) çağırır, kapanınca kaldırır.
+  Future<void> _onCardOpenChanged(WordModel word, bool open) async {
+    if (!open || _showAiIntro) return _hideCardIntros();
+    final request = ++_introRequest;
+    final share = await (_shareIntroTurn ??= ShareIntro.isTurn());
+    if (!mounted || request != _introRequest) return;
+    share ? _shareIntro.cardOpened(word) : _stickerIntro.cardOpened(word);
   }
 
-  void _removeTapHintOverlay() {
-    _tapHintTimer?.cancel();
-    _tapHintOverlay?.remove();
-    _tapHintOverlay = null;
+  void _hideCardIntros() {
+    _introRequest++;
+    _stickerIntro.hide();
+    _shareIntro.hide();
   }
+
+  /// İlk sonuç kartının listedeki yeri; en üstte kelime kartı yoksa -1.
+  static int _firstCardIndex(List<Object> results) {
+    final first = results.indexWhere((e) => e is! SearchGroupHeader);
+    return first >= 0 && results[first] is WordModel ? first : -1;
+  }
+
+  bool _canShowTapCardTip() =>
+      mounted &&
+      widget.isActive &&
+      _isSearching &&
+      !_isQuranMode &&
+      !_isEmsileMode &&
+      !_showAiIntro &&
+      _askedWord == null &&
+      _firstCardIndex(_groupedSearchResults()) >= 0;
 
   void _onQuranModeChanged() {
     if (!mounted) return;
@@ -491,7 +502,8 @@ class _HomeScreenState extends State<HomeScreen>
     }
     _modeFade.forward(from: 0);
     _listToTop();
-    _stickerIntro.hide();
+    _hideCardIntros();
+    _tapCardTip.hide();
 
     final cleanText = _searchController.text.trim();
     var shouldSearchAfterModeChange = false;
@@ -776,11 +788,12 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void dispose() {
     _setAsked(null);
+    _tapCardTip.dispose();
     _stickerIntro.dispose();
+    _shareIntro.dispose();
     _modeFade.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _searchController.removeListener(_onSearchChanged);
-    _removeTapHintOverlay();
     _searchController.dispose();
     _searchFocusNode.dispose();
     _creditsService.removeListener(_onCreditsChanged);
@@ -790,7 +803,6 @@ class _HomeScreenState extends State<HomeScreen>
     emsileSearchNotifier.removeListener(_onEmsileSearchTriggered);
     _searchSubscription?.cancel();
     _debounceTimer?.cancel();
-    _tapHintTimer?.cancel();
     _interstitialTimer?.cancel();
     _quranUsageTimer?.cancel();
     super.dispose();
@@ -843,7 +855,8 @@ class _HomeScreenState extends State<HomeScreen>
     // Son arama metnini güncelle
     _lastSearchText = text;
     _setAsked(null);
-    _stickerIntro.hide();
+    _hideCardIntros();
+    _tapCardTip.hide();
 
     // Gizli kod kontrolü - DEBUG
     if (cleanText.toLowerCase() == 'hxpruatksj7v') {
@@ -1139,6 +1152,7 @@ class _HomeScreenState extends State<HomeScreen>
             // Sonuç yoksa boş ekran yerine "Kelime bulunamadı" göster.
             _showNotFound = results.isEmpty && english == null;
           });
+          _tapCardTip.resultsShown(_canShowTapCardTip);
         }
       }
     } catch (e) {
@@ -1168,8 +1182,10 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  Widget _resultCard(WordModel word, {required Key key, required bool open}) => SearchResultCard(
+  Widget _resultCard(WordModel word, {required Key key, required bool open, Widget? below}) => SearchResultCard(
         key: key,
+        below: below,
+        shareHighlight: _shareIntro,
         word: word,
         initiallyExpanded: open,
         // Karta dokunulduğunda klavyeleri kapat + kelimeyi seç
@@ -1179,12 +1195,11 @@ class _HomeScreenState extends State<HomeScreen>
         },
         searchQuery: _searchController.text.trim(),
         onExpand: () {
-          _removeTapHintOverlay();
+          _tapCardTip.cardTapped();
           // Kart genişlerken de klavyeleri kapat (normal + Arapça)
           _dismissKeyboard();
         },
-        onOpenChanged: (open) =>
-            open && !_showAiIntro ? _stickerIntro.cardOpened(word) : _stickerIntro.hide(),
+        onOpenChanged: (open) => unawaited(_onCardOpenChanged(word, open)),
       );
 
   void _selectWord(WordModel word) {
@@ -1195,8 +1210,6 @@ class _HomeScreenState extends State<HomeScreen>
       });
       widget.onArabicKeyboardStateChanged?.call(false);
     }
-    // İpucu overlay açıksa kapat
-    _removeTapHintOverlay();
 
     // Analytics event'leri gönder (arka planda çalışsın, UI'ı bloklamasın)
     final searchQuery = _searchController.text.trim();
@@ -1262,17 +1275,6 @@ class _HomeScreenState extends State<HomeScreen>
     super.build(context); // AutomaticKeepAliveClientMixin için gerekli
 
     final hasKeyboard = _hasKeyboard;
-    // Sözlük görünümü dışında overlay kalmışsa kaldır (başka sekmeye geçildiğinde vs.)
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // Sözlük sekmesi aktif değilse veya uygun koşullar yoksa overlay'i kaldır
-      final bool isInDictionaryView =
-          _isSearching && _selectedWord == null && _searchResults.isNotEmpty;
-      if ((!isInDictionaryView || !widget.isActive) &&
-          _tapHintOverlay != null) {
-        _removeTapHintOverlay();
-      }
-    });
 
     return PopScope(
       canPop: !_showArabicKeyboard, // Arapça klavye açıkken çıkışı engelle
@@ -2183,9 +2185,9 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
 
-            // Detayı açılan kelimenin çıkartmasıyla özelliğin tanıtımı; alt çubuk gizlenince onunla iner
-            if (StickerSheet.isSupported &&
-                _isSearching &&
+            // Detayı açılan kelimeyle çıkartma ya da paylaşma tanıtımı (aynı açılışta yalnız biri);
+            // alt çubuk gizlenince onunla iner
+            if (_isSearching &&
                 !hasKeyboard &&
                 !_showArabicKeyboard &&
                 !_isQuranMode &&
@@ -2200,9 +2202,19 @@ class _HomeScreenState extends State<HomeScreen>
                   curve: Curves.easeOutCubic,
                   child: bar!,
                 ),
-                child: StickerIntroBar(
-                  intro: _stickerIntro,
-                  onTry: (word) => StickerSheet.show(context, word),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (StickerSheet.isSupported)
+                      StickerIntroBar(
+                        intro: _stickerIntro,
+                        onTry: (word) => StickerSheet.show(context, word),
+                      ),
+                    ShareIntroBar(
+                      intro: _shareIntro,
+                      onTry: (word) => WordShareService.share(context, word),
+                    ),
+                  ],
                 ),
               ),
 
@@ -2426,6 +2438,7 @@ class _HomeScreenState extends State<HomeScreen>
         // Eşleşme tipine göre gruplanmış sonuç listesi (sonuç değişmedikçe
         // yeniden hesaplanmaz)
         final groupedResults = _groupedSearchResults();
+        final firstCard = _firstCardIndex(groupedResults);
         final asked = _askedWord == null
             ? -1
             : groupedResults.indexWhere((e) => e is WordModel && e.harekeliKelime == _askedWord);
@@ -2495,7 +2508,12 @@ class _HomeScreenState extends State<HomeScreen>
                       onWord: _searchEnglish,
                     );
                   }
-                  return _resultCard(item as WordModel, key: _groupedKeys[index], open: index == asked);
+                  return _resultCard(
+                    item as WordModel,
+                    key: _groupedKeys[index],
+                    open: index == asked,
+                    below: index == firstCard ? TapCardTipBar(tip: _tapCardTip) : null,
+                  );
                 },
                 childCount: groupedResults.length,
                 findChildIndexCallback: (key) => _groupedKeyIndex[key],

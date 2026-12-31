@@ -3310,6 +3310,18 @@ abstract class AppLocalizations {
   /// **'Kitap içeriği hazırlanıyor...'**
   String get learnPreparing;
 
+  /// İlk aramalarda ilk sonuç kartının altındaki balon: karta dokununca detay açılır (features/intro)
+  ///
+  /// In tr, this message translates to:
+  /// **'Karta dokun: çoğulu, çekimi ve örnek cümleleri açılsın'**
+  String get kartaDokunTanitim;
+
+  /// Kelime paylaşma tanıtım kartı: yanında kelimenin görseli, altında Kelimeyi paylaş düğmesi vardır (features/intro)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kelimeyi arkadaşına resim olarak gönder'**
+  String get paylasmaTanitim;
+
   /// Kelime kartında ve çıkartma penceresinde başlık (features/sticker)
   ///
   /// In tr, this message translates to:

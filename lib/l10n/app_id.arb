@@ -532,6 +532,8 @@
   "learnReadOnTap": "Bacakan Saat Disentuh",
   "learnReadingSpeed": "Kecepatan Membaca: {speed}x",
   "learnPreparing": "Menyiapkan buku...",
+  "kartaDokunTanitim": "Ketuk kartu untuk melihat bentuk jamak, tasrif, dan contoh kalimat",
+  "paylasmaTanitim": "Kirim kata ini ke teman sebagai gambar",
   "cikartmaYap": "Buat stiker",
   "cikartmaTanitim": "Kirim kata ini sebagai stiker WhatsApp",
   "cikartmaWhatsappaEkle": "Tambahkan ke WhatsApp",

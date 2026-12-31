@@ -1800,6 +1800,14 @@ class AppLocalizationsMs extends AppLocalizations {
   String get learnPreparing => 'Menyediakan buku...';
 
   @override
+  String get kartaDokunTanitim =>
+      'Ketik kad untuk lihat kata jamak, tasrif dan contoh ayat';
+
+  @override
+  String get paylasmaTanitim =>
+      'Hantar perkataan ini kepada rakan sebagai gambar';
+
+  @override
   String get cikartmaYap => 'Buat pelekat';
 
   @override

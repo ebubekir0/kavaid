@@ -532,6 +532,8 @@
   "learnReadOnTap": "Baca Apabila Disentuh",
   "learnReadingSpeed": "Kelajuan Membaca: {speed}x",
   "learnPreparing": "Menyediakan buku...",
+  "kartaDokunTanitim": "Ketik kad untuk lihat kata jamak, tasrif dan contoh ayat",
+  "paylasmaTanitim": "Hantar perkataan ini kepada rakan sebagai gambar",
   "cikartmaYap": "Buat pelekat",
   "cikartmaTanitim": "Hantar perkataan ini sebagai pelekat WhatsApp",
   "cikartmaWhatsappaEkle": "Tambah ke WhatsApp",

@@ -1791,6 +1791,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get learnPreparing => 'کتاب تیار ہو رہی ہے...';
 
   @override
+  String get kartaDokunTanitim =>
+      'کارڈ کو چھوئیں: جمع، گردان اور مثالی جملے کھل جائیں گے';
+
+  @override
+  String get paylasmaTanitim => 'یہ لفظ تصویر کی صورت میں دوست کو بھیجیں';
+
+  @override
   String get cikartmaYap => 'اسٹیکر بنائیں';
 
   @override

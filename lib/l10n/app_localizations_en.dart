@@ -1813,6 +1813,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnPreparing => 'Preparing the book...';
 
   @override
+  String get kartaDokunTanitim =>
+      'Tap the card to see plurals, conjugations and examples';
+
+  @override
+  String get paylasmaTanitim => 'Send this word to a friend as a picture';
+
+  @override
   String get cikartmaYap => 'Make a sticker';
 
   @override

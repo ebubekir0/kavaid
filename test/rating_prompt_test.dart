@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kavaid/services/rating_prompt_service.dart';
@@ -34,6 +35,15 @@ void main() {
       await service.markShown();
       expect(prefs.getBool(RatingPromptService.doneKey), isTrue);
       expect(await service.addUsage(100000), isFalse);
+    });
+
+    test('iOS yalnız App Store penceresini ister, Android önce kendi penceremizi',
+        () {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(RatingPromptService.usesStorePromptOnly, isTrue);
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(RatingPromptService.usesStorePromptOnly, isFalse);
     });
 
     test('puan verildiyse bir daha sormaz', () async {

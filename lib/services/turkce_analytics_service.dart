@@ -162,6 +162,21 @@ class TurkceAnalyticsService {
     }
   }
 
+  /// Karta dokunma ipucu: goruldu, denendi, kapatildi. Sonuç olayın adındadır: ayrı parametre
+  /// Analytics'te tanımlanmadıkça raporda görünmüyor.
+  static Future<void> kartaDokunmaTanitimi(String sonuc) => _tanitim('karta_dokunma_ipucu_$sonuc');
+
+  /// Kelime paylaşma tanıtımı: goruldu, denendi, kapatildi
+  static Future<void> paylasmaTanitimi(String sonuc) => _tanitim('paylasma_tanitimi_$sonuc');
+
+  static Future<void> _tanitim(String olay) async {
+    try {
+      await _analytics.logEvent(name: olay);
+    } catch (e) {
+      debugPrint('❌ [Analytics] Tanıtım olayı hatası: $e');
+    }
+  }
+
   /// Ana ekrandaki hazır soruya dokunuldu
   static Future<void> hazirSoruSoruldu(String tur, String kelime) async {
     try {

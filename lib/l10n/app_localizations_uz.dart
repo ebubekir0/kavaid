@@ -1796,6 +1796,13 @@ class AppLocalizationsUz extends AppLocalizations {
   String get learnPreparing => 'Kitob tayyorlanmoqda...';
 
   @override
+  String get kartaDokunTanitim =>
+      'Kartaga teging: koʻplik shakli, tuslanishi va misol gaplar ochilsin';
+
+  @override
+  String get paylasmaTanitim => 'Bu soʻzni doʻstingizga rasm qilib yuboring';
+
+  @override
   String get cikartmaYap => 'Stiker yasash';
 
   @override

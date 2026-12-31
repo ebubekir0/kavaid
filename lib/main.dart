@@ -1010,7 +1010,13 @@ class _MainScreenState extends State<MainScreen> {
         _isNoInternetDialogOpen) {
       return false;
     }
-    unawaited(_runRatingPrompt());
+    // iOS: Apple kendi yıldız penceremize izin vermiyor (kural 5.6.1) ve puanı
+    // iki kez sormak yorumu azaltıyor; doğrudan App Store penceresi istenir.
+    // Apple pencereyi göstermeyebilir ve bunu bildirmez; bu yüzden markDone
+    // çağrılmaz, sayaç bir kez daha dener.
+    unawaited(RatingPromptService.usesStorePromptOnly
+        ? ReviewService().requestReview()
+        : _runRatingPrompt());
     return true;
   }
 

@@ -1818,6 +1818,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get learnPreparing => 'Préparation du livre...';
 
   @override
+  String get kartaDokunTanitim =>
+      'Appuyez sur la carte : pluriel, conjugaison et exemples';
+
+  @override
+  String get paylasmaTanitim => 'Envoyez ce mot en image à un ami';
+
+  @override
   String get cikartmaYap => 'Créer un sticker';
 
   @override

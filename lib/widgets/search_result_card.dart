@@ -9,7 +9,7 @@ import '../services/turkce_analytics_service.dart';
 import '../services/language_service.dart';
 import '../services/auth_service.dart';
 import 'dart:async';
-import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/foundation.dart' show SynchronousFuture, ValueListenable;
 import '../models/custom_word.dart';
 import '../services/emsile_database_service.dart';
 import 'ai_chat_sheet.dart';
@@ -40,6 +40,12 @@ class SearchResultCard extends StatefulWidget {
   final bool showAiTeacherButton;
   final bool initiallyExpanded;
 
+  /// Kartın hemen altına, kartla birlikte gelen parça (karta dokunma ipucu).
+  final Widget? below;
+
+  /// Değeri bu kelimeyken paylaş simgesi halkayla belirtilir (paylaşma tanıtımı).
+  final ValueListenable<WordModel?>? shareHighlight;
+
   const SearchResultCard({
     super.key,
     required this.word,
@@ -54,6 +60,8 @@ class SearchResultCard extends StatefulWidget {
     this.onRemove,
     this.showAiTeacherButton = true,
     this.initiallyExpanded = false,
+    this.below,
+    this.shareHighlight,
   });
 
   @override
@@ -257,7 +265,7 @@ class _SearchResultCardState extends State<SearchResultCard>
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     // PERFORMANCE: RepaintBoundary ve key optimizasyonu
-    return RepaintBoundary(
+    final card = RepaintBoundary(
       key: ValueKey('search_card_${widget.word.kelime}'),
       child: Padding(
         padding: const EdgeInsets.only(bottom: 4),
@@ -299,6 +307,14 @@ class _SearchResultCardState extends State<SearchResultCard>
           ),
         ),
       ),
+    );
+
+    final below = widget.below;
+    if (below == null) return card;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [card, below],
     );
   }
 
@@ -609,12 +625,41 @@ class _SearchResultCardState extends State<SearchResultCard>
             child: SizedBox(
               width: 30,
               height: 28,
-              child: Icon(
-                Icons.share_rounded,
-                size: 19,
-                color: isDarkMode
-                    ? AppTheme.accentLight
-                    : AppTheme.accent,
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  if (widget.shareHighlight case final highlight?)
+                    Positioned(
+                      left: -3,
+                      right: -3,
+                      top: -4,
+                      bottom: -4,
+                      child: ValueListenableBuilder<WordModel?>(
+                        valueListenable: highlight,
+                        builder: (_, word, ring) => AnimatedOpacity(
+                          opacity: identical(word, widget.word) ? 1 : 0,
+                          duration: const Duration(milliseconds: 250),
+                          child: ring,
+                        ),
+                        child: DecoratedBox(
+                          key: const ValueKey('share-highlight'),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppTheme.accent.withValues(alpha: 0.14),
+                            border: Border.all(color: AppTheme.accent, width: 1.6),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Icon(
+                    Icons.share_rounded,
+                    size: 19,
+                    color: isDarkMode
+                        ? AppTheme.accentLight
+                        : AppTheme.accent,
+                  ),
+                ],
               ),
             ),
           ),

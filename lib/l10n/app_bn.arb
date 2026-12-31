@@ -532,6 +532,8 @@
   "learnReadOnTap": "স্পর্শ করলে পড়ে শোনান",
   "learnReadingSpeed": "পড়ার গতি: {speed}x",
   "learnPreparing": "বই প্রস্তুত হচ্ছে...",
+  "kartaDokunTanitim": "বহুবচন, ক্রিয়ারূপ ও উদাহরণ দেখতে কার্ডে ট্যাপ করুন",
+  "paylasmaTanitim": "এই শব্দটি ছবি হিসেবে বন্ধুকে পাঠান",
   "cikartmaYap": "স্টিকার বানান",
   "cikartmaTanitim": "এই শব্দটি WhatsApp-এ স্টিকার হিসেবে পাঠান",
   "cikartmaWhatsappaEkle": "WhatsApp-এ যোগ করুন",

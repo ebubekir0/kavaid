@@ -1818,6 +1818,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get learnPreparing => 'Menyiapkan buku...';
 
   @override
+  String get kartaDokunTanitim =>
+      'Ketuk kartu untuk melihat bentuk jamak, tasrif, dan contoh kalimat';
+
+  @override
+  String get paylasmaTanitim => 'Kirim kata ini ke teman sebagai gambar';
+
+  @override
   String get cikartmaYap => 'Buat stiker';
 
   @override

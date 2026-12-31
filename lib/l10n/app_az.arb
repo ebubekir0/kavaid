@@ -532,6 +532,8 @@
   "learnReadOnTap": "Toxunanda Oxu",
   "learnReadingSpeed": "Oxuma sürəti: {speed}x",
   "learnPreparing": "Kitab hazırlanır...",
+  "kartaDokunTanitim": "Karta toxun: cəmi, təsrifi və nümunə cümlələri açılsın",
+  "paylasmaTanitim": "Bu sözü dostuna şəkil kimi göndər",
   "cikartmaYap": "Stiker hazırla",
   "cikartmaTanitim": "Bu sözü WhatsApp-da stiker kimi göndər",
   "cikartmaWhatsappaEkle": "WhatsApp-a əlavə et",

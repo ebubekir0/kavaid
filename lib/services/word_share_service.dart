@@ -1,4 +1,5 @@
 import 'package:kavaid/utils/app_theme.dart';
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -10,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/embedded_words.dart';
+import '../features/intro/share_intro.dart';
 import '../models/word_model.dart';
 import '../widgets/word_share_card.dart';
 import 'arabic_definitions.dart';
@@ -83,6 +85,7 @@ class WordShareService {
   /// Önizleme sayfasını açar; kullanıcı zemini (beyaz / mavi) seçip "Paylaş"a basınca paylaşır.
   /// Son seçilen zemin hatırlanır.
   static Future<void> share(BuildContext context, WordModel word) async {
+    unawaited(ShareIntro.finish());
     final prefs = await SharedPreferences.getInstance();
     final savedBackground = prefs.getString(_backgroundPref);
     final background = ShareBackground.values.firstWhere(

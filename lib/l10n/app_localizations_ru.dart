@@ -1819,6 +1819,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get learnPreparing => 'Готовим книгу...';
 
   @override
+  String get kartaDokunTanitim =>
+      'Нажмите на карточку: множественное число, спряжение и примеры';
+
+  @override
+  String get paylasmaTanitim => 'Отправьте это слово другу картинкой';
+
+  @override
   String get cikartmaYap => 'Сделать стикер';
 
   @override

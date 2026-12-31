@@ -1820,6 +1820,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get learnPreparing => 'Buch wird vorbereitet...';
 
   @override
+  String get kartaDokunTanitim =>
+      'Tippe auf die Karte für Plural, Konjugation und Beispiele';
+
+  @override
+  String get paylasmaTanitim => 'Schicke dieses Wort als Bild an Freunde';
+
+  @override
   String get cikartmaYap => 'Sticker erstellen';
 
   @override

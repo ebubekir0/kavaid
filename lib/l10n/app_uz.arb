@@ -532,6 +532,8 @@
   "learnReadOnTap": "Bosilganda o'qish",
   "learnReadingSpeed": "O‘qish tezligi: {speed}x",
   "learnPreparing": "Kitob tayyorlanmoqda...",
+  "kartaDokunTanitim": "Kartaga teging: koʻplik shakli, tuslanishi va misol gaplar ochilsin",
+  "paylasmaTanitim": "Bu soʻzni doʻstingizga rasm qilib yuboring",
   "cikartmaYap": "Stiker yasash",
   "cikartmaTanitim": "Bu soʻzni WhatsAppʼda stiker qilib yuboring",
   "cikartmaWhatsappaEkle": "WhatsAppʼga qoʻshish",

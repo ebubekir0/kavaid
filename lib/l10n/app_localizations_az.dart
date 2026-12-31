@@ -1783,6 +1783,13 @@ class AppLocalizationsAz extends AppLocalizations {
   String get learnPreparing => 'Kitab hazırlanır...';
 
   @override
+  String get kartaDokunTanitim =>
+      'Karta toxun: cəmi, təsrifi və nümunə cümlələri açılsın';
+
+  @override
+  String get paylasmaTanitim => 'Bu sözü dostuna şəkil kimi göndər';
+
+  @override
   String get cikartmaYap => 'Stiker hazırla';
 
   @override
